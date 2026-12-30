@@ -137,7 +137,7 @@ function pgAdminHome(){
       <div class="small" style="line-height:2.1">
       ${t("openHazards")}: <b>${digitLocal(openHaz)}</b> · ${t("escalated")}: <b style="color:var(--danger)">${digitLocal(esc1)}</b><br>
       ${t("payments")}: <b>${digitLocal(db.payments.length)}</b> · ${t("inspections")}: <b>${digitLocal(db.inspections.length)}</b><br>
-      ${t("storageUse")}: <b>${digitLocal(Math.round((JSON.stringify(db).length)/1024))} KB</b> (localStorage)<br>
+      ${t("storageUse")}: <b>${state.cloudMode?"Firebase Firestore (Cloud Sync)":digitLocal(Math.round((JSON.stringify(db).length)/1024))+" KB (localStorage)"}</b><br>
       ${t("records")}: ${digitLocal(db.attendance.length)} ${t("attendance")} · ${digitLocal(db.ot.length)} OT</div></div>
   </div>`;
 }
@@ -253,15 +253,24 @@ const ROUTES={
    complaints:pgComplaintsAll,activity:pgActivity,analytics:pgAnalytics,profile:pgProfile}
 };
 function render(){
-  if(!state.user){ renderLogin(); return }
+  if(!state.user){
+    if(state.view==="login"||location.hash==="#/login") renderLogin();
+    else renderLanding();
+    return;
+  }
   const role=state.user.role;
   const routes=ROUTES[role]||ROUTES.worker;
   const fn=routes[state.route]||routes.home;
   renderShell(fn());
 }
-function onHash(){ if(!location.hash||location.hash==="#/"){ if(state.user)location.hash="#/home"; return }
+function onHash(){
   const r=location.hash.replace(/^#\//,"").split("?")[0];
-  if(!state.user)return;
+  if(!state.user){
+    state.view=(r==="login")?"login":"landing";
+    render();
+    return;
+  }
+  if(!location.hash||location.hash==="#/"){ location.hash="#/home"; return }
   state.route=r; render();
 }
 function boot(){
@@ -269,12 +278,17 @@ function boot(){
   if(!db||!db.users){ seed() }
   document.documentElement.lang=state.lang;
   if(restoreSession()){ runEscalations() }
-  if(!location.hash||location.hash==="#/")location.hash=state.user?"#/home":"#/";
-  else onHash();
+  if(!location.hash||location.hash==="#/"){
+    state.view="landing";
+    if(state.user)location.hash="#/home";
+  } else {
+    onHash();
+  }
   render();
 }
 window.addEventListener("hashchange",onHash);
 boot();
 </script>
+<script type="module" src="firebase_client.js"></script>
 </body>
 </html>

@@ -1,0 +1,606 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net — default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Global hardened helpers ----------
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+    function isOptNum(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'md.foyez.03f@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+    function isOwnerUid(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidUserPublic(d) {
+      return d.keys().hasAll(['uid', 'role', 'name', 'active', 'ownerId', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['uid', 'role', 'name', 'designation', 'orgId', 'siteId', 'active', 'ownerId', 'createdAt', 'updatedAt']) &&
+        isValidId(d.uid) &&
+        d.ownerId == d.uid &&
+        d.role in ['worker', 'employer', 'officer', 'admin'] &&
+        isStr(d.name, 1, 120) &&
+        isOptStr(d, 'designation', 120) &&
+        isOptStr(d, 'orgId', 128) &&
+        isOptStr(d, 'siteId', 128) &&
+        d.active is bool &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivate(d) {
+      return d.keys().hasAll(['ownerId', 'email', 'updatedAt']) &&
+        d.keys().hasOnly(['ownerId', 'email', 'phone', 'updatedAt']) &&
+        isValidId(d.ownerId) &&
+        isStr(d.email, 3, 180) &&
+        isOptStr(d, 'phone', 32) &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidOrg(d) {
+      return d.keys().hasAll(['name', 'ownerId', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['name', 'about', 'industry', 'ownerId', 'createdAt', 'updatedAt']) &&
+        isStr(d.name, 2, 140) &&
+        isOptStr(d, 'about', 400) &&
+        (!( 'industry' in d ) || d.industry in ['construction', 'factory', 'warehouse', 'other']) &&
+        isValidId(d.ownerId) &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidSite(d) {
+      return d.keys().hasAll(['orgId', 'ownerId', 'name', 'location', 'type', 'active', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['orgId', 'ownerId', 'officerId', 'name', 'location', 'type', 'workHoursPerDay', 'paymentCycleDays', 'active', 'createdAt', 'updatedAt']) &&
+        isValidId(d.orgId) &&
+        isValidId(d.ownerId) &&
+        isOptStr(d, 'officerId', 128) &&
+        isStr(d.name, 2, 140) &&
+        isStr(d.location, 2, 200) &&
+        d.type in ['construction', 'factory', 'warehouse', 'other'] &&
+        isOptNum(d, 'workHoursPerDay', 1, 16) &&
+        isOptNum(d, 'paymentCycleDays', 1, 31) &&
+        d.active is bool &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidAgreement(d) {
+      return d.keys().hasAll(['workerId', 'employerId', 'orgId', 'siteId', 'wageType', 'rate', 'hoursPerDay', 'otMultiplier', 'startDate', 'terms', 'status', 'version', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['workerId', 'employerId', 'orgId', 'siteId', 'wageType', 'rate', 'hoursPerDay', 'otMultiplier', 'startDate', 'terms', 'status', 'version', 'modificationRequest', 'createdAt', 'updatedAt']) &&
+        isValidId(d.workerId) &&
+        isValidId(d.employerId) &&
+        isValidId(d.orgId) &&
+        isValidId(d.siteId) &&
+        d.wageType in ['daily', 'hourly', 'monthly'] &&
+        d.rate is number && d.rate > 0 && d.rate <= 1000000 &&
+        d.hoursPerDay is number && d.hoursPerDay >= 1 && d.hoursPerDay <= 16 &&
+        d.otMultiplier is number && d.otMultiplier >= 1 && d.otMultiplier <= 5 &&
+        isStr(d.startDate, 8, 20) &&
+        isStr(d.terms, 4, 2000) &&
+        d.status in ['pending', 'active', 'revision_requested', 'superseded'] &&
+        d.version is number && d.version >= 1 && d.version <= 100 &&
+        isOptStr(d, 'modificationRequest', 800) &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidAttendance(d) {
+      return d.keys().hasAll(['workerId', 'employerId', 'siteId', 'date', 'checkIn', 'hours', 'late', 'status', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['workerId', 'employerId', 'siteId', 'date', 'checkIn', 'checkOut', 'breakMinutes', 'hours', 'late', 'status', 'rejectReason', 'disputeNote', 'createdAt', 'updatedAt']) &&
+        isValidId(d.workerId) &&
+        isValidId(d.employerId) &&
+        isValidId(d.siteId) &&
+        isStr(d.date, 8, 20) &&
+        isStr(d.checkIn, 4, 10) &&
+        isOptStr(d, 'checkOut', 10) &&
+        isOptNum(d, 'breakMinutes', 0, 240) &&
+        d.hours is number && d.hours >= 0 && d.hours <= 24 &&
+        d.late is bool &&
+        d.status in ['pending', 'approved', 'rejected', 'disputed'] &&
+        isOptStr(d, 'rejectReason', 500) &&
+        isOptStr(d, 'disputeNote', 500) &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidOvertime(d) {
+      return d.keys().hasAll(['workerId', 'employerId', 'siteId', 'date', 'hours', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['workerId', 'employerId', 'siteId', 'date', 'hours', 'reason', 'status', 'rejectReason', 'disputeNote', 'createdAt', 'updatedAt']) &&
+        isValidId(d.workerId) &&
+        isValidId(d.employerId) &&
+        isValidId(d.siteId) &&
+        isStr(d.date, 8, 20) &&
+        d.hours is number && d.hours >= 0.5 && d.hours <= 12 &&
+        isStr(d.reason, 2, 500) &&
+        d.status in ['pending', 'approved', 'rejected', 'disputed'] &&
+        isOptStr(d, 'rejectReason', 500) &&
+        isOptStr(d, 'disputeNote', 500) &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidPayment(d) {
+      return d.keys().hasAll(['workerId', 'employerId', 'siteId', 'period', 'calcBase', 'calcOt', 'calcTotal', 'actualAmount', 'method', 'status', 'hasDiscrepancy', 'discrepancyStatus', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['workerId', 'employerId', 'siteId', 'period', 'calcBase', 'calcOt', 'allowance', 'deduction', 'calcTotal', 'actualAmount', 'dueDate', 'method', 'note', 'status', 'disputeNote', 'hasDiscrepancy', 'discrepancyDiff', 'discrepancyStatus', 'createdAt', 'updatedAt']) &&
+        isValidId(d.workerId) &&
+        isValidId(d.employerId) &&
+        isValidId(d.siteId) &&
+        isStr(d.period, 7, 10) &&
+        d.calcBase is number && d.calcBase >= 0 &&
+        d.calcOt is number && d.calcOt >= 0 &&
+        isOptNum(d, 'allowance', 0, 1000000) &&
+        isOptNum(d, 'deduction', 0, 1000000) &&
+        d.calcTotal is number && d.calcTotal >= 0 &&
+        d.actualAmount is number && d.actualAmount >= 0 &&
+        isOptStr(d, 'dueDate', 20) &&
+        d.method in ['cash', 'bank', 'bkash'] &&
+        isOptStr(d, 'note', 500) &&
+        d.status in ['recorded', 'partial', 'acknowledged', 'disputed'] &&
+        isOptStr(d, 'disputeNote', 500) &&
+        d.hasDiscrepancy is bool &&
+        isOptNum(d, 'discrepancyDiff', -1000000, 1000000) &&
+        d.discrepancyStatus in ['none', 'open', 'resolved'] &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidHazard(d) {
+      return d.keys().hasAll(['reporterId', 'siteId', 'category', 'severity', 'priority', 'description', 'status', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['reporterId', 'siteId', 'officerId', 'category', 'severity', 'priority', 'description', 'status', 'deadline', 'correctiveAction', 'reopenReason', 'createdAt', 'updatedAt']) &&
+        isValidId(d.reporterId) &&
+        isValidId(d.siteId) &&
+        isOptStr(d, 'officerId', 128) &&
+        d.category in ['structural', 'electrical', 'fire', 'chemical', 'machinery', 'ppe', 'workplace', 'other'] &&
+        d.severity in ['minor', 'serious', 'imminent'] &&
+        d.priority in ['low', 'medium', 'high', 'critical'] &&
+        isStr(d.description, 4, 1500) &&
+        d.status in ['open', 'in_progress', 'resolved', 'verified', 'reopened'] &&
+        isOptStr(d, 'deadline', 20) &&
+        isOptStr(d, 'correctiveAction', 1000) &&
+        isOptStr(d, 'reopenReason', 500) &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidComplaint(d) {
+      return d.keys().hasAll(['workerId', 'siteId', 'category', 'subject', 'description', 'confidential', 'status', 'escalated', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['workerId', 'siteId', 'category', 'subject', 'description', 'confidential', 'status', 'escalated', 'resolutionNote', 'createdAt', 'updatedAt']) &&
+        isValidId(d.workerId) &&
+        isValidId(d.siteId) &&
+        d.category in ['wage', 'attendance', 'overtime', 'deduction', 'safety', 'harass', 'records', 'other'] &&
+        isStr(d.subject, 3, 200) &&
+        isStr(d.description, 5, 2000) &&
+        d.confidential is bool &&
+        d.status in ['submitted', 'in_review', 'resolved', 'closed', 'reopened'] &&
+        d.escalated is bool &&
+        isOptStr(d, 'resolutionNote', 1500) &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidInspection(d) {
+      return d.keys().hasAll(['siteId', 'officerId', 'date', 'passedCount', 'totalCount', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['siteId', 'officerId', 'date', 'passedCount', 'totalCount', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidId(d.siteId) &&
+        isValidId(d.officerId) &&
+        isStr(d.date, 8, 20) &&
+        d.passedCount is number && d.passedCount >= 0 && d.passedCount <= 50 &&
+        d.totalCount is number && d.totalCount >= 1 && d.totalCount <= 50 &&
+        isOptStr(d, 'notes', 1000) &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidNotification(d) {
+      return d.keys().hasAll(['userId', 'title', 'read', 'createdAt', 'updatedAt']) &&
+        d.keys().hasOnly(['userId', 'title', 'body', 'route', 'read', 'createdAt', 'updatedAt']) &&
+        isValidId(d.userId) &&
+        isStr(d.title, 1, 180) &&
+        isOptStr(d, 'body', 500) &&
+        isOptStr(d, 'route', 64) &&
+        d.read is bool &&
+        d.createdAt is timestamp &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidActivity(d) {
+      return d.keys().hasAll(['actorId', 'key', 'createdAt']) &&
+        d.keys().hasOnly(['actorId', 'key', 'detail', 'createdAt']) &&
+        isValidId(d.actorId) &&
+        isStr(d.key, 1, 80) &&
+        isOptStr(d, 'detail', 300) &&
+        d.createdAt is timestamp;
+    }
+
+    // ---------- Admins allowlist ----------
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwnerUid(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // ---------- Users (split public / private PII) ----------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwnerUid(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified() &&
+        isValidId(userId) &&
+        isOwnerUid(userId) &&
+        isValidUserPublic(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().role in ['worker', 'employer', 'officer'] || isAdmin());
+      allow update: if isVerified() &&
+        isValidId(userId) &&
+        isValidUserPublic(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwnerUid(userId) &&
+            incoming().role == existing().role &&
+            incoming().active == existing().active &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'designation', 'orgId', 'siteId', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && isValidId(docId) && (isOwnerUid(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwnerUid(userId) || isAdmin());
+        allow create: if isVerified() &&
+          isValidId(userId) && isValidId(docId) && docId == 'info' &&
+          isOwnerUid(userId) &&
+          isValidUserPrivate(incoming()) &&
+          incoming().ownerId == request.auth.uid &&
+          incoming().updatedAt == request.time;
+        allow update: if isVerified() &&
+          isValidId(userId) && isValidId(docId) && docId == 'info' &&
+          isValidUserPrivate(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().updatedAt == request.time && (
+            isAdmin() ||
+            (isOwnerUid(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'updatedAt']))
+          );
+        allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+      }
+    }
+
+    // ---------- Organizations ----------
+    match /orgs/{orgId} {
+      allow get: if isValidId(orgId) && isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(orgId) && isValidOrg(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(orgId) && isValidOrg(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'about', 'industry', 'updatedAt']))
+        );
+      allow delete: if isValidId(orgId) && isAdmin();
+    }
+
+    // ---------- Worksites ----------
+    match /sites/{siteId} {
+      allow get: if isValidId(siteId) && isSignedIn() && (
+        existing().ownerId == request.auth.uid ||
+        existing().officerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        resource.data.officerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(siteId) && isValidSite(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        exists(/databases/$(database)/documents/orgs/$(incoming().orgId)) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(siteId) && isValidSite(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().orgId == existing().orgId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().ownerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'location', 'type', 'officerId', 'workHoursPerDay', 'paymentCycleDays', 'active', 'updatedAt']))
+        );
+      allow delete: if isValidId(siteId) && isAdmin();
+    }
+
+    // ---------- Agreements ----------
+    match /agreements/{agreementId} {
+      allow get: if isValidId(agreementId) && isSignedIn() && (
+        existing().workerId == request.auth.uid ||
+        existing().employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.workerId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(agreementId) && isValidAgreement(incoming()) &&
+        incoming().employerId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().version == 1 &&
+        exists(/databases/$(database)/documents/sites/$(incoming().siteId)) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(agreementId) && isValidAgreement(incoming()) &&
+        incoming().workerId == existing().workerId &&
+        incoming().employerId == existing().employerId &&
+        incoming().orgId == existing().orgId &&
+        incoming().siteId == existing().siteId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().workerId == request.auth.uid &&
+            existing().status in ['pending', 'revision_requested'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'modificationRequest', 'updatedAt'])) ||
+          (existing().employerId == request.auth.uid &&
+            existing().status in ['pending', 'revision_requested'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['wageType', 'rate', 'hoursPerDay', 'otMultiplier', 'startDate', 'terms', 'status', 'version', 'modificationRequest', 'updatedAt']))
+        );
+      allow delete: if isValidId(agreementId) && isAdmin();
+    }
+
+    // ---------- Attendance ----------
+    match /attendance/{attId} {
+      allow get: if isValidId(attId) && isSignedIn() && (
+        existing().workerId == request.auth.uid ||
+        existing().employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.workerId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(attId) && isValidAttendance(incoming()) &&
+        incoming().workerId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(attId) && isValidAttendance(incoming()) &&
+        incoming().workerId == existing().workerId &&
+        incoming().employerId == existing().employerId &&
+        incoming().siteId == existing().siteId &&
+        incoming().date == existing().date &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().workerId == request.auth.uid &&
+            existing().status in ['pending', 'rejected'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['checkOut', 'breakMinutes', 'hours', 'status', 'disputeNote', 'updatedAt'])) ||
+          (existing().employerId == request.auth.uid &&
+            existing().status in ['pending', 'disputed'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectReason', 'updatedAt']))
+        );
+      allow delete: if isValidId(attId) && isAdmin();
+    }
+
+    // ---------- Overtime ----------
+    match /overtime/{otId} {
+      allow get: if isValidId(otId) && isSignedIn() && (
+        existing().workerId == request.auth.uid ||
+        existing().employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.workerId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(otId) && isValidOvertime(incoming()) &&
+        incoming().workerId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(otId) && isValidOvertime(incoming()) &&
+        incoming().workerId == existing().workerId &&
+        incoming().employerId == existing().employerId &&
+        incoming().siteId == existing().siteId &&
+        incoming().date == existing().date &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().workerId == request.auth.uid &&
+            existing().status == 'rejected' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'disputeNote', 'updatedAt'])) ||
+          (existing().employerId == request.auth.uid &&
+            existing().status in ['pending', 'disputed'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectReason', 'updatedAt']))
+        );
+      allow delete: if isValidId(otId) && isAdmin();
+    }
+
+    // ---------- Payments ----------
+    match /payments/{payId} {
+      allow get: if isValidId(payId) && isSignedIn() && (
+        existing().workerId == request.auth.uid ||
+        existing().employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.workerId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(payId) && isValidPayment(incoming()) &&
+        incoming().employerId == request.auth.uid &&
+        incoming().status in ['recorded', 'partial'] &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(payId) && isValidPayment(incoming()) &&
+        incoming().workerId == existing().workerId &&
+        incoming().employerId == existing().employerId &&
+        incoming().siteId == existing().siteId &&
+        incoming().period == existing().period &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().status != 'acknowledged' && existing().workerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'disputeNote', 'updatedAt'])) ||
+          (existing().status != 'acknowledged' && existing().employerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['actualAmount', 'allowance', 'deduction', 'calcTotal', 'method', 'note', 'status', 'hasDiscrepancy', 'discrepancyDiff', 'discrepancyStatus', 'updatedAt']))
+        );
+      allow delete: if isValidId(payId) && isAdmin();
+    }
+
+    // ---------- Hazards ----------
+    match /hazards/{hazardId} {
+      allow get: if isValidId(hazardId) && isSignedIn() && (
+        existing().reporterId == request.auth.uid ||
+        existing().officerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.reporterId == request.auth.uid ||
+        resource.data.officerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(hazardId) && isValidHazard(incoming()) &&
+        incoming().reporterId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(hazardId) && isValidHazard(incoming()) &&
+        incoming().reporterId == existing().reporterId &&
+        incoming().siteId == existing().siteId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().status != 'verified' && existing().reporterId == request.auth.uid &&
+            existing().status == 'resolved' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reopenReason', 'updatedAt'])) ||
+          (existing().status != 'verified' && existing().officerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'deadline', 'correctiveAction', 'updatedAt']))
+        );
+      allow delete: if isValidId(hazardId) && isAdmin();
+    }
+
+    // ---------- Complaints ----------
+    match /complaints/{complaintId} {
+      allow get: if isValidId(complaintId) && isSignedIn() && (
+        existing().workerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.workerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(complaintId) && isValidComplaint(incoming()) &&
+        incoming().workerId == request.auth.uid &&
+        incoming().status == 'submitted' &&
+        incoming().escalated == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(complaintId) && isValidComplaint(incoming()) &&
+        incoming().workerId == existing().workerId &&
+        incoming().siteId == existing().siteId &&
+        incoming().confidential == existing().confidential &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().status != 'closed' && existing().workerId == request.auth.uid &&
+            existing().status == 'resolved' &&
+            incoming().status in ['closed', 'reopened'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+      allow delete: if isValidId(complaintId) && isAdmin();
+    }
+
+    // ---------- Inspections ----------
+    match /inspections/{inspectionId} {
+      allow get: if isValidId(inspectionId) && isSignedIn() && (
+        existing().officerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.officerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isVerified() && isValidId(inspectionId) && isValidInspection(incoming()) &&
+        incoming().officerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(inspectionId) && isValidInspection(incoming()) &&
+        incoming().officerId == existing().officerId &&
+        incoming().siteId == existing().siteId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().officerId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'passedCount', 'updatedAt']))
+        );
+      allow delete: if isValidId(inspectionId) && isAdmin();
+    }
+
+    // ---------- Notifications ----------
+    match /notifications/{notifId} {
+      allow get: if isValidId(notifId) && isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(notifId) && isValidNotification(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(notifId) && isValidNotification(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (existing().userId == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']))
+        );
+      allow delete: if isValidId(notifId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // ---------- Activity Log (Append-Only) ----------
+    match /activity/{actId} {
+      allow get: if isValidId(actId) && isSignedIn() && (existing().actorId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.actorId == request.auth.uid || isAdmin());
+      allow create: if isVerified() && isValidId(actId) && isValidActivity(incoming()) &&
+        incoming().actorId == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isValidId(actId) && isAdmin();
+    }
+
+    // ---------- Startup connection test (read-only) ----------
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

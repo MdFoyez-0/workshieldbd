@@ -5,11 +5,11 @@
 
 /* ---------- shared helpers ---------- */
 function badge(txt,cls){ return `<span class="badge ${cls}">${esc(txt)}</span>` }
-const ST_BADGE={pending:["pending","warn"],approved:["approved","ok"],rejected:["rejected","danger"],
+const ST_BADGE={pending:["pending","warn"],approved:["approved","ok"],rejected:["rejected","danger"],disputed:["disputed","danger"],
  present:["present","ok"],absent:["absent","danger"],late:["late","warn"],
- open:["open","danger"],in_progress:["in_progress","info"],resolved:["resolved","ok"],
- verified:["verified","ok"],reopened:["reopened","danger"],submitted:["submitted","warn"],
- in_review:["in_review","info"],recorded:["recorded","info"],acknowledged:["acknowledged","ok"]};
+ open:["open","danger"],in_progress:["in_progress","info"],resolved:["resolved","ok"],closed:["closed","ok"],
+ verified:["verified","ok"],reopened:["reopened","danger"],submitted:["submitted","warn"],revision_requested:["revision_requested","warn"],
+ in_review:["in_review","info"],recorded:["recorded","info"],partial:["partial","warn"],acknowledged:["acknowledged","ok"]};
 function stBadge(st){ const m=ST_BADGE[st]||[st,"gray"]; return badge(t(m[0]),m[1]) }
 function prioPill(p){ return `<span class="prio ${p}">${t("prio_"+p)}</span>` }
 
@@ -55,7 +55,10 @@ function pgWorkerHome(){
           <span class="badge ok">${t("hoursToday")}: ${digitLocal(todayAtt.hours.toFixed(1))}</span></div>` :
         `<div class="spread"><div><span class="badge ok">${t("checkedInAt")} ${fmtTime(todayAtt.checkIn)}</span>
           <span class="muted small" style="margin-left:8px">${t("notCheckedOut")}</span></div>
-          <button class="btn accent sm" onclick="workerCheck(false)">${t("checkOut")}</button></div>`)
+          <div class="row" style="gap:6px">
+            <input class="fl" id="attBreak" type="number" min="0" max="180" value="30" style="width:92px;padding:6px 8px" title="${t("breakMins")}" placeholder="${t("breakMins")}">
+            <button class="btn accent sm" onclick="workerCheck(false)">${t("checkOut")}</button>
+          </div></div>`)
       :`<div class="grid g2">
         <div><label class="fl">${t("siteCode")} <span class="tiny muted">(${t("simLabel")}: QR)</span></label>
           <input class="fl" id="attCode" inputmode="numeric" placeholder="0000">
@@ -105,9 +108,12 @@ function workerCheck(isIn){
     notifyEmployersOfSite(site.orgId,u);
     logAct(u.id,"checkin",ds+" "+tm); saveDb(); render();
     toast(t("checkIn")+" ✓ "+fmtTime(tm),"ok");
-  } else if(!rec.checkOut){ rec.checkOut=tm;
-    rec.hours=+hoursBetween(rec.checkIn,rec.checkOut).toFixed(2); saveDb(); render();
-    toast(t("checkOut")+" ✓ "+digitLocal(rec.hours.toFixed(1))+"h","ok");
+  } else if(!rec.checkOut){
+    const brk=Math.max(0,Math.min(180,parseInt($("#attBreak")?.value||"0",10)||0));
+    rec.checkOut=tm; rec.breakMinutes=brk;
+    rec.hours=+Math.max(0,hoursBetween(rec.checkIn,rec.checkOut)-(brk/60)).toFixed(2);
+    saveDb(); render();
+    toast(t("checkOut")+" ✓ "+digitLocal(rec.hours.toFixed(1))+"h ("+digitLocal(brk)+"m break)","ok");
   }
 }
 function notifyEmployersOfSite(orgId,u){ db.users.filter(e=>e.role==="employer"&&e.orgId===orgId)
@@ -123,11 +129,23 @@ function pgWorkerAttendance(){
     ${rows.length?`<div class="tblwrap mt-s"><table class="tbl">
     <thead><tr><th>${t("date")}</th><th>${t("checkinT")}</th><th>${t("checkoutT")}</th><th>${t("hours")}</th><th>${t("status")}</th></tr></thead>
     <tbody>${rows.map(a=>`<tr><td class="b">${fmtDate(a.date)}</td><td>${fmtTime(a.checkIn)}</td><td>${fmtTime(a.checkOut)}</td>
-      <td class="num">${digitLocal(a.hours?a.hours.toFixed(1):"—")}</td>
-      <td>${a.late&&a.status!=="rejected"?stBadge("late"):""} ${stBadge(a.status)}${a.status==="rejected"&&a.rejectReason?`<div class="tiny muted">${esc(L(a.rejectReason))}</div>`:""}</td></tr>`).join("")}
+      <td class="num">${digitLocal(a.hours?a.hours.toFixed(1):"—")}${a.breakMinutes?`<div class="tiny muted">-${digitLocal(a.breakMinutes)}m</div>`:""}</td>
+      <td>${a.late&&a.status!=="rejected"?stBadge("late"):""} ${stBadge(a.status)}
+      ${a.status==="rejected"&&a.rejectReason?`<div class="tiny muted">${esc(L(a.rejectReason))}</div>`:""}
+      ${a.status==="rejected"?`<button class="btn ghost sm mt-s" onclick="attDisputeForm('${a.id}')">${t("disputeBtn")}</button>`:""}</td></tr>`).join("")}
     </tbody></table></div>`
     :`<div class="empty"><div class="eic">${ic("clock")}</div><b>${t("noRecords")}</b></div>`}
     <p class="tiny muted mt-s">${t("siteCodeHint")}</p></div>`;
+}
+function attDisputeForm(id){
+  openModal(`<h3>${t("disputeBtn")}</h3><label class="fl">${t("disputeNote")} *</label><textarea class="fl" id="adNote" rows="3"></textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn primary" onclick="attDisputeSave('${id}')">${t("submit")}</button></div>`);
+}
+function attDisputeSave(id){
+  const a=db.attendance.find(x=>x.id===id); if(!a)return;
+  const note=$("#adNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  a.status="disputed"; a.disputeNote={en:note,bn:note};
+  logAct(state.user.id,"attendance_dispute",a.date); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function exportAttCsv(){
   const u=state.user, rows=db.attendance.filter(a=>a.workerId===u.id).sort((a,b)=>a.date.localeCompare(b.date));
@@ -150,8 +168,18 @@ function pgWorkerOvertime(){
     ${rows.length?`<div class="tblwrap"><table class="tbl"><thead>
       <tr><th>${t("date")}</th><th>${t("hours")}</th><th>${t("reason")}</th><th>${t("status")}</th></tr></thead>
       <tbody>${rows.map(o=>`<tr><td class="b">${fmtDate(o.date)}</td><td class="num">${digitLocal(o.hours)}</td>
-      <td class="t7">${esc(L(o.reason))}</td><td>${stBadge(o.status)}</td></tr>`).join("")}</tbody></table></div>`
+      <td class="t7">${esc(L(o.reason))}</td><td>${stBadge(o.status)}${o.status==="rejected"?`<br><button class="btn ghost sm mt-s" onclick="otDisputeForm('${o.id}')">${t("disputeBtn")}</button>`:""}</td></tr>`).join("")}</tbody></table></div>`
     :`<div class="empty"><div class="eic">${ic("clock")}</div><b>${t("noRecords")}</b></div>`}</div></div>`;
+}
+function otDisputeForm(id){
+  openModal(`<h3>${t("disputeBtn")}</h3><label class="fl">${t("disputeNote")} *</label><textarea class="fl" id="odNote" rows="3"></textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn primary" onclick="otDisputeSave('${id}')">${t("submit")}</button></div>`);
+}
+function otDisputeSave(id){
+  const o=db.ot.find(x=>x.id===id); if(!o)return;
+  const note=$("#odNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  o.status="disputed"; o.disputeNote={en:note,bn:note};
+  logAct(state.user.id,"ot_dispute",o.date); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function submitOT(){
   const u=state.user, d=$("#otDate").value, h=parseFloat($("#otHours").value), r=$("#otReason").value.trim();
@@ -187,17 +215,30 @@ function pgWorkerWages(){
       <th>${t("period")}</th><th>${t("calcWage")}</th><th>${t("amount")} (${t("paid")})</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
       <tbody>${pays.map(p=>{
         const disc=p.discrepancy&&p.discrepancy.status==="open";
-        return `<tr><td class="b">${periodLabel(p.period)}</td>
-        <td class="num">${money(p.calcTotal)}</td>
+        const overdue=payIsOverdue(p);
+        return `<tr><td class="b">${periodLabel(p.period)}${p.dueDate?`<div class="tiny muted">${t("dueDate")}: ${fmtDate(p.dueDate)}</div>`:""}</td>
+        <td class="num">${money(p.calcTotal)}${(p.allowance||p.deduction)?`<div class="tiny muted">${p.allowance?"+"+money(p.allowance):""} ${p.deduction?"-"+money(p.deduction):""}</div>`:""}</td>
         <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(p.actualAmount)}</td>
-        <td>${stBadge(p.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
+        <td>${stBadge(p.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}${overdue?`<br>${badge(t("overdue"),"danger")}`:""}</td>
         <td><div class="row" style="gap:6px">
           <button class="btn ghost sm" onclick="printSlip('${p.id}')">${ic("print")} ${t("slip")}</button>
-          ${!p.workerAckAt?`<button class="btn ok sm" onclick="ackPay('${p.id}')">${t("ackBtn")}</button>`:""}
+          ${!p.workerAckAt&&p.status!=="disputed"?`<button class="btn ok sm" onclick="ackPay('${p.id}')">${t("ackBtn")}</button>`:""}
+          ${!p.workerAckAt&&p.status!=="disputed"?`<button class="btn ghost sm" onclick="payDisputeForm('${p.id}')">${t("rejectPay")}</button>`:""}
           ${disc?`<button class="btn danger sm" onclick="discToComplaint('${p.id}')">${t("reportComplaint")}</button>`:""}
         </div></td></tr>`}).join("")}</tbody></table></div>`
     :`<div class="empty"><div class="eic">${ic("money")}</div><b>${t("noRecords")}</b></div>`}
     <p class="tiny muted mt-s">${t("pdfHint")}</p></div>`;
+}
+function payDisputeForm(id){
+  openModal(`<h3>${t("rejectPay")}</h3><label class="fl">${t("disputeNote")} *</label><textarea class="fl" id="pdNote" rows="3"></textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn danger" onclick="payDisputeSave('${id}')">${t("submit")}</button></div>`);
+}
+function payDisputeSave(id){
+  const p=db.payments.find(x=>x.id===id); if(!p)return;
+  const note=$("#pdNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  p.status="disputed"; p.disputeNote=note;
+  if(p.employerId)notify(p.employerId,t("discDetected"),periodLabel(p.period)+" — "+note,"payroll");
+  logAct(state.user.id,"payment_dispute",periodLabel(p.period)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function ackPay(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
   p.workerAckAt=nowISO(); p.status="acknowledged";
@@ -237,8 +278,11 @@ function printSlip(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
    <table>
    <tr><td>${t("basePay")}</td><td class="num">${money(p.calcBase)}</td></tr>
    <tr><td>${t("otPay")}</td><td class="num">${money(p.calcOt)}</td></tr>
+   ${p.allowance?`<tr><td>${t("allowance")}</td><td class="num">+${money(p.allowance)}</td></tr>`:""}
+   ${p.deduction?`<tr><td>${t("deduction")}</td><td class="num">-${money(p.deduction)}</td></tr>`:""}
    <tr class="tot"><td>${t("calcWage")} (${t("total")})</td><td class="num">${money(p.calcTotal)}</td></tr>
    <tr><td>${t("actualAmount")}</td><td class="num">${money(p.actualAmount)}</td></tr>
+   ${p.dueDate?`<tr><td>${t("dueDate")}</td><td class="num">${fmtDate(p.dueDate)}</td></tr>`:""}
    ${p.discrepancy?`<tr><td style="color:#b91c1c"><b>${t("discAmount")}</b></td><td class="num" style="color:#b91c1c"><b>${money(p.discrepancy.diff)}</b></td></tr>`:""}
    </table>
    <p class="ft">${t("hdrNotes")} · ${t("appName")} · ${digitLocal(dStr(new Date()))}</p></div>`;
@@ -299,6 +343,14 @@ function submitHazard(){
   const site=findSite(siteId);
   if(site&&site.officerId)notify(site.officerId,t("notifHazardAssigned"),L(site.name)+" — "+t("prio_"+cl.priority),"hazards");
   db.users.filter(x=>x.role==="admin").forEach(a=>notify(a.id,t("notifHazardAssigned"),L(site?site.name:{}),"hazards"));
+  if(state.cloudMode&&window.WS_CLOUD){
+    const ts=window.WS_CLOUD.serverTimestamp();
+    window.WS_CLOUD.saveDocStrict("hazards",h.id,{
+      reporterId:window.WS_CLOUD.cleanId(u.id),siteId:window.WS_CLOUD.cleanId(siteId),
+      officerId:window.WS_CLOUD.cleanId(site?.officerId||u.id),category:cat,severity:sev,priority:cl.priority,
+      description:window.WS_CLOUD.clip(desc,1500),status:"open",createdAt:ts,updatedAt:ts
+    }).catch(err=>toast(err.message,"err"));
+  }
   logAct(u.id,"hazard_report",cat+"/"+sev); saveDb(); closeModal(); render(); toast(t("savedOk")+" — "+t("prio_"+cl.priority),"ok");
 }
 function hazardDetail(id){
@@ -317,11 +369,14 @@ function hazardDetail(id){
     actBtns.push(`<button class="btn ok sm" onclick="hazardVerify('${h.id}',true)">${t("verify")}</button>`,
       `<button class="btn danger sm" onclick="hazardVerify('${h.id}',false)">${t("reopen")}</button>`);
   openModal(`<h3>${ic("warn")} ${esc(t("cat_"+h.category))} — ${esc(site?L(site.name):"")}</h3>
+   ${h.priority==="critical"?`<div class="emg-banner"><b>⚠ ${t("emgTitle")}</b><div>${t("emgDesc")}</div></div>`:""}
    <div class="row mb-s">${prioPill(h.priority)} ${stBadge(h.status)} ${badge(t("sev_"+h.severity),"gray")}
+   ${h.deadline?badge(t("deadline")+": "+fmtDate(h.deadline),"warn"):""}
    ${h.photo?badge(t("photo"),"info"):""}</div>
    <p class="small" style="line-height:1.7">${esc(L(h.description))}</p>
    <p class="tiny muted">${t("autoClassified",{}).split(":")[0]}: ${esc(h.autoReason[state.lang]||"")}</p>
    ${h.photo?`<div class="photo mt-s"><img src="${h.photo}" alt="hazard evidence"></div>`:""}
+   ${h.repairPhoto?`<div class="mt-s"><b class="tiny">${t("repairPhoto")}</b><div class="photo mt-s"><img src="${h.repairPhoto}" alt="repair evidence"></div></div>`:""}
    ${off?`<p class="tiny muted mt-s">${t("assignedTo")}: ${esc(L(off.name))}</p>`:""}
    <hr class="soft"><b class="small">${t("timeline")}</b>
    <ul class="timeline">${h.timeline.map(e=>{ const a=findU(e.actorId);
@@ -335,15 +390,24 @@ function hazardTake(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
   h.status="in_progress"; h.assigneeId=state.user.id;
   h.timeline.push({at:nowISO(),actorId:state.user.id,action:"in_progress",note:""});
   notify(h.reporterId,t("notifHazardUpdate"),t("in_progress"),"hazards"); saveDb(); closeModal(); render() }
-function hazardResolveForm(id){ openModal(`<h3>${t("correctiveAction")}</h3>
+function hazardResolveForm(id){ window._hrRepairPhoto=null;
+  openModal(`<h3>${t("correctiveAction")}</h3>
+   <label class="fl">${t("deadline")}</label><input class="fl" id="hrDead" type="date" value="${dStr(new Date(Date.now()+2*86400000))}">
    <label class="fl">${t("actionNote")} *</label><textarea class="fl" id="hrNote" rows="3"></textarea>
+   <label class="fl">${t("repairPhoto")} <span class="tiny muted">(${t("optional")})</span></label>
+   <input class="fl" type="file" accept="image/*" capture="environment" onchange="photoFromFile(this.files[0],d=>{window._hrRepairPhoto=d;const p=$('#hrPrev');p.innerHTML='';const w=document.createElement('div');w.className='photo';const im=document.createElement('img');im.src=d;im.alt='repair';w.appendChild(im);p.appendChild(w)})">
+   <div id="hrPrev" class="mt-s"></div>
    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
    <button class="btn ok" onclick="hazardResolve('${id}')">${t("resolve")}</button></div>`);
   window._hrId=id }
 function hazardResolve(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
   const note=$("#hrNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
-  h.status="resolved";
+  const dl=$("#hrDead")?.value||"";
+  h.status="resolved"; if(dl)h.deadline=dl; if(window._hrRepairPhoto)h.repairPhoto=window._hrRepairPhoto;
   h.timeline.push({at:nowISO(),actorId:state.user.id,action:"resolved",note:{en:note,bn:note}});
+  if(state.cloudMode&&window.WS_CLOUD){
+    window.WS_CLOUD.updateDocStrict("hazards",id,{status:"resolved",deadline:dl,correctiveAction:window.WS_CLOUD.clip(note,1000)}).catch(()=>{});
+  }
   notify(h.reporterId,t("notifHazardUpdate"),t("resolve")+" ✓","hazards"); logAct(state.user.id,"hazard_resolve",id);
   saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
 function hazardVerify(id,ok){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
@@ -372,17 +436,17 @@ function pgWorkerComplaints(){
     <p class="tiny muted">${t("slaNote")}</p></div>
     ${rows.length?rows.map(c=>complaintRow(c)).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("chat")}</div><b>${t("noRecords")}</b></div></div>`}`;
 }
-function complaintRow(c){ const w=findU(c.workerId), site=findSite(c.siteId);
+function complaintRow(c){ const w=findU(c.workerId), site=findSite(c.siteId), qKey=complaintQueue(c.category,c.confidential);
   return `<div class="card pad-s mb-s" style="border-left:4px solid ${c.escalated?"var(--danger)":"var(--brand)"}">
    <div class="spread"><div><b>${esc(L(c.subject))}</b> <span class="tiny muted">· ${t("ccat_"+c.category)}</span>
-     <div class="tiny muted">${site?esc(L(site.name)):""} · ${ago(c.createdAt)}</div></div>
+     <div class="tiny muted">${site?esc(L(site.name)):""} · ${t("routingQueue")}: <b>${t(qKey)}</b> · ${ago(c.createdAt)}</div></div>
    <div class="row" style="gap:6px">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""}</div></div>
    <div class="row mt-s" style="justify-content:flex-end"><button class="btn soft sm" onclick="complaintDetail('${c.id}')">${t("details")}</button></div></div>` }
 function complaintNew(preset){
   const u=state.user;
   openModal(`<h3>${t("complaintNew")}</h3>
    <label class="fl">${t("complaintCat")} *</label><select class="fl" id="cmCat">
-     ${["wage","safety","harass","other"].map(c=>`<option value="${c}" ${preset&&preset.cat===c?"selected":""}>${t("ccat_"+c)}</option>`).join("")}</select>
+     ${["wage","attendance","overtime","deduction","safety","harass","records","other"].map(c=>`<option value="${c}" ${preset&&preset.cat===c?"selected":""}>${t("ccat_"+c)}</option>`).join("")}</select>
    <label class="fl">${t("subject")} *</label><input class="fl" id="cmSub" value="${preset?esc(preset.sub||""):""}">
    <label class="fl">${t("description")} *</label><textarea class="fl" id="cmBody" rows="4">${preset?esc(preset.body||""):""}</textarea>
    <label class="chk"><input type="checkbox" id="cmConf"> ${t("confidential")}</label>
@@ -398,6 +462,14 @@ function submitComplaint(){
     subject:{en:sub,bn:sub},description:{en:body,bn:body},confidential:conf,status:"submitted",
     createdAt:nowISO(),escalated:false,responses:[]};
   db.complaints.push(c);
+  if(state.cloudMode&&window.WS_CLOUD){
+    const ts=window.WS_CLOUD.serverTimestamp();
+    window.WS_CLOUD.saveDocStrict("complaints",c.id,{
+      workerId:window.WS_CLOUD.cleanId(u.id),siteId:window.WS_CLOUD.cleanId(c.siteId),
+      category:cat,subject:window.WS_CLOUD.clip(sub,200),description:window.WS_CLOUD.clip(body,2000),
+      confidential:conf,status:"submitted",escalated:false,createdAt:ts,updatedAt:ts
+    }).catch(err=>toast(err.message,"err"));
+  }
   const admins=db.users.filter(x=>x.role==="admin");
   if(conf){ admins.forEach(a=>notify(a.id,t("notifComplaintNew"),sub,"complaints")) }
   else{ const site=findSite(c.siteId);
@@ -417,16 +489,18 @@ function complaintDetail(id){
      <p class="small">${esc(L(r.text))}</p><div class="tiny muted">${fmtDT(r.at)}</div></div>`}).join("");
   const closable=["employer","admin"].includes(state.user.role)&&["submitted","in_review","reopened"].includes(c.status);
   openModal(`<h3>${ic("chat")} ${esc(L(c.subject))}</h3>
-   <div class="row mb-s">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""} ${badge(t("ccat_"+c.category),"gray")}</div>
+   <div class="row mb-s">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""} ${badge(t("ccat_"+c.category),"gray")} ${badge(t(complaintQueue(c.category,c.confidential)),"brand")}</div>
    <p class="small" style="line-height:1.7">${esc(L(c.description))}</p>
    <p class="tiny muted mt-s">${t("reportedBy")}: ${esc(w?L(w.name):"—")} · ${site?esc(L(site.name)):""} · ${fmtDT(c.createdAt)}</p>
    ${c.escalated?`<p class="small" style="color:var(--danger);font-weight:700">${ic("flag")} ${t("slaBreached")}</p>`:""}
    <hr class="soft"><b class="small">${t("responses")}</b>
    ${respHtml||`<p class="muted small">${t("noRecords")}</p>`}
-   ${canRespond?`<label class="fl">${t("respond")}</label><textarea class="fl" id="crText" rows="3"></textarea>
+   ${canRespond&&c.status!=="closed"?`<label class="fl">${t("respond")}</label><textarea class="fl" id="crText" rows="3"></textarea>
      <div class="mx">${closable?`<button class="btn ok" onclick="complaintRespond('${c.id}',true)">${t("resolve")}</button>`:""}
      <button class="btn primary" onclick="complaintRespond('${c.id}',false)">${t("respond")}</button></div>`:""}
-   ${isOwner&&c.status==="resolved"?`<div class="mx"><button class="btn danger" onclick="complaintReopen('${c.id}')">${t("reopen")}</button></div>`:""}`,true);
+   ${isOwner&&c.status==="resolved"?`<div class="mx">
+     <button class="btn ok" onclick="complaintAccept('${c.id}')">${t("acceptRes")}</button>
+     <button class="btn danger" onclick="complaintReopen('${c.id}')">${t("reopen")}</button></div>`:""}`,true);
 }
 function complaintRespond(id,alsoResolve){
   const c=db.complaints.find(x=>x.id===id); if(!c)return;
@@ -434,11 +508,20 @@ function complaintRespond(id,alsoResolve){
   c.responses.push({at:nowISO(),byId:state.user.id,byRole:state.user.role,text:{en:txt,bn:txt}});
   if(alsoResolve)c.status="resolved";
   else if(c.status==="submitted")c.status="in_review";
+  if(state.cloudMode&&window.WS_CLOUD){
+    window.WS_CLOUD.updateDocStrict("complaints",id,{status:c.status,resolutionNote:window.WS_CLOUD.clip(txt,1500)}).catch(()=>{});
+  }
   notify(c.workerId,alsoResolve?t("notifComplaintResp")+" ✓":t("notifComplaintResp"),L(c.subject),"complaints");
   logAct(state.user.id,"complaint_respond",L(c.subject)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
+function complaintAccept(id){ const c=db.complaints.find(x=>x.id===id); if(!c)return;
+  c.status="closed";
+  if(state.cloudMode&&window.WS_CLOUD)window.WS_CLOUD.updateDocStrict("complaints",id,{status:"closed"}).catch(()=>{});
+  logAct(state.user.id,"complaint_closed",L(c.subject)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
 function complaintReopen(id){ const c=db.complaints.find(x=>x.id===id); if(!c)return;
-  c.status="reopened"; saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
+  c.status="reopened";
+  if(state.cloudMode&&window.WS_CLOUD)window.WS_CLOUD.updateDocStrict("complaints",id,{status:"reopened"}).catch(()=>{});
+  saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
 
 /* ---------- profile (all roles) ---------- */
 function pgProfile(){
@@ -466,6 +549,7 @@ function pgProfile(){
     <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`}
   </div>`;
 }
-function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
-  state.user=null; localStorage.removeItem(SESSION_KEY); location.hash="#/"; renderLogin() }
+async function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
+  if(state.cloudMode&&window.WS_CLOUD){ await window.WS_CLOUD.signOutGoogle().catch(()=>{}); state.cloudMode=false; loadDb(); if(!db||!db.users)seed() }
+  state.user=null; state.view="landing"; localStorage.removeItem(SESSION_KEY); location.hash="#/"; render() }
 </script>

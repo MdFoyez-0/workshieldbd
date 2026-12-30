@@ -51,10 +51,10 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
   <div class="wrap">
     <div>
       <h1>WorkShield BD — Documentation</h1>
-      <p>Integrated workforce safety &amp; rights platform for informal and construction-sector workers of Bangladesh (SDG 8 · Target 8.8 — labour rights and safe working environments). Single-file demo build — no build step, no server, no dependencies.</p>
+      <p>Integrated workforce safety &amp; rights platform for informal and construction-sector workers of Bangladesh (SDG 8 · Target 8.8 — labour rights and safe working environments). Runs with both real <b>Firebase Cloud Sync</b> (Firestore + Google Sign-In) and an instant <b>offline Demo Sandbox</b> for hackathon judges.</p>
       <span class="tag">SEU CS Spark'26 — Preliminary Round</span>
       <span class="tag">Domain: SDG 8 — Decent Work &amp; Economic Growth</span>
-      <span class="tag">100% client-side demo</span>
+      <span class="tag">Cloud Sync + Instant Demo Sandbox</span>
     </div>
   </div>
 </header>
@@ -87,20 +87,21 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
 </section>
 
 <section id="credentials">
-  <h2>2. Demo credentials (pre-created, no signup needed)</h2>
-  <p class="hdr">Password for every account: <code>demo1234</code> — accounts can also be filled with one click on the login screen.</p>
+  <h2>2. Demo credentials &amp; Cloud Sync</h2>
+  <h3>Dual Mode: Cloud Sync &amp; Demo Sandbox</h3>
+  <p class="hdr">On the login screen, visitors can either sign in with <b>Google (Firebase Cloud Sync)</b> for real multi-device Firestore persistence, or use any pre-created <b>Demo Sandbox</b> account below (password: <code>demo1234</code>, one-click autofill, zero signup required).</p>
   <table>
     <thead><tr><th>Role</th><th>Email</th><th>What to test</th></tr></thead>
     <tbody>
-      <tr><td>Worker</td><td><code>worker@workshield.bd</code></td><td>Check-in with today's site code, wage calculation, hazard report, complaint, payment acknowledgement. <b>Has an open salary discrepancy (৳500 short) seeded for Nov.</b></td></tr>
-      <tr><td>Employer</td><td><code>employer@workshield.bd</code></td><td>Approvals queue (1 OT pending), payroll run + payment recording (try under-paying to see discrepancy detection), agreements, worksites.</td></tr>
-      <tr><td>Safety Officer</td><td><code>safety@workshield.bd</code></td><td>4 open hazards incl. a critical one, inspection checklist → create hazard from failed item.</td></tr>
-      <tr><td>Admin</td><td><code>admin@workshield.bd</code></td><td>Users &amp; access management, confidential complaint, escalated complaint, activity log, analytics.</td></tr>
+      <tr><td>Worker</td><td><code>worker@workshield.bd</code></td><td>Check-in with today's site code &amp; break deduction, attendance/OT disputes, wage &amp; slip calculation, hazard report, routed complaints with accept/close, payment acknowledgement. <b>Has an open salary discrepancy (৳500 short) seeded.</b></td></tr>
+      <tr><td>Employer</td><td><code>employer@workshield.bd</code></td><td>Approvals queue (pending OT, disputed records, agreement modification requests), payroll with allowances/deductions/due date/partial &amp; overdue tracking, agreements with versioning, worksites.</td></tr>
+      <tr><td>Safety Officer</td><td><code>safety@workshield.bd</code></td><td>Open hazards incl. a critical hazard with emergency banner, corrective action deadline &amp; repair evidence photo, inspection checklist → create hazard from failed item.</td></tr>
+      <tr><td>Admin</td><td><code>admin@workshield.bd</code></td><td>Users &amp; access management, confidential complaint, escalated complaint, activity log, analytics, and Cloud/Demo runtime health indicator.</td></tr>
     </tbody>
   </table>
   <h3>Additional seeded accounts</h3>
   <p><code>employer2@workshield.bd</code>, <code>safety2@workshield.bd</code>, and workers <code>rahima@…</code>, <code>jamal@…</code>, <code>sabina@…</code>, <code>mostafa@…</code>, <code>anwara@…</code> (same password) — used in seeded data across two organizations.</p>
-  <p class="note green"><b>Reset:</b> any screen → profile page → “Reset demo data” restores the pristine seeded dataset.</p>
+  <p class="note green"><b>Cloud Starter Data:</b> Signed-in Google users can click “Seed Starter Data” in the top bar to populate a sample synthetic organization, worksite, hazard, and complaint in Firestore. <b>Demo Reset:</b> profile page → “Reset demo data” restores the pristine local sandbox.</p>
 </section>
 
 <section id="features">
@@ -137,52 +138,65 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
     <li><b>Confidential reporting</b> — restricted-access complaints visible to admin only (employer views filter them out).</li>
     <li><b>Advanced analytics</b> — attendance-rate, payroll-by-site, hazard-trend and complaint-category analytics pages for employer/officer/admin.</li>
   </ul>
+  <h3>Stage 1–7 Platform Upgrades <span class="badge ok">added</span></h3>
+  <ul>
+    <li><b>Stage 1 — Public landing page &amp; registration</b> — Bangla/English landing page (problems solved, core features, how it works, worker &amp; employer benefits, SDG 8.8 alignment) with tabbed registration for both <b>Workers</b> (independent mode or joining a worksite) and <b>Employers</b> (creates organization + first worksite).</li>
+    <li><b>Stage 2–3 — Agreement revision &amp; versioning</b> — workers can request modifications to proposed terms; employers issue updated versions with revision history.</li>
+    <li><b>Stage 4 — Attendance breaks &amp; disputes</b> — break-minutes deduction on check-out and worker dispute submission for rejected attendance/overtime records.</li>
+    <li><b>Stage 5 — Allowances, deductions, due dates &amp; partial payments</b> — payroll supports allowances, deductions, payment due dates, overdue alerts, partial payment status, and worker payment disputes.</li>
+    <li><b>Stage 6 — Critical hazard emergency &amp; repair evidence</b> — emergency alert banner on critical hazards, corrective-action deadlines, and optional repair evidence photo upload on resolution.</li>
+    <li><b>Stage 7 — Complaint routing queues &amp; closure</b> — 8 complaint categories routed to Payroll, Attendance, Safety, or Confidential Review queues, with worker accept/close and reopen flow.</li>
+    <li><b>Cloud persistence</b> — Firebase Firestore + Google Sign-In Cloud Sync mode with role-scoped queries, bounded reads, and deployed security rules (<code>firestore.rules</code>).</li>
+  </ul>
   <h3>Phase 3 — future roadmap (not built)</h3>
   <p>Bangla voice recognition · offline sync · digital worker passport · anonymous reporting · multi-organization management UI · government/labour-welfare integration · risk prediction.</p>
 </section>
 
 <section id="setup">
   <h2>4. Setup &amp; running</h2>
-  <h3>Requirements</h3>
-  <ul>
-    <li>Any modern browser (Chrome/Edge/Firefox/Safari, desktop or mobile). No Node, no server, no internet dependencies — one <code>index.html</code>.</li>
-  </ul>
-  <h3>Run locally</h3>
+  <h3>Run locally (Node.js server)</h3>
   <ol>
-    <li>Open <code>index.html</code> directly in a browser (file://), or serve it: <code>python3 -m http.server 8000</code> → <code>http://localhost:8000/index.html</code>.</li>
-    <li>Log in with any demo account above.</li>
-    <li>Data persists in the browser's <code>localStorage</code> — use “Reset demo data” (login screen or profile page) to restore the pristine seed.</li>
+    <li>Install dependencies: <code>npm install</code>.</li>
+    <li>Start the app server: <code>npm start</code> (serves on port <code>3000</code>, exposing <code>/</code>, <code>/docs</code>, <code>/firebase_client.js</code>, and <code>/firebase-applet-config.json</code>).</li>
+    <li>Open <code>http://localhost:3000</code>. Choose <b>Sign in with Google</b> for Firestore Cloud Sync, or pick any <b>Demo Sandbox</b> account (<code>demo1234</code>).</li>
+    <li>In Demo Sandbox mode, data persists in browser <code>localStorage</code>; “Reset demo data” on the profile page restores the pristine seed.</li>
   </ol>
+  <h3>Static build &amp; tests</h3>
+  <p>Source modules in <code>parts/</code> are assembled into <code>index.html</code> (and <code>docs.html</code> mirrored to <code>docs/index.html</code>) by running <code>python3 scripts/build.py</code>, which also runs <code>audit_i18n.py</code> (bilingual key symmetry) and <code>test_core.mjs</code> (core domain logic unit tests).</p>
   <h3>Files</h3>
   <table>
     <thead><tr><th>File</th><th>Purpose</th></tr></thead>
     <tbody>
-      <tr><td><code>index.html</code></td><td>The entire application (HTML + CSS + JS, inline, no external assets).</td></tr>
-      <tr><td><code>docs.html</code></td><td>This documentation page.</td></tr>
-      <tr><td><code>parts/</code></td><td>Source layout the single file was assembled from (a: head/CSS · b: i18n+utils · c: data/seed/domain · d: shell/login · e: worker · f: employer · g: officer/admin/analytics/router).</td></tr>
+      <tr><td><code>server.js</code></td><td>Express static server on port 3000 serving the SPA, <code>/docs</code>, and public Firebase client config.</td></tr>
+      <tr><td><code>index.html</code></td><td>Assembled application (built from <code>parts/*.html</code> via <code>scripts/build.py</code>).</td></tr>
+      <tr><td><code>firebase_client.js</code></td><td>Zero-build ES module connecting Google Sign-In and Cloud Firestore.</td></tr>
+      <tr><td><code>docs.html</code></td><td>This documentation page (mirrored to <code>docs/index.html</code>).</td></tr>
+      <tr><td><code>parts/</code></td><td>Modular source HTML/CSS/JS parts (a: head/CSS · b: i18n+utils · c: data/seed/domain · d: landing/shell/login · e: worker · f: employer · g: officer/admin/analytics/router).</td></tr>
+      <tr><td><code>firestore.rules</code></td><td>Deployed Firestore security rules enforcing authentication, ownership, and role access.</td></tr>
     </tbody>
   </table>
 </section>
 
 <section id="architecture">
   <h2>5. Architecture</h2>
-  <p>Single-file SPA, zero dependencies, ~2,300 lines. Vanilla JS hash-router renders role-scoped pages into one shell; a single in-memory <code>db</code> object (users, sites, agreements, attendance, ot, payments, hazards, complaints, inspections, notifications, activity) is the store of record and is persisted to <code>localStorage</code> on every mutation.</p>
+  <p>Modular vanilla JS SPA served by Express on Node.js. A hash-router renders role-scoped pages into one shell; mutations update the in-memory <code>db</code> store and persist either to <b>Cloud Firestore</b> (when signed in with Google in Cloud Mode) or to <code>localStorage</code> (in the instant Demo Sandbox).</p>
   <ul>
-    <li><b>Security:</b> passwords salted+hashed (djb2 demo hash — <i>demo only, see limitations</i>), sessions by user-id token; confidential complaints filtered at every read path.</li>
-    <li><b>Wage engine:</b> <code>calcWage(worker, period)</code> — one pure function used by worker view, payroll table, payment modal and slips, so numbers can never disagree between screens.</li>
-    <li><b>Hazard classifier:</b> transparent 3×8 matrix (severity × category → priority) shown to users live — no black box.</li>
-    <li><b>SLA engine:</b> <code>runEscalations()</code> runs at load and flags unanswered complaints older than 48h.</li>
-    <li><b>i18n:</b> parallel bn/en dictionaries; <code>t()</code> lookup with interpolation; Bangla digit localisation and lakh-style money grouping.</li>
-    <li><b>Charts:</b> hand-rolled SVG (bar, donut, line) — no chart library, no CDN.</li>
+    <li><b>Security &amp; auth:</b> Cloud Mode uses Firebase Google Sign-In with verified-email enforcement in <code>firestore.rules</code>, user PII separation (<code>/users/{uid}/private/info</code>), and bounded Firestore queries (<code>limit(50)</code>). Demo Sandbox uses salted djb2 hashing strictly for offline judge previews.</li>
+    <li><b>Wage engine:</b> <code>calcWage(worker, period)</code> — one pure function shared across worker view, payroll table, payment modal, and printable slips; allowances and deductions apply on top before discrepancy detection.</li>
+    <li><b>Hazard classifier:</b> transparent 3×8 matrix (severity × category → priority) shown live with critical emergency guidance.</li>
+    <li><b>SLA &amp; routing engines:</b> <code>runEscalations()</code> flags unanswered complaints older than 48h; <code>complaintQueue()</code> routes complaints by category and confidentiality flag.</li>
+    <li><b>i18n:</b> parallel bn/en dictionaries checked by <code>scripts/audit_i18n.py</code>; Bangla digit localisation and lakh-style money grouping.</li>
+    <li><b>Charts:</b> hand-rolled SVG (bar, donut, line) — no chart library.</li>
   </ul>
 </section>
 
 <section id="data">
   <h2>6. Data &amp; privacy</h2>
   <ul>
-    <li>All persons, phone numbers, wages and organisations are <b>synthetic</b>; phones use the <code>01XX-…</code> placeholder pattern.</li>
-    <li>No real NIDs, no real personal records, no third-party data. Nothing leaves the browser.</li>
-    <li>Photos: seeded evidence images are <b>labelled SVG placeholders</b>; user-attached photos stay in localStorage of that browser only.</li>
+    <li>All seeded persons, phone numbers, wages and organisations are <b>synthetic</b>; phones use the <code>01XX-…</code> placeholder pattern.</li>
+    <li>No real NIDs or third-party personal datasets are included.</li>
+    <li><code>firebase-applet-config.json</code> contains only <b>public client Firebase configuration keys</b> required by the browser SDK (no private credentials or service accounts); database access is enforced server-side by <code>firestore.rules</code>.</li>
+    <li>Photos: seeded evidence images are <b>labelled SVG placeholders</b>; user-attached photos are stored locally in browser memory/localStorage (photo binary upload to Firebase Storage is not enabled in this build).</li>
   </ul>
 </section>
 
@@ -191,11 +205,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
   <table>
     <thead><tr><th>Element</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>QR attendance</td><td><span class="badge warn">SIMULATED</span> — deterministic 4-digit daily site code replaces camera QR scan in the single-file demo; labelled in the UI.</td></tr>
-      <tr><td>Bank/bKash payment execution</td><td><span class="badge warn">SIMULATED</span> — payment recording only; no real money movement, no PSP API.</td></tr>
+      <tr><td>QR attendance</td><td><span class="badge warn">SIMULATED</span> — deterministic 4-digit daily site code replaces camera QR scan; labelled in the UI.</td></tr>
+      <tr><td>Bank/bKash payment execution</td><td><span class="badge warn">SIMULATED</span> — payment recording and discrepancy ledger only; no real money movement, no PSP API.</td></tr>
       <tr><td>Seed hazard photos</td><td><span class="badge warn">SIMULATED</span> — SVG placeholders marked "SIMULATED PHOTO".</td></tr>
-      <tr><td>Password hashing</td><td><span class="badge info">DEMO-GRADE</span> — salted djb2; production would use bcrypt/argon2 server-side.</td></tr>
-      <tr><td>Back-end</td><td><span class="badge info">ABSENT</span> — localStorage stands in for a real database/API layer; no server exists in this build.</td></tr>
+      <tr><td>Local Demo Sandbox</td><td><span class="badge info">DEMO-ONLY</span> — pre-created <code>demo1234</code> accounts run in browser <code>localStorage</code> with salted djb2 hashing for instant offline judging.</td></tr>
+      <tr><td>Firebase Cloud Sync</td><td><span class="badge ok">LIVE</span> — Google Sign-In + Cloud Firestore with deployed security rules for persistent multi-device records.</td></tr>
     </tbody>
   </table>
 </section>
@@ -205,9 +219,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
   <table>
     <thead><tr><th>Asset / Tool</th><th>Contribution vs. Team Work</th></tr></thead>
     <tbody>
-      <tr><td>Third-party runtime libraries / CDNs</td><td><b>None.</b> Zero external CSS/JS frameworks, icon packs, or chart libraries are used at runtime; all SVG icons, bar/donut/line charts, i18n, and routing are self-contained inline code.</td></tr>
-      <tr><td>Generative AI assistance</td><td>Used for boilerplate scaffolding, Bangla/English UI translation drafting, and code review/bug checking.</td></tr>
-      <tr><td>Team contributions</td><td>Problem definition (SDG 8.8 alignment), 4-role workflow &amp; state machines, wage/discrepancy business rules, hazard classification matrix, synthetic seed design, UI/UX verification, automated test execution (<code>audit_i18n.py</code> &amp; <code>test_core.mjs</code>), deployment, and live demonstration.</td></tr>
+      <tr><td>Express.js (npm)</td><td>Lightweight HTTP static server serving the app, <code>/docs</code>, and public client config on port 3000.</td></tr>
+      <tr><td>Firebase JS SDK v11.4.0 (CDN)</td><td>Google Sign-In authentication and Cloud Firestore real-time persistence when using Cloud Mode.</td></tr>
+      <tr><td>UI icons &amp; charts</td><td>Zero third-party CSS/UI/icon/chart frameworks; all SVG icons, bar/donut/line charts, i18n, and routing are custom inline code.</td></tr>
+      <tr><td>Generative AI assistance</td><td>Used for boilerplate scaffolding, Bangla/English UI translation drafting, Firebase rules authoring, and code review/bug checking.</td></tr>
+      <tr><td>Team contributions</td><td>Problem definition (SDG 8.8 alignment), 4-role workflow &amp; Stage 1–7 state machines, wage/discrepancy business rules, hazard classification matrix, synthetic seed design, UI/UX verification, automated test execution (<code>audit_i18n.py</code> &amp; <code>test_core.mjs</code>), deployment, and live demonstration.</td></tr>
     </tbody>
   </table>
 </section>
@@ -215,11 +231,12 @@ footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
 <section id="limitations">
   <h2>9. Known limitations</h2>
   <ul>
-    <li><b>No back-end / multi-user concurrency:</b> data lives per-browser in localStorage; two judges using different browsers see separate copies. A real deployment needs the same domain model behind an API.</li>
-    <li><b>Demo-grade auth:</b> client-side hashing is inspectable; production requires server-side sessions, rate limiting, and proper password hashing.</li>
-    <li><b>QR attendance is substituted</b> with a daily site code (camera + real QR encoding needs a device API/worker app beyond a single HTML file).</li>
-    <li><b>PDF slips</b> rely on the browser print dialog rather than a generated PDF file.</li>
-    <li><b>Seeded “historical” months</b> are generated relative to the current date at first load (attendance for the running month, one prior payment period) rather than fixed calendar dates.</li>
+    <li><b>Demo Sandbox vs. Cloud Sync scope:</b> changes made in the pre-created <code>demo1234</code> Demo Sandbox stay in localStorage per browser; cross-device persistence requires signing in via Google (Cloud Mode).</li>
+    <li><b>Photo persistence in Cloud Mode:</b> hazard and repair photos currently display locally in the session/localStorage rather than uploading binary files to Cloud Storage.</li>
+    <li><b>Demo-grade sandbox auth:</b> client-side djb2 hashing applies only to the offline judge sandbox; Cloud Mode uses Firebase Google Auth. Security rules should be reviewed and tightened further before broad public rollout.</li>
+    <li><b>QR attendance is substituted</b> with a daily 4-digit site code.</li>
+    <li><b>PDF slips</b> rely on the browser print dialog rather than server-generated PDF files.</li>
+    <li><b>Seeded “historical” months</b> are generated relative to the current date at first load rather than fixed calendar dates.</li>
     <li><b>Bangla voice/offline/anonymous modes</b> remain Phase-3 roadmap items.</li>
   </ul>
 </section>

@@ -4,11 +4,22 @@
    ============================================================ */
 const DB_KEY="wsbd_db_v1", SESSION_KEY="wsbd_session_v1", LANG_KEY="wsbd_lang";
 const DEMO_PW="demo1234";
-const state={ lang: localStorage.getItem(LANG_KEY)||"bn", user:null, route:"home", notifOpen:false };
+const state={ lang: localStorage.getItem(LANG_KEY)||"bn", user:null, route:"home", notifOpen:false, view:"landing", cloudMode:false };
 var db=null;
 
-function saveDb(){ localStorage.setItem(DB_KEY,JSON.stringify(db)) }
+function saveDb(){ if(!state.cloudMode) localStorage.setItem(DB_KEY,JSON.stringify(db)) }
 function loadDb(){ try{ db=JSON.parse(localStorage.getItem(DB_KEY)) }catch(e){ db=null } }
+function complaintQueue(cat,confidential){
+  if(confidential||cat==="harass")return "queue_restricted";
+  if(cat==="wage"||cat==="overtime"||cat==="deduction")return "queue_payroll";
+  if(cat==="attendance"||cat==="records")return "queue_attendance";
+  if(cat==="safety")return "queue_safety";
+  return "queue_restricted";
+}
+function payIsOverdue(p){
+  if(!p||!p.dueDate||p.status==="acknowledged")return false;
+  return p.dueDate < todayStr();
+}
 
 const findU=id=>db.users.find(u=>u.id===id);
 const findSite=id=>db.sites.find(s=>s.id===id);

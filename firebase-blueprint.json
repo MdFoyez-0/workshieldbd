@@ -1,0 +1,296 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public-safe workspace profile without PII (email/phone live in private subcollection).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["worker", "employer", "officer", "admin"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 120 },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "siteId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "name", "active", "ownerId", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Split-collection PII restricted to the owner and verified admins.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Employer organization record owning worksites.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "about": { "type": "string", "maxLength": 400 },
+        "industry": { "type": "string", "enum": ["construction", "factory", "warehouse", "other"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Worksite": {
+      "title": "Worksite",
+      "description": "Physical workplace belonging to an organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "type": { "type": "string", "enum": ["construction", "factory", "warehouse", "other"] },
+        "workHoursPerDay": { "type": "number" },
+        "paymentCycleDays": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "ownerId", "name", "location", "type", "active", "createdAt", "updatedAt"]
+    },
+    "Agreement": {
+      "title": "Agreement",
+      "description": "Versioned employment agreement between employer and worker.",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "wageType": { "type": "string", "enum": ["daily", "hourly", "monthly"] },
+        "rate": { "type": "number" },
+        "hoursPerDay": { "type": "number" },
+        "otMultiplier": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "terms": { "type": "string", "minLength": 4, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "active", "revision_requested", "superseded"] },
+        "version": { "type": "number" },
+        "modificationRequest": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "employerId", "orgId", "siteId", "wageType", "rate", "hoursPerDay", "otMultiplier", "startDate", "terms", "status", "version", "createdAt", "updatedAt"]
+    },
+    "Attendance": {
+      "title": "Attendance",
+      "description": "Daily check-in/out attendance log with break deduction and dispute support.",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "checkIn": { "type": "string", "maxLength": 10 },
+        "checkOut": { "type": "string", "maxLength": 10 },
+        "breakMinutes": { "type": "number" },
+        "hours": { "type": "number" },
+        "late": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "disputed"] },
+        "rejectReason": { "type": "string", "maxLength": 500 },
+        "disputeNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "employerId", "siteId", "date", "checkIn", "hours", "late", "status", "createdAt", "updatedAt"]
+    },
+    "Overtime": {
+      "title": "Overtime",
+      "description": "Worker overtime request and approval record.",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "hours": { "type": "number" },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "disputed"] },
+        "rejectReason": { "type": "string", "maxLength": 500 },
+        "disputeNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "employerId", "siteId", "date", "hours", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Payroll calculation, payment recording, verification and discrepancy state.",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "period": { "type": "string", "maxLength": 10 },
+        "calcBase": { "type": "number" },
+        "calcOt": { "type": "number" },
+        "allowance": { "type": "number" },
+        "deduction": { "type": "number" },
+        "calcTotal": { "type": "number" },
+        "actualAmount": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "method": { "type": "string", "enum": ["cash", "bank", "bkash"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["recorded", "partial", "acknowledged", "disputed"] },
+        "disputeNote": { "type": "string", "maxLength": 500 },
+        "hasDiscrepancy": { "type": "boolean" },
+        "discrepancyDiff": { "type": "number" },
+        "discrepancyStatus": { "type": "string", "enum": ["none", "open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "employerId", "siteId", "period", "calcBase", "calcOt", "calcTotal", "actualAmount", "method", "status", "hasDiscrepancy", "discrepancyStatus", "createdAt", "updatedAt"]
+    },
+    "Hazard": {
+      "title": "Hazard",
+      "description": "Workplace hazard report with rule-based priority classification and corrective action lifecycle.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["structural", "electrical", "fire", "chemical", "machinery", "ppe", "workplace", "other"] },
+        "severity": { "type": "string", "enum": ["minor", "serious", "imminent"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+        "description": { "type": "string", "minLength": 4, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "verified", "reopened"] },
+        "deadline": { "type": "string", "maxLength": 20 },
+        "correctiveAction": { "type": "string", "maxLength": 1000 },
+        "reopenReason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "siteId", "category", "severity", "priority", "description", "status", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Accountable complaint and dispute record with confidentiality and 48h SLA escalation.",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["wage", "attendance", "overtime", "deduction", "safety", "harass", "records", "other"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "confidential": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["submitted", "in_review", "resolved", "closed", "reopened"] },
+        "escalated": { "type": "boolean" },
+        "resolutionNote": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "siteId", "category", "subject", "description", "confidential", "status", "escalated", "createdAt", "updatedAt"]
+    },
+    "Inspection": {
+      "title": "Inspection",
+      "description": "Safety officer 10-point worksite inspection checklist.",
+      "type": "object",
+      "properties": {
+        "siteId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "officerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 20 },
+        "passedCount": { "type": "number" },
+        "totalCount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteId", "officerId", "date", "passedCount", "totalCount", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped in-app notification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "body": { "type": "string", "maxLength": 500 },
+        "route": { "type": "string", "maxLength": 64 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "read", "createdAt", "updatedAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Append-only platform audit event.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "key": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "detail": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "key", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public-safe user profile documents."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "PII fields restricted strictly to owner and admin."
+    },
+    "/orgs/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Organizations registered in WorkShield BD."
+    },
+    "/sites/{siteId}": {
+      "schema": { "$ref": "#/entities/Worksite" },
+      "description": "Worksites owned by organizations."
+    },
+    "/agreements/{agreementId}": {
+      "schema": { "$ref": "#/entities/Agreement" },
+      "description": "Versioned employment agreements."
+    },
+    "/attendance/{attId}": {
+      "schema": { "$ref": "#/entities/Attendance" },
+      "description": "Daily attendance logs."
+    },
+    "/overtime/{otId}": {
+      "schema": { "$ref": "#/entities/Overtime" },
+      "description": "Overtime requests and approvals."
+    },
+    "/payments/{payId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payroll payment records and discrepancy flags."
+    },
+    "/hazards/{hazardId}": {
+      "schema": { "$ref": "#/entities/Hazard" },
+      "description": "Safety hazard reports and corrective action states."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Accountable complaints (confidential filtered to admin only)."
+    },
+    "/inspections/{inspectionId}": {
+      "schema": { "$ref": "#/entities/Inspection" },
+      "description": "Safety officer inspection checklists."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/activity/{actId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only system activity log."
+    }
+  }
+}

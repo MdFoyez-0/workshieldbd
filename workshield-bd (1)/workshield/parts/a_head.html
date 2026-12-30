@@ -313,6 +313,56 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
   html{font-size:14.5px}
   .g4{grid-template-columns:repeat(2,1fr)}
 }
+
+/* ---------- Public Landing Page (Stage 1) ---------- */
+.land{min-height:100vh;background:var(--bg);color:var(--text)}
+.land-nav{position:sticky;top:0;z-index:45;background:rgba(11,18,32,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid #1e293b;padding:12px 20px}
+.land-nav-in{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.land-brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:18px;text-decoration:none}
+.land-brand:hover{text-decoration:none}
+.land-links{display:flex;gap:16px;flex-wrap:wrap;margin-left:18px;flex:1}
+.land-links a{color:#cbd5e1;font-size:13.8px;font-weight:600;text-decoration:none}
+.land-links a:hover{color:#fff}
+.land-hero{background:linear-gradient(155deg,#0b1220 0%,#0f3548 58%,#0e7490 120%);color:#e2e8f0;padding:64px 20px 58px;position:relative;overflow:hidden}
+.land-hero-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;position:relative;z-index:1}
+.land-hero h1{font-size:clamp(28px,4vw,42px);color:#fff;line-height:1.2;margin:14px 0}
+.land-hero p.lead{font-size:16px;color:#cbd5e1;max-width:56ch}
+.land-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.38);
+  color:#fde68a;border-radius:99px;padding:5px 13px;font-size:12.5px;font-weight:700}
+.land-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.land-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.land-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px}
+.land-stat b{display:block;font-size:24px;color:#fde68a;font-weight:800}
+.land-stat span{font-size:12.5px;color:#cbd5e1}
+.land-sec{max-width:1160px;margin:0 auto;padding:48px 20px}
+.land-sec h2{font-size:24px;margin-bottom:8px;text-align:center}
+.land-sec .sub{text-align:center;color:var(--muted);max-width:60ch;margin:0 auto 26px;font-size:14.5px}
+.land-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.land-step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.land-step .sn{width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand);
+  font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.land-sdg{background:linear-gradient(120deg,#0f172a,#155e75);color:#fff;border-radius:16px;padding:28px;
+  display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.land-foot{background:#0b1220;color:#94a3b8;padding:28px 20px;font-size:13px;border-top:1px solid #1e293b}
+.land-foot-in{max-width:1160px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+/* Cloud & workflow helpers */
+.cloud-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800}
+.cloud-pill.live{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.cloud-pill.local{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.tab-bar{display:flex;gap:8px;margin-bottom:14px;background:var(--bg);padding:5px;border-radius:11px}
+.tab-bar button{flex:1;border:0;background:transparent;padding:8px 12px;border-radius:8px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.tab-bar button.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.emg-banner{background:#fef2f2;border:2px solid #dc2626;border-radius:12px;padding:12px 14px;color:#991b1b;font-size:13.5px;margin:10px 0}
+.google-btn{background:#fff;color:#0f172a;border:1.5px solid #cbd5e1;width:100%;font-weight:700}
+.google-btn:hover{background:#f8fafc}
+.or-sep{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12px;font-weight:600}
+.or-sep::before,.or-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:860px){
+  .land-hero-in{grid-template-columns:1fr}
+  .land-links{display:none}
+}
 </style>
 </head>
 <body>

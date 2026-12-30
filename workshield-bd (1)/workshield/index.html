@@ -313,6 +313,56 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
   html{font-size:14.5px}
   .g4{grid-template-columns:repeat(2,1fr)}
 }
+
+/* ---------- Public Landing Page (Stage 1) ---------- */
+.land{min-height:100vh;background:var(--bg);color:var(--text)}
+.land-nav{position:sticky;top:0;z-index:45;background:rgba(11,18,32,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid #1e293b;padding:12px 20px}
+.land-nav-in{max-width:1160px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.land-brand{display:flex;align-items:center;gap:9px;color:#fff;font-weight:800;font-size:18px;text-decoration:none}
+.land-brand:hover{text-decoration:none}
+.land-links{display:flex;gap:16px;flex-wrap:wrap;margin-left:18px;flex:1}
+.land-links a{color:#cbd5e1;font-size:13.8px;font-weight:600;text-decoration:none}
+.land-links a:hover{color:#fff}
+.land-hero{background:linear-gradient(155deg,#0b1220 0%,#0f3548 58%,#0e7490 120%);color:#e2e8f0;padding:64px 20px 58px;position:relative;overflow:hidden}
+.land-hero-in{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:center;position:relative;z-index:1}
+.land-hero h1{font-size:clamp(28px,4vw,42px);color:#fff;line-height:1.2;margin:14px 0}
+.land-hero p.lead{font-size:16px;color:#cbd5e1;max-width:56ch}
+.land-tag{display:inline-flex;align-items:center;gap:7px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.38);
+  color:#fde68a;border-radius:99px;padding:5px 13px;font-size:12.5px;font-weight:700}
+.land-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.land-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.land-stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px}
+.land-stat b{display:block;font-size:24px;color:#fde68a;font-weight:800}
+.land-stat span{font-size:12.5px;color:#cbd5e1}
+.land-sec{max-width:1160px;margin:0 auto;padding:48px 20px}
+.land-sec h2{font-size:24px;margin-bottom:8px;text-align:center}
+.land-sec .sub{text-align:center;color:var(--muted);max-width:60ch;margin:0 auto 26px;font-size:14.5px}
+.land-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.land-step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.land-step .sn{width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand);
+  font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.land-sdg{background:linear-gradient(120deg,#0f172a,#155e75);color:#fff;border-radius:16px;padding:28px;
+  display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.land-foot{background:#0b1220;color:#94a3b8;padding:28px 20px;font-size:13px;border-top:1px solid #1e293b}
+.land-foot-in{max-width:1160px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+
+/* Cloud & workflow helpers */
+.cloud-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800}
+.cloud-pill.live{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.cloud-pill.local{background:#f1f5f9;color:#475569;border:1px solid #cbd5e1}
+.tab-bar{display:flex;gap:8px;margin-bottom:14px;background:var(--bg);padding:5px;border-radius:11px}
+.tab-bar button{flex:1;border:0;background:transparent;padding:8px 12px;border-radius:8px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.tab-bar button.on{background:var(--surface);color:var(--brand);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+.emg-banner{background:#fef2f2;border:2px solid #dc2626;border-radius:12px;padding:12px 14px;color:#991b1b;font-size:13.5px;margin:10px 0}
+.google-btn{background:#fff;color:#0f172a;border:1.5px solid #cbd5e1;width:100%;font-weight:700}
+.google-btn:hover{background:#f8fafc}
+.or-sep{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-size:12px;font-weight:600}
+.or-sep::before,.or-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:860px){
+  .land-hero-in{grid-template-columns:1fr}
+  .land-links{display:none}
+}
 </style>
 </head>
 <body>
@@ -444,6 +494,51 @@ bn: {
   payments:"পেমেন্ট",
   month:"মাস", docs:"ডকুমেন্টেশন (/docs)",
   hazardRuleHint:"বিভাগ × তীব্রতা অনুযায়ী নিয়মভিত্তিক স্বয়ংক্রিয় অগ্রাধিকার",
+  navProblems:"সমস্যা", navFeatures:"বৈশিষ্ট্য", navHow:"কীভাবে কাজ করে", navBenefits:"সুবিধা", navAbout:"আমাদের সম্পর্কে",
+  getStarted:"শুরু করুন", tryDemo:"ডেমো দেখুন", sdgBadge:"জাতিসংঘ SDG 8 · লক্ষ্য 8.8",
+  problemsTitle:"যে বাস্তব সমস্যাগুলো আমরা সমাধান করি",
+  problemsSub:"বাংলাদেশের নির্মাণ ও অনানুষ্ঠানিক খাতের শ্রমিকদের দৈনন্দিন চ্যালেঞ্জগুলো একীভূত ডিজিটাল প্রমাণের মাধ্যমে সমাধান।",
+  prob1:"অস্পষ্ট চুক্তি ও শর্ত", prob1d:"লিখিত চুক্তি না থাকায় মজুরি ও ওভারটাইমের হার নিয়ে বিভ্রান্তি।",
+  prob2:"অসঠিক হাজিরা ও বকেয়া OT", prob2d:"কাগজের খাতায় ভুল হিসাব ও অনুমোদনহীন ওভারটাইমের কারণে ন্যায্য আয় হারানো।",
+  prob3:"বেতন বিলম্ব ও গরমিল", prob3d:"প্রকৃত পরিশোধ ও হিসাবকৃত মজুরির পার্থক্য শনাক্ত করার সহজ উপায় নেই।",
+  prob4:"অনিরাপদ কর্মস্থল ও অভিযোগ বাধা", prob4d:"ঝুঁকি রিপোর্ট, মেরামতের প্রমাণ এবং গোপনীয় অভিযোগের নিরাপদ চ্যানেল নেই।",
+  featuresTitle:"মূল বৈশিষ্ট্যসমূহ",
+  featuresSub:"চুক্তি থেকে শুরু করে মজুরি যাচাই ও নিরাপত্তা নিরীক্ষা — প্রতিটি ধাপ স্বচ্ছ ও জবাবদিহিমূলক।",
+  howTitle:"কীভাবে কাজ করে", howSub:"চারটি সহজ ধাপে শ্রমিক, নিয়োগকর্তা, নিরাপত্তা কর্মকর্তা ও প্রশাসক যুক্ত হন।",
+  step1:"সংস্থা ও কর্মস্থল তৈরি", step1d:"নিয়োগকর্তা সাইট তৈরি করেন, শ্রমিক ও নিরাপত্তা কর্মকর্তা যুক্ত করেন।",
+  step2:"চুক্তি ও সম্মতি", step2d:"মজুরি হার ও OT গুণক নির্ধারণ; শ্রমিক গ্রহণ বা সংশোধন অনুরোধ করেন।",
+  step3:"হাজিরা, OT ও মজুরি", step3d:"সাইট কোডে চেক-ইন/আউট, বিরতি বিয়োগ, স্বয়ংক্রিয় পেরোল ও পেমেন্ট যাচাই।",
+  step4:"নিরাপত্তা ও অভিযোগ সমাধান", step4d:"ছবিসহ ঝুঁকি রিপোর্ট, ৪৮ ঘণ্টা SLA এসকেলেশন ও সমাধান যাচাই।",
+  benefitsTitle:"শ্রমিক ও নিয়োগকর্তা উভয়ের জন্যই উপকারী",
+  workerBenefits:"শ্রমিকের সুবিধা", employerBenefits:"নিয়োগকর্তার সুবিধা",
+  wb1:"স্বচ্ছ ডিজিটাল চুক্তি ও কাজের ইতিহাস", wb2:"নিজেই মজুরি ও ওভারটাইম হিসাব যাচাই",
+  wb3:"তাৎক্ষণিক বেতন গরমিল ও বিলম্ব সতর্কতা", wb4:"নিরাপদ ও গোপনীয় অভিযোগের সুযোগ",
+  eb1:"নির্ভুল ডিজিটাল হাজিরা ও পেরোল", eb2:"কেন্দ্রীয় কর্মস্থল ও দল ব্যবস্থাপনা",
+  eb3:"কমপ্লায়েন্স ও ঝুঁকি দ্রুত নিরসন", eb4:"নথিভুক্ত অডিট লগ ও বিশ্লেষণ চার্ট",
+  aboutTitle:"WorkShield BD সম্পর্কে",
+  aboutDesc:"SEU CS Spark 2026 প্রিলিমিনারি রাউন্ডের জন্য নির্মিত একটি বাংলা-প্রথম প্ল্যাটফর্ম। এর লক্ষ্য বাংলাদেশের শ্রমিকদের ন্যায্য মজুরি, স্বচ্ছ নথি এবং নিরাপদ কর্মপরিবেশ নিশ্চিত করা।",
+  sdgTitle:"জাতিসংঘ SDG 8.8-এর সাথে সামঞ্জস্যপূর্ণ",
+  sdgDesc:"সকল শ্রমিকের শ্রম অধিকার রক্ষা এবং নিরাপদ ও সুরক্ষিত কর্মপরিবেশ নিশ্চিত করা।",
+  cloudSignIn:"Google দিয়ে লগইন (Cloud Sync)", cloudMode:"ক্লাউড সিঙ্ক", localMode:"ডেমো স্যান্ডবক্স",
+  cloudDesc:"আপনার আসল ডাটা Firebase Firestore-এ সংরক্ষণ ও সব ডিভাইসে সিঙ্ক করুন",
+  seedCloud:"ক্লাউডে নমুনা ডাটা যোগ করুন", cloudRoleLabel:"নতুন ক্লাউড অ্যাকাউন্টের ভূমিকা",
+  orDemo:"অথবা দ্রুত বিচারক/ডেমো স্যান্ডবক্স ব্যবহার করুন",
+  regWorkerTab:"শ্রমিক নিবন্ধন", regEmployerTab:"নিয়োগকর্তা নিবন্ধন",
+  registerEmployerTitle:"নিয়োগকর্তা নিবন্ধন (সংস্থা ও কর্মস্থল তৈরি)",
+  indepMode:"স্বাধীন শ্রমিক মোড (পরে চুক্তি যুক্ত হবে)", joinSiteMode:"কর্মস্থলে যুক্ত হন",
+  firstSiteName:"প্রথম কর্মস্থলের নাম", industry:"শিল্পখাত",
+  reqMod:"সংশোধন অনুরোধ", modReason:"কোন শর্ত পরিবর্তন চান লিখুন", revision_requested:"সংশোধন অনুরোধকৃত",
+  reviseResend:"সংশোধন করে পুনরায় পাঠান", version:"সংস্করণ",
+  breakMins:"বিরতি (মিনিট)", disputed:"বিতর্কিত", disputeBtn:"আপত্তি/সংশোধন",
+  disputeNote:"কেন আপত্তি বা সংশোধন চান লিখুন",
+  allowance:"ভাতা (+)", deduction:"কর্তন (-)", dueDate:"পরিশোধের শেষ তারিখ",
+  overdue:"মেয়াদোত্তীর্ণ!", partial:"আংশিক", rejectPay:"পেমেন্ট প্রত্যাখ্যান/আপত্তি",
+  emgTitle:"জরুরি নিরাপত্তা সতর্কতা!", emgDesc:"এটি একটি অতি উচ্চ ঝুঁকি — অবিলম্বে কাজ বন্ধ রেখে এলাকা নিরাপদ করুন এবং নিরাপত্তা কর্মকর্তাকে জানান।",
+  deadline:"সমাধানের শেষ তারিখ", repairPhoto:"মেরামতের প্রমাণ ছবি",
+  routingQueue:"নির্ধারিত বিভাগ", queue_payroll:"পেরোল পর্যালোচক", queue_attendance:"হাজিরা পর্যালোচক",
+  queue_safety:"নিরাপত্তা কর্মকর্তা", queue_restricted:"সীমাবদ্ধ প্রশাসক পর্যালোচক",
+  ccat_attendance:"হাজিরা", ccat_overtime:"ওভারটাইম", ccat_deduction:"অননুমোদিত কর্তন", ccat_records:"চাকরির নথি",
+  acceptRes:"সমাধান গ্রহণ ও বন্ধ করুন", closed:"বন্ধ", backHome:"হোমপেজে ফিরে যান",
 },
 en: {
   appName:"WorkShield BD", appTag:"Workforce Safety & Rights Platform",
@@ -560,6 +655,51 @@ en: {
   payments:"Payments",
   month:"month", docs:"Documentation (/docs)",
   hazardRuleHint:"Rule-based auto-priority: Category × Severity",
+  navProblems:"Problems", navFeatures:"Features", navHow:"How it works", navBenefits:"Benefits", navAbout:"About",
+  getStarted:"Get started", tryDemo:"Try live demo", sdgBadge:"UN SDG 8 · Target 8.8",
+  problemsTitle:"Real-world problems we solve",
+  problemsSub:"Addressing daily barriers faced by Bangladesh's construction and informal-sector workers through verifiable digital records.",
+  prob1:"Unclear terms & agreements", prob1d:"No written record leads to disputes over wages and overtime rates.",
+  prob2:"Inaccurate attendance & unpaid OT", prob2d:"Paper logs cause missed hours and unverified overtime losses.",
+  prob3:"Delayed & short wages", prob3d:"Workers lack an easy way to detect discrepancies between earned and paid wages.",
+  prob4:"Unsafe sites & complaint barriers", prob4d:"No safe channel to report hazards with proof or raise confidential complaints.",
+  featuresTitle:"Core platform features",
+  featuresSub:"From written agreements to wage verification and safety audits — transparent and accountable end to end.",
+  howTitle:"How it works", howSub:"Four clear steps connecting workers, employers, safety officers, and admins.",
+  step1:"Create workplace", step1d:"Employers register sites, invite workers, and assign safety officers.",
+  step2:"Agree on terms", step2d:"Wage rates & OT multipliers set digitally; workers accept or request revision.",
+  step3:"Track attendance & pay", step3d:"Site-code check-in/out, break deduction, auto payroll & payment verification.",
+  step4:"Safety & complaints", step4d:"Photo hazard reporting, 48h SLA escalation, and resolution verification.",
+  benefitsTitle:"Built for both workers and employers",
+  workerBenefits:"Worker benefits", employerBenefits:"Employer benefits",
+  wb1:"Clear digital agreements & work history", wb2:"Verify wages & overtime independently",
+  wb3:"Instant discrepancy & overdue alerts", wb4:"Safe, confidential complaint channel",
+  eb1:"Accurate attendance & automated payroll", eb2:"Centralized worksite & team control",
+  eb3:"Faster compliance & hazard resolution", eb4:"Auditable logs & analytics dashboards",
+  aboutTitle:"About WorkShield BD",
+  aboutDesc:"A Bangla-first platform built for SEU CS Spark 2026 Preliminary Round to advance fair wages, transparent records, and safe workplaces across Bangladesh.",
+  sdgTitle:"Aligned with UN SDG 8.8",
+  sdgDesc:"Protect labour rights and promote safe and secure working environments for all workers.",
+  cloudSignIn:"Sign in with Google (Cloud Sync)", cloudMode:"Cloud Sync", localMode:"Demo Sandbox",
+  cloudDesc:"Persist real records in Firebase Firestore and sync across devices",
+  seedCloud:"Seed starter cloud data", cloudRoleLabel:"Role for new cloud account",
+  orDemo:"Or use instant judge/demo sandbox",
+  regWorkerTab:"Worker signup", regEmployerTab:"Employer signup",
+  registerEmployerTitle:"Employer registration (create organization & site)",
+  indepMode:"Independent worker mode (assign agreement later)", joinSiteMode:"Join an existing workplace",
+  firstSiteName:"First worksite name", industry:"Industry",
+  reqMod:"Request modification", modReason:"Describe what terms need changing", revision_requested:"Revision requested",
+  reviseResend:"Revise & resend", version:"Version",
+  breakMins:"Break (min)", disputed:"Disputed", disputeBtn:"Dispute / correct",
+  disputeNote:"Explain the correction or dispute",
+  allowance:"Allowance (+)", deduction:"Deduction (-)", dueDate:"Payment due date",
+  overdue:"Overdue!", partial:"Partial", rejectPay:"Dispute / reject payment",
+  emgTitle:"Immediate emergency alert!", emgDesc:"Critical hazard detected — halt work in the affected zone, secure the area, and notify the safety officer immediately.",
+  deadline:"Resolution deadline", repairPhoto:"Repair evidence photo",
+  routingQueue:"Assigned queue", queue_payroll:"Payroll reviewer", queue_attendance:"Attendance reviewer",
+  queue_safety:"Safety officer", queue_restricted:"Restricted admin reviewer",
+  ccat_attendance:"Attendance", ccat_overtime:"Overtime", ccat_deduction:"Unauthorized deduction", ccat_records:"Employment records",
+  acceptRes:"Accept resolution & close", closed:"Closed", backHome:"Back to home",
 }};
 
 /* ---------- utilities ---------- */
@@ -646,11 +786,22 @@ function ic16(name){ return ic(name,'ic" style="width:16px;height:16px'); }
    ============================================================ */
 const DB_KEY="wsbd_db_v1", SESSION_KEY="wsbd_session_v1", LANG_KEY="wsbd_lang";
 const DEMO_PW="demo1234";
-const state={ lang: localStorage.getItem(LANG_KEY)||"bn", user:null, route:"home", notifOpen:false };
+const state={ lang: localStorage.getItem(LANG_KEY)||"bn", user:null, route:"home", notifOpen:false, view:"landing", cloudMode:false };
 var db=null;
 
-function saveDb(){ localStorage.setItem(DB_KEY,JSON.stringify(db)) }
+function saveDb(){ if(!state.cloudMode) localStorage.setItem(DB_KEY,JSON.stringify(db)) }
 function loadDb(){ try{ db=JSON.parse(localStorage.getItem(DB_KEY)) }catch(e){ db=null } }
+function complaintQueue(cat,confidential){
+  if(confidential||cat==="harass")return "queue_restricted";
+  if(cat==="wage"||cat==="overtime"||cat==="deduction")return "queue_payroll";
+  if(cat==="attendance"||cat==="records")return "queue_attendance";
+  if(cat==="safety")return "queue_safety";
+  return "queue_restricted";
+}
+function payIsOverdue(p){
+  if(!p||!p.dueDate||p.status==="acknowledged")return false;
+  return p.dueDate < todayStr();
+}
 
 const findU=id=>db.users.find(u=>u.id===id);
 const findSite=id=>db.sites.find(s=>s.id===id);
@@ -1035,7 +1186,9 @@ function renderShell(content){
     <header class="topbar">
       <button class="icon-btn menu-btn" onclick="$('#sidebar').classList.toggle('open')" aria-label="menu">${ic("menu")}</button>
       <span class="crumb">${t(state.route)}</span>
+      <span class="cloud-pill ${state.cloudMode?"live":"local"}">${state.cloudMode?"● "+t("cloudMode"):t("localMode")}</span>
       <span class="grow"></span>
+      ${state.cloudMode&&!db.sites.length?`<button class="btn soft sm desktop-only" onclick="cloudSeedNow()">${ic16("plus")} ${t("seedCloud")}</button>`:""}
       <button class="icon-btn" onclick="toggleLang()" title="${t("langToggle")}">${ic("lang")}</button>
       <button class="icon-btn" onclick="toggleNotif()" aria-label="${t("notifications")}">${ic("bell")}${unread?`<span class="dot">${digitLocal(unread)}</span>`:""}</button>
       <div class="who" onclick="location.hash='#/profile'">
@@ -1063,9 +1216,127 @@ function renderNotifPop(){ const list=db.notifications.filter(n=>n.userId===stat
    :`<div class="empty"><div class="eic">${ic("bell")}</div><b>${t("noNotif")}</b></div>`}
   </div>` }
 function openNotif(id){ const n=db.notifications.find(x=>x.id===id); if(!n)return;
-  n.read=true; saveDb(); state.notifOpen=false;
-  if(n.route)location.hash="#/"+n.route; render() }
+  n.read=true; saveDb();
+  if(state.cloudMode&&window.WS_CLOUD)window.WS_CLOUD.updateDocStrict("notifications",id,{read:true}).catch(()=>{});
+  state.notifOpen=false; if(n.route)location.hash="#/"+n.route; render() }
 function markAllRead(){ db.notifications.forEach(n=>{if(n.userId===state.user.id)n.read=true}); saveDb(); renderNotifPop(); render() }
+
+/* ---------- Stage 1 Public Landing Page ---------- */
+function renderLanding(){
+  document.documentElement.lang=state.lang;
+  $("#app").innerHTML=`
+  <div class="land">
+    <nav class="land-nav"><div class="land-nav-in">
+      <a class="land-brand" href="#/" onclick="goLanding();return false">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 11l2 2 4-4" stroke="#34d399"/></svg>
+        <span>${t("appName")}</span>
+      </a>
+      <div class="land-links">
+        <a href="#problems" onclick="scrollSec('problems');return false">${t("navProblems")}</a>
+        <a href="#features" onclick="scrollSec('features');return false">${t("navFeatures")}</a>
+        <a href="#how" onclick="scrollSec('how');return false">${t("navHow")}</a>
+        <a href="#benefits" onclick="scrollSec('benefits');return false">${t("navBenefits")}</a>
+        <a href="#about" onclick="scrollSec('about');return false">${t("navAbout")}</a>
+        <a href="docs.html" target="_blank">${t("docs")}</a>
+      </div>
+      <div class="row" style="gap:8px;margin-left:auto">
+        <button class="btn ghost sm" onclick="toggleLang()">${t("langToggle")}</button>
+        <button class="btn primary sm" onclick="goLogin()">${t("login")}</button>
+        <button class="btn accent sm" onclick="goLogin();setTimeout(()=>showRegister('worker'),80)">${t("register")}</button>
+      </div>
+    </div></nav>
+
+    <section class="land-hero"><div class="land-hero-in">
+      <div>
+        <span class="land-tag">${ic16("shield")} ${t("sdgBadge")}</span>
+        <h1>${t("heroTitle")}</h1>
+        <p class="lead">${t("heroLead")}</p>
+        <div class="land-cta">
+          <button class="btn accent" onclick="goLogin()">${t("getStarted")} ${ic16("arrowR")}</button>
+          <button class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff" onclick="goLogin()">${t("tryDemo")}</button>
+          <a class="btn ghost" style="background:transparent;border-color:rgba(255,255,255,.2);color:#e2e8f0" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
+        </div>
+      </div>
+      <div class="land-stat-grid">
+        <div class="land-stat"><b>4</b><span>${state.lang==="bn"?"ভূমিকা-ভিত্তিক ড্যাশবোর্ড":"Role-based dashboards"}</span></div>
+        <div class="land-stat"><b>48h</b><span>${state.lang==="bn"?"SLA অভিযোগ এসকেলেশন":"SLA complaint escalation"}</span></div>
+        <div class="land-stat"><b>BN/EN</b><span>${state.lang==="bn"?"পূর্ণ বাংলা ও ইংরেজি ইন্টারফেস":"Full bilingual interface"}</span></div>
+        <div class="land-stat"><b>Cloud</b><span>${state.lang==="bn"?"Firebase Firestore সিঙ্ক":"Firebase Firestore sync"}</span></div>
+      </div>
+    </div></section>
+
+    <section class="land-sec" id="problems">
+      <h2>${t("problemsTitle")}</h2>
+      <p class="sub">${t("problemsSub")}</p>
+      <div class="grid g4">
+        <div class="card"><h3>${ic("doc")} ${t("prob1")}</h3><p class="small muted">${t("prob1d")}</p></div>
+        <div class="card"><h3>${ic("clock")} ${t("prob2")}</h3><p class="small muted">${t("prob2d")}</p></div>
+        <div class="card"><h3>${ic("money")} ${t("prob3")}</h3><p class="small muted">${t("prob3d")}</p></div>
+        <div class="card"><h3>${ic("warn")} ${t("prob4")}</h3><p class="small muted">${t("prob4d")}</p></div>
+      </div>
+    </section>
+
+    <section class="land-sec" id="features" style="background:var(--surface);max-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+      <div style="max-width:1160px;margin:0 auto">
+        <h2>${t("featuresTitle")}</h2>
+        <p class="sub">${t("featuresSub")}</p>
+        <div class="grid g3">
+          <div class="card pad-s"><h3>${ic("doc")} ${t("agreements")}</h3><p class="small muted">${state.lang==="bn"?"ডিজিটাল চুক্তি, সংস্করণ ইতিহাস ও সংশোধন অনুরোধ প্রক্রিয়া।":"Versioned digital agreements with worker accept & modification requests."}</p></div>
+          <div class="card pad-s"><h3>${ic("clock")} ${t("attendance")} &amp; OT</h3><p class="small muted">${state.lang==="bn"?"সাইট কোড চেক-ইন/আউট, বিরতি বিয়োগ, OT অনুমোদন ও আপত্তি।":"Site-code check-in/out, break deduction, OT approvals & disputes."}</p></div>
+          <div class="card pad-s"><h3>${ic("money")} ${t("calcWage")}</h3><p class="small muted">${state.lang==="bn"?"ভাতা/কর্তনসহ স্বয়ংক্রিয় মজুরি, গরমিল শনাক্তকরণ ও PDF স্লিপ।":"Auto wages with allowances, deductions, discrepancy alerts & PDF slips."}</p></div>
+          <div class="card pad-s"><h3>${ic("warn")} ${t("hazards")}</h3><p class="small muted">${state.lang==="bn"?"ছবিসহ রিপোর্ট, নিয়মভিত্তিক অগ্রাধিকার, মেরামতের প্রমাণ ও যাচাই।":"Photo evidence, rule-based priority matrix, emergency alerts & repair proof."}</p></div>
+          <div class="card pad-s"><h3>${ic("chat")} ${t("complaints")}</h3><p class="small muted">${state.lang==="bn"?"গোপনীয় অভিযোগ, বিভাগীয় রাউটিং, ৪৮ ঘণ্টা SLA ও গ্রহণ/পুনরায় খোলা।":"Confidential complaints, routed queues, 48h SLA & accept/reopen flow."}</p></div>
+          <div class="card pad-s"><h3>${ic("chart")} ${t("analytics")}</h3><p class="small muted">${state.lang==="bn"?"১০-দফা নিরাপত্তা পরিদর্শন, KPI টাইলস ও SVG বিশ্লেষণ চার্ট।":"10-point safety checklist, KPI dashboards & pure SVG analytics."}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="land-sec" id="how">
+      <h2>${t("howTitle")}</h2>
+      <p class="sub">${t("howSub")}</p>
+      <div class="land-steps">
+        <div class="land-step"><div class="sn">${digitLocal(1)}</div><b>${t("step1")}</b><p class="small muted mt-s">${t("step1d")}</p></div>
+        <div class="land-step"><div class="sn">${digitLocal(2)}</div><b>${t("step2")}</b><p class="small muted mt-s">${t("step2d")}</p></div>
+        <div class="land-step"><div class="sn">${digitLocal(3)}</div><b>${t("step3")}</b><p class="small muted mt-s">${t("step3d")}</p></div>
+        <div class="land-step"><div class="sn">${digitLocal(4)}</div><b>${t("step4")}</b><p class="small muted mt-s">${t("step4d")}</p></div>
+      </div>
+    </section>
+
+    <section class="land-sec" id="benefits">
+      <h2>${t("benefitsTitle")}</h2>
+      <div class="grid g2 mt">
+        <div class="card" style="border-top:4px solid var(--brand)"><h3>${ic("users")} ${t("workerBenefits")}</h3>
+          <ul class="small" style="margin-left:18px;line-height:2.1"><li>${t("wb1")}</li><li>${t("wb2")}</li><li>${t("wb3")}</li><li>${t("wb4")}</li></ul></div>
+        <div class="card" style="border-top:4px solid var(--accent)"><h3>${ic("site")} ${t("employerBenefits")}</h3>
+          <ul class="small" style="margin-left:18px;line-height:2.1"><li>${t("eb1")}</li><li>${t("eb2")}</li><li>${t("eb3")}</li><li>${t("eb4")}</li></ul></div>
+      </div>
+    </section>
+
+    <section class="land-sec" id="about">
+      <div class="land-sdg">
+        <div style="max-width:640px">
+          <span class="land-tag">${t("sdgBadge")}</span>
+          <h2 style="text-align:left;color:#fff;margin-top:12px">${t("sdgTitle")}</h2>
+          <p style="color:#cbd5e1;margin-top:8px">${t("sdgDesc")}</p>
+          <p style="color:#94a3b8;font-size:13.5px;margin-top:10px"><b>${t("aboutTitle")}:</b> ${t("aboutDesc")}</p>
+        </div>
+        <div class="row">
+          <button class="btn accent" onclick="goLogin()">${t("loginHere")} ${ic16("arrowR")}</button>
+          <a class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff" href="docs.html" target="_blank">${t("docs")}</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="land-foot"><div class="land-foot-in">
+      <span><b>${t("appName")}</b> — ${t("hdrNotes")} · SEU CS Spark 2026</span>
+      <div class="row"><a href="docs.html" target="_blank" style="color:#38bdf8">${t("docs")}</a>
+      <button class="btn ghost sm" onclick="goLogin()" style="background:transparent;color:#e2e8f0;border-color:#334155">${t("login")}</button></div>
+    </div></footer>
+  </div>`;
+}
+function scrollSec(id){ const el=document.getElementById(id); if(el)el.scrollIntoView({behavior:"smooth"}) }
+function goLanding(){ state.view="landing"; location.hash="#/"; render() }
+function goLogin(){ state.view="login"; location.hash="#/login"; render() }
 
 /* ---------- login & registration ---------- */
 function renderLogin(msg){
@@ -1084,22 +1355,39 @@ function renderLogin(msg){
       </div>
       <h1>${t("heroTitle")}</h1>
       <p class="lead">${t("heroLead")}</p>
-      <div class="feat"><span>${t("calcWage")}</span><span>${t("hazards")}</span><span>${t("complaints")}</span><span>QR / সাইট-কোড ${t("attendance")}</span><span>বাংলা / English</span></div>
-      <p style="color:#94a3b8;font-size:12.5px;margin-top:26px">SDG 8 — ${state.lang==="bn"?"শালীন কাজ ও অর্থনৈতিক প্রবৃদ্ধি":"Decent Work & Economic Growth"} · Target 8.8</p>
+      <div class="feat"><span>${t("calcWage")}</span><span>${t("hazards")}</span><span>${t("complaints")}</span><span>Firebase Cloud Sync</span><span>বাংলা / English</span></div>
+      <div class="mt"><button class="btn ghost sm" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)" onclick="goLanding()">← ${t("backHome")}</button></div>
     </div>
     <div class="auth-panel"><div class="auth-card">
       <div class="card">
         <div class="spread"><h2 style="font-size:19px">${t("loginHere")}</h2>
-          <button class="btn ghost sm" onclick="toggleLang()">${t("langToggle")}</button></div>
-        <p class="muted small" style="margin-bottom:10px">${t("loginSub")}</p>
+          <div class="row" style="gap:6px">
+            <button class="btn ghost sm mobile-only" onclick="goLanding()">←</button>
+            <button class="btn ghost sm" onclick="toggleLang()">${t("langToggle")}</button>
+          </div>
+        </div>
+        <p class="muted small" style="margin-bottom:10px">${t("cloudDesc")}</p>
         ${msg?`<p class="form-err">${esc(msg)}</p>`:""}
+
+        <label class="fl">${t("cloudRoleLabel")}</label>
+        <select class="fl" id="cloudRole">
+          <option value="worker">${t("role_worker")}</option>
+          <option value="employer">${t("role_employer")}</option>
+          <option value="officer">${t("role_officer")}</option>
+        </select>
+        <button class="btn google-btn mt-s" id="gBtn" onclick="doGoogleLogin()">
+          <span style="font-weight:900;color:#2563eb">G</span> ${t("cloudSignIn")}
+        </button>
+
+        <div class="or-sep">${t("orDemo")}</div>
+
         <label class="fl">${t("email")}</label>
         <input class="fl" id="liEmail" type="email" autocomplete="username" placeholder="you@workshield.bd">
         <label class="fl">${t("password")}</label>
         <input class="fl" id="liPw" type="password" autocomplete="current-password" placeholder="demo1234" onkeydown="if(event.key==='Enter')doLogin()">
-        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:18px">${t("login")}</button>
+        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:16px">${t("login")} (${t("localMode")})</button>
         <div class="row" style="margin-top:12px;justify-content:space-between">
-          <span class="small muted">${t("haveAccount")} <a href="#" onclick="showRegister();return false">${t("workerReg")}</a></span>
+          <span class="small muted">${t("noAccount")} <a href="#" onclick="showRegister('worker');return false">${t("register")}</a></span>
           <button class="link-btn small" onclick="resetDemoAsk()">${t("resetDemo")}</button>
         </div>
       </div>
@@ -1108,16 +1396,63 @@ function renderLogin(msg){
         ${creds.map(c=>`<button class="chip" onclick="fillCred('${c.email}')">
           <span style="color:var(--brand)">${ic("users")}</span>${c.label} — ${c.email}</button>`).join("")}
         <div class="row" style="margin-top:10px;justify-content:space-between">
-          <span class="tiny muted">${state.lang==="bn"?"সব অ্যাকাউন্টের পাসওয়ার্ড":"Password for all accounts"}: <b>demo1234</b></span>
+          <span class="tiny muted">${state.lang==="bn"?"সব ডেমো অ্যাকাউন্টের পাসওয়ার্ড":"Password for all demo accounts"}: <b>demo1234</b></span>
           <a class="small b" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
         </div>
       </div>
     </div></div>
   </div>`;
 }
+async function doGoogleLogin(){
+  if(!window.WS_CLOUD||!window.WS_CLOUD.isAvailable()){
+    renderLogin("Firebase Cloud Auth is still initializing — please try again in a second.");
+    return;
+  }
+  const roleEl=$("#cloudRole"), prefRole=roleEl?roleEl.value:"worker";
+  const btn=$("#gBtn"); if(btn)btn.disabled=true;
+  try{
+    const {fbUser,profile}=await window.WS_CLOUD.signInWithGoogle(prefRole);
+    const cloudDb=await window.WS_CLOUD.syncWorkspaceFromCloud(fbUser,profile);
+    if(cloudDb){
+      db=cloudDb;
+      state.cloudMode=true;
+      const u=db.users.find(x=>x.id===profile.id)||db.users[0]||{
+        id:profile.id,role:profile.role,name:{en:profile.name,bn:profile.name},
+        email:profile.email,phone:profile.phone||"",designation:{en:profile.designation||"",bn:profile.designation||""},
+        orgId:profile.orgId||"",siteId:profile.siteId||"",active:true,createdAt:nowISO(),lastLogin:nowISO(),cloudBacked:true
+      };
+      if(!db.users.length)db.users.push(u);
+      state.user=u; state.route="home"; location.hash="#/home"; render();
+      toast(t("cloudMode")+" ✓ "+L(u.name),"ok");
+      window.WS_CLOUD.logActivity("login","cloud_google").catch(()=>{});
+    }
+  }catch(err){
+    console.error(err);
+    renderLogin(err&&err.message?err.message:t("error"));
+  }finally{
+    if(btn)btn.disabled=false;
+  }
+}
+async function cloudSeedNow(){
+  if(!state.cloudMode||!window.WS_CLOUD)return;
+  try{
+    toast(t("loadingState"),"");
+    await window.WS_CLOUD.seedCloudStarter(state.user.role);
+    const fbUser=window.WS_CLOUD.getFbUser();
+    const profile=await window.WS_CLOUD.ensureUserProfile(fbUser,state.user.role);
+    const cloudDb=await window.WS_CLOUD.syncWorkspaceFromCloud(fbUser,profile);
+    if(cloudDb){ db=cloudDb; state.user=db.users.find(x=>x.id===profile.id)||state.user; render(); toast(t("savedOk"),"ok"); }
+  }catch(err){ toast(err&&err.message?err.message:t("error"),"err") }
+}
+window.onWsCloudAuth = function(fbUser){
+  if(!fbUser && state.cloudMode){
+    state.cloudMode=false; state.user=null; loadDb(); if(!db||!db.users)seed(); render();
+  }
+};
 function fillCred(email){ $("#liEmail").value=email; $("#liPw").value=DEMO_PW; $("#liEmail").focus() }
 function doLogin(){
   const email=$("#liEmail").value.trim().toLowerCase(), pw=$("#liPw").value;
+  if(state.cloudMode){ loadDb(); if(!db||!db.users)seed(); state.cloudMode=false }
   const u=db.users.find(x=>x.email.toLowerCase()===email);
   if(!u||u.passHash!==hashPw(pw,u.salt)){ renderLogin(t("invalidLogin")); return }
   if(!u.active){ renderLogin(t("acctDisabled")); return }
@@ -1125,29 +1460,69 @@ function doLogin(){
   localStorage.setItem(SESSION_KEY,u.id);
   state.user=u; state.route="home"; location.hash="#/home"; render();
 }
-function showRegister(){
-  const sites=db.sites.map(s=>`<option value="${s.id}">${esc(L(s.name))} — ${esc(L(findOrg(s.orgId).name))}</option>`).join("");
-  openModal(`<h3>${t("registerWorkerTitle")}</h3><p class="muted small">${t("regHint")}</p>
-   <label class="fl">${t("fullName")} *</label><input class="fl" id="rgName">
-   <label class="fl">${t("phone")} *</label><input class="fl" id="rgPhone" placeholder="01XXXXXXXXX">
-   <label class="fl">${t("email")} *</label><input class="fl" id="rgEmail" type="email">
-   <label class="fl">${t("password")} *</label><input class="fl" id="rgPw" type="password">
-   <label class="fl">${t("pwd2")} *</label><input class="fl" id="rgPw2" type="password">
-   <label class="fl">${t("selectOrgSite")} *</label><select class="fl" id="rgSite">${sites}</select>
-   <p class="form-err" id="rgErr" hidden></p>
-   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
-   <button class="btn primary" onclick="doRegister()">${t("register")}</button></div>`);
+function showRegister(tab){
+  const activeTab=tab==="employer"?"employer":"worker";
+  const sites=db.sites.map(s=>`<option value="${s.id}">${esc(L(s.name))} — ${esc(L(findOrg(s.orgId)?.name||""))}</option>`).join("");
+  openModal(`
+    <div class="tab-bar">
+      <button class="${activeTab==="worker"?"on":""}" onclick="showRegister('worker')">${t("regWorkerTab")}</button>
+      <button class="${activeTab==="employer"?"on":""}" onclick="showRegister('employer')">${t("regEmployerTab")}</button>
+    </div>
+    ${activeTab==="worker"?`
+      <h3>${t("registerWorkerTitle")}</h3><p class="muted small">${t("regHint")}</p>
+      <label class="fl">${t("fullName")} *</label><input class="fl" id="rgName">
+      <label class="fl">${t("phone")} *</label><input class="fl" id="rgPhone" placeholder="01XXXXXXXXX">
+      <label class="fl">${t("email")} *</label><input class="fl" id="rgEmail" type="email">
+      <label class="fl">${t("password")} *</label><input class="fl" id="rgPw" type="password">
+      <label class="fl">${t("pwd2")} *</label><input class="fl" id="rgPw2" type="password">
+      <label class="fl">${t("selectOrgSite")}</label>
+      <select class="fl" id="rgSite"><option value="">${t("indepMode")}</option>${sites}</select>
+      <p class="form-err" id="rgErr" hidden></p>
+      <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+      <button class="btn primary" onclick="doRegister('worker')">${t("register")}</button></div>
+    `:`
+      <h3>${t("registerEmployerTitle")}</h3>
+      <label class="fl">${t("fullName")} *</label><input class="fl" id="rgName">
+      <label class="fl">${t("orgName")} *</label><input class="fl" id="rgOrg">
+      <label class="fl">${t("firstSiteName")} *</label><input class="fl" id="rgSiteName">
+      <label class="fl">${t("location")} *</label><input class="fl" id="rgLoc" placeholder="Tejgaon, Dhaka">
+      <label class="fl">${t("industry")}</label><select class="fl" id="rgInd">
+        ${["construction","factory","warehouse","other"].map(x=>`<option value="${x}">${t("type_"+x)}</option>`).join("")}</select>
+      <label class="fl">${t("phone")} *</label><input class="fl" id="rgPhone" placeholder="01XXXXXXXXX">
+      <label class="fl">${t("email")} *</label><input class="fl" id="rgEmail" type="email">
+      <label class="fl">${t("password")} *</label><input class="fl" id="rgPw" type="password">
+      <label class="fl">${t("pwd2")} *</label><input class="fl" id="rgPw2" type="password">
+      <p class="form-err" id="rgErr" hidden></p>
+      <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+      <button class="btn primary" onclick="doRegister('employer')">${t("register")}</button></div>
+    `}`);
 }
-function doRegister(){
+function doRegister(kind){
   const name=$("#rgName").value.trim(), phone=$("#rgPhone").value.trim(),
     email=$("#rgEmail").value.trim().toLowerCase(), pw=$("#rgPw").value,
-    pw2=$("#rgPw2").value, siteId=$("#rgSite").value;
+    pw2=$("#rgPw2").value;
   const err=$("#rgErr");
   const fail=m=>{err.textContent=m;err.hidden=false};
   if(!name||!phone||!email||!pw)return fail(t("required"));
   if(pw!==pw2)return fail(t("pwdMismatch"));
   if(db.users.some(u=>u.email.toLowerCase()===email))return fail(t("emailTaken"));
   const salt=uid();
+  if(kind==="employer"){
+    const orgName=$("#rgOrg").value.trim(), sName=$("#rgSiteName").value.trim(),
+      loc=$("#rgLoc").value.trim(), ind=$("#rgInd").value;
+    if(!orgName||!sName||!loc)return fail(t("required"));
+    const orgId=uid(), siteId=uid(), empId=uid();
+    db.orgs.push({id:orgId,name:{en:orgName,bn:orgName},about:{en:t("type_"+ind),bn:t("type_"+ind)},industry:ind});
+    db.sites.push({id:siteId,orgId,name:{en:sName,bn:sName},location:{en:loc,bn:loc},type:ind,
+      officerId:db.users.find(x=>x.role==="officer")?.id||empId,active:true,createdAt:nowISO()});
+    const u={id:empId,role:"employer",orgId,name:{en:name,bn:name},email,phone,
+      designation:{en:"Owner / Employer",bn:"মালিক / নিয়োগকর্তা"},salt,passHash:hashPw(pw,salt),
+      active:true,createdAt:nowISO(),lastLogin:nowISO()};
+    db.users.push(u); logAct(u.id,"register_employer",orgName); saveDb();
+    localStorage.setItem(SESSION_KEY,u.id); state.user=u; closeModal(); state.route="home"; location.hash="#/home"; render();
+    toast(t("savedOk"),"ok"); return;
+  }
+  const siteId=$("#rgSite").value||null;
   const u={id:uid(),role:"worker",name:{en:name,bn:name},email,phone,designation:{en:"Worker",bn:"শ্রমিক"},
     siteId,salt,passHash:hashPw(pw,salt),active:true,createdAt:nowISO(),lastLogin:nowISO()};
   db.users.push(u); logAct(u.id,"register",""); saveDb();
@@ -1156,7 +1531,7 @@ function doRegister(){
   toast(t("savedOk"),"ok");
 }
 function resetDemoAsk(){ confirmBox(t("resetConfirm"),t("resetDemo"),()=>{ localStorage.removeItem(DB_KEY);
-  localStorage.removeItem(SESSION_KEY); boot(); }) }
+  localStorage.removeItem(SESSION_KEY); state.cloudMode=false; state.user=null; boot(); }) }
 
 /* ---------- session ---------- */
 function restoreSession(){ const id=localStorage.getItem(SESSION_KEY);
@@ -1170,11 +1545,11 @@ function restoreSession(){ const id=localStorage.getItem(SESSION_KEY);
 
 /* ---------- shared helpers ---------- */
 function badge(txt,cls){ return `<span class="badge ${cls}">${esc(txt)}</span>` }
-const ST_BADGE={pending:["pending","warn"],approved:["approved","ok"],rejected:["rejected","danger"],
+const ST_BADGE={pending:["pending","warn"],approved:["approved","ok"],rejected:["rejected","danger"],disputed:["disputed","danger"],
  present:["present","ok"],absent:["absent","danger"],late:["late","warn"],
- open:["open","danger"],in_progress:["in_progress","info"],resolved:["resolved","ok"],
- verified:["verified","ok"],reopened:["reopened","danger"],submitted:["submitted","warn"],
- in_review:["in_review","info"],recorded:["recorded","info"],acknowledged:["acknowledged","ok"]};
+ open:["open","danger"],in_progress:["in_progress","info"],resolved:["resolved","ok"],closed:["closed","ok"],
+ verified:["verified","ok"],reopened:["reopened","danger"],submitted:["submitted","warn"],revision_requested:["revision_requested","warn"],
+ in_review:["in_review","info"],recorded:["recorded","info"],partial:["partial","warn"],acknowledged:["acknowledged","ok"]};
 function stBadge(st){ const m=ST_BADGE[st]||[st,"gray"]; return badge(t(m[0]),m[1]) }
 function prioPill(p){ return `<span class="prio ${p}">${t("prio_"+p)}</span>` }
 
@@ -1220,7 +1595,10 @@ function pgWorkerHome(){
           <span class="badge ok">${t("hoursToday")}: ${digitLocal(todayAtt.hours.toFixed(1))}</span></div>` :
         `<div class="spread"><div><span class="badge ok">${t("checkedInAt")} ${fmtTime(todayAtt.checkIn)}</span>
           <span class="muted small" style="margin-left:8px">${t("notCheckedOut")}</span></div>
-          <button class="btn accent sm" onclick="workerCheck(false)">${t("checkOut")}</button></div>`)
+          <div class="row" style="gap:6px">
+            <input class="fl" id="attBreak" type="number" min="0" max="180" value="30" style="width:92px;padding:6px 8px" title="${t("breakMins")}" placeholder="${t("breakMins")}">
+            <button class="btn accent sm" onclick="workerCheck(false)">${t("checkOut")}</button>
+          </div></div>`)
       :`<div class="grid g2">
         <div><label class="fl">${t("siteCode")} <span class="tiny muted">(${t("simLabel")}: QR)</span></label>
           <input class="fl" id="attCode" inputmode="numeric" placeholder="0000">
@@ -1270,9 +1648,12 @@ function workerCheck(isIn){
     notifyEmployersOfSite(site.orgId,u);
     logAct(u.id,"checkin",ds+" "+tm); saveDb(); render();
     toast(t("checkIn")+" ✓ "+fmtTime(tm),"ok");
-  } else if(!rec.checkOut){ rec.checkOut=tm;
-    rec.hours=+hoursBetween(rec.checkIn,rec.checkOut).toFixed(2); saveDb(); render();
-    toast(t("checkOut")+" ✓ "+digitLocal(rec.hours.toFixed(1))+"h","ok");
+  } else if(!rec.checkOut){
+    const brk=Math.max(0,Math.min(180,parseInt($("#attBreak")?.value||"0",10)||0));
+    rec.checkOut=tm; rec.breakMinutes=brk;
+    rec.hours=+Math.max(0,hoursBetween(rec.checkIn,rec.checkOut)-(brk/60)).toFixed(2);
+    saveDb(); render();
+    toast(t("checkOut")+" ✓ "+digitLocal(rec.hours.toFixed(1))+"h ("+digitLocal(brk)+"m break)","ok");
   }
 }
 function notifyEmployersOfSite(orgId,u){ db.users.filter(e=>e.role==="employer"&&e.orgId===orgId)
@@ -1288,11 +1669,23 @@ function pgWorkerAttendance(){
     ${rows.length?`<div class="tblwrap mt-s"><table class="tbl">
     <thead><tr><th>${t("date")}</th><th>${t("checkinT")}</th><th>${t("checkoutT")}</th><th>${t("hours")}</th><th>${t("status")}</th></tr></thead>
     <tbody>${rows.map(a=>`<tr><td class="b">${fmtDate(a.date)}</td><td>${fmtTime(a.checkIn)}</td><td>${fmtTime(a.checkOut)}</td>
-      <td class="num">${digitLocal(a.hours?a.hours.toFixed(1):"—")}</td>
-      <td>${a.late&&a.status!=="rejected"?stBadge("late"):""} ${stBadge(a.status)}${a.status==="rejected"&&a.rejectReason?`<div class="tiny muted">${esc(L(a.rejectReason))}</div>`:""}</td></tr>`).join("")}
+      <td class="num">${digitLocal(a.hours?a.hours.toFixed(1):"—")}${a.breakMinutes?`<div class="tiny muted">-${digitLocal(a.breakMinutes)}m</div>`:""}</td>
+      <td>${a.late&&a.status!=="rejected"?stBadge("late"):""} ${stBadge(a.status)}
+      ${a.status==="rejected"&&a.rejectReason?`<div class="tiny muted">${esc(L(a.rejectReason))}</div>`:""}
+      ${a.status==="rejected"?`<button class="btn ghost sm mt-s" onclick="attDisputeForm('${a.id}')">${t("disputeBtn")}</button>`:""}</td></tr>`).join("")}
     </tbody></table></div>`
     :`<div class="empty"><div class="eic">${ic("clock")}</div><b>${t("noRecords")}</b></div>`}
     <p class="tiny muted mt-s">${t("siteCodeHint")}</p></div>`;
+}
+function attDisputeForm(id){
+  openModal(`<h3>${t("disputeBtn")}</h3><label class="fl">${t("disputeNote")} *</label><textarea class="fl" id="adNote" rows="3"></textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn primary" onclick="attDisputeSave('${id}')">${t("submit")}</button></div>`);
+}
+function attDisputeSave(id){
+  const a=db.attendance.find(x=>x.id===id); if(!a)return;
+  const note=$("#adNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  a.status="disputed"; a.disputeNote={en:note,bn:note};
+  logAct(state.user.id,"attendance_dispute",a.date); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function exportAttCsv(){
   const u=state.user, rows=db.attendance.filter(a=>a.workerId===u.id).sort((a,b)=>a.date.localeCompare(b.date));
@@ -1315,8 +1708,18 @@ function pgWorkerOvertime(){
     ${rows.length?`<div class="tblwrap"><table class="tbl"><thead>
       <tr><th>${t("date")}</th><th>${t("hours")}</th><th>${t("reason")}</th><th>${t("status")}</th></tr></thead>
       <tbody>${rows.map(o=>`<tr><td class="b">${fmtDate(o.date)}</td><td class="num">${digitLocal(o.hours)}</td>
-      <td class="t7">${esc(L(o.reason))}</td><td>${stBadge(o.status)}</td></tr>`).join("")}</tbody></table></div>`
+      <td class="t7">${esc(L(o.reason))}</td><td>${stBadge(o.status)}${o.status==="rejected"?`<br><button class="btn ghost sm mt-s" onclick="otDisputeForm('${o.id}')">${t("disputeBtn")}</button>`:""}</td></tr>`).join("")}</tbody></table></div>`
     :`<div class="empty"><div class="eic">${ic("clock")}</div><b>${t("noRecords")}</b></div>`}</div></div>`;
+}
+function otDisputeForm(id){
+  openModal(`<h3>${t("disputeBtn")}</h3><label class="fl">${t("disputeNote")} *</label><textarea class="fl" id="odNote" rows="3"></textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn primary" onclick="otDisputeSave('${id}')">${t("submit")}</button></div>`);
+}
+function otDisputeSave(id){
+  const o=db.ot.find(x=>x.id===id); if(!o)return;
+  const note=$("#odNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  o.status="disputed"; o.disputeNote={en:note,bn:note};
+  logAct(state.user.id,"ot_dispute",o.date); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function submitOT(){
   const u=state.user, d=$("#otDate").value, h=parseFloat($("#otHours").value), r=$("#otReason").value.trim();
@@ -1352,17 +1755,30 @@ function pgWorkerWages(){
       <th>${t("period")}</th><th>${t("calcWage")}</th><th>${t("amount")} (${t("paid")})</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
       <tbody>${pays.map(p=>{
         const disc=p.discrepancy&&p.discrepancy.status==="open";
-        return `<tr><td class="b">${periodLabel(p.period)}</td>
-        <td class="num">${money(p.calcTotal)}</td>
+        const overdue=payIsOverdue(p);
+        return `<tr><td class="b">${periodLabel(p.period)}${p.dueDate?`<div class="tiny muted">${t("dueDate")}: ${fmtDate(p.dueDate)}</div>`:""}</td>
+        <td class="num">${money(p.calcTotal)}${(p.allowance||p.deduction)?`<div class="tiny muted">${p.allowance?"+"+money(p.allowance):""} ${p.deduction?"-"+money(p.deduction):""}</div>`:""}</td>
         <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(p.actualAmount)}</td>
-        <td>${stBadge(p.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
+        <td>${stBadge(p.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}${overdue?`<br>${badge(t("overdue"),"danger")}`:""}</td>
         <td><div class="row" style="gap:6px">
           <button class="btn ghost sm" onclick="printSlip('${p.id}')">${ic("print")} ${t("slip")}</button>
-          ${!p.workerAckAt?`<button class="btn ok sm" onclick="ackPay('${p.id}')">${t("ackBtn")}</button>`:""}
+          ${!p.workerAckAt&&p.status!=="disputed"?`<button class="btn ok sm" onclick="ackPay('${p.id}')">${t("ackBtn")}</button>`:""}
+          ${!p.workerAckAt&&p.status!=="disputed"?`<button class="btn ghost sm" onclick="payDisputeForm('${p.id}')">${t("rejectPay")}</button>`:""}
           ${disc?`<button class="btn danger sm" onclick="discToComplaint('${p.id}')">${t("reportComplaint")}</button>`:""}
         </div></td></tr>`}).join("")}</tbody></table></div>`
     :`<div class="empty"><div class="eic">${ic("money")}</div><b>${t("noRecords")}</b></div>`}
     <p class="tiny muted mt-s">${t("pdfHint")}</p></div>`;
+}
+function payDisputeForm(id){
+  openModal(`<h3>${t("rejectPay")}</h3><label class="fl">${t("disputeNote")} *</label><textarea class="fl" id="pdNote" rows="3"></textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn danger" onclick="payDisputeSave('${id}')">${t("submit")}</button></div>`);
+}
+function payDisputeSave(id){
+  const p=db.payments.find(x=>x.id===id); if(!p)return;
+  const note=$("#pdNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  p.status="disputed"; p.disputeNote=note;
+  if(p.employerId)notify(p.employerId,t("discDetected"),periodLabel(p.period)+" — "+note,"payroll");
+  logAct(state.user.id,"payment_dispute",periodLabel(p.period)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function ackPay(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
   p.workerAckAt=nowISO(); p.status="acknowledged";
@@ -1402,8 +1818,11 @@ function printSlip(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
    <table>
    <tr><td>${t("basePay")}</td><td class="num">${money(p.calcBase)}</td></tr>
    <tr><td>${t("otPay")}</td><td class="num">${money(p.calcOt)}</td></tr>
+   ${p.allowance?`<tr><td>${t("allowance")}</td><td class="num">+${money(p.allowance)}</td></tr>`:""}
+   ${p.deduction?`<tr><td>${t("deduction")}</td><td class="num">-${money(p.deduction)}</td></tr>`:""}
    <tr class="tot"><td>${t("calcWage")} (${t("total")})</td><td class="num">${money(p.calcTotal)}</td></tr>
    <tr><td>${t("actualAmount")}</td><td class="num">${money(p.actualAmount)}</td></tr>
+   ${p.dueDate?`<tr><td>${t("dueDate")}</td><td class="num">${fmtDate(p.dueDate)}</td></tr>`:""}
    ${p.discrepancy?`<tr><td style="color:#b91c1c"><b>${t("discAmount")}</b></td><td class="num" style="color:#b91c1c"><b>${money(p.discrepancy.diff)}</b></td></tr>`:""}
    </table>
    <p class="ft">${t("hdrNotes")} · ${t("appName")} · ${digitLocal(dStr(new Date()))}</p></div>`;
@@ -1464,6 +1883,14 @@ function submitHazard(){
   const site=findSite(siteId);
   if(site&&site.officerId)notify(site.officerId,t("notifHazardAssigned"),L(site.name)+" — "+t("prio_"+cl.priority),"hazards");
   db.users.filter(x=>x.role==="admin").forEach(a=>notify(a.id,t("notifHazardAssigned"),L(site?site.name:{}),"hazards"));
+  if(state.cloudMode&&window.WS_CLOUD){
+    const ts=window.WS_CLOUD.serverTimestamp();
+    window.WS_CLOUD.saveDocStrict("hazards",h.id,{
+      reporterId:window.WS_CLOUD.cleanId(u.id),siteId:window.WS_CLOUD.cleanId(siteId),
+      officerId:window.WS_CLOUD.cleanId(site?.officerId||u.id),category:cat,severity:sev,priority:cl.priority,
+      description:window.WS_CLOUD.clip(desc,1500),status:"open",createdAt:ts,updatedAt:ts
+    }).catch(err=>toast(err.message,"err"));
+  }
   logAct(u.id,"hazard_report",cat+"/"+sev); saveDb(); closeModal(); render(); toast(t("savedOk")+" — "+t("prio_"+cl.priority),"ok");
 }
 function hazardDetail(id){
@@ -1482,11 +1909,14 @@ function hazardDetail(id){
     actBtns.push(`<button class="btn ok sm" onclick="hazardVerify('${h.id}',true)">${t("verify")}</button>`,
       `<button class="btn danger sm" onclick="hazardVerify('${h.id}',false)">${t("reopen")}</button>`);
   openModal(`<h3>${ic("warn")} ${esc(t("cat_"+h.category))} — ${esc(site?L(site.name):"")}</h3>
+   ${h.priority==="critical"?`<div class="emg-banner"><b>⚠ ${t("emgTitle")}</b><div>${t("emgDesc")}</div></div>`:""}
    <div class="row mb-s">${prioPill(h.priority)} ${stBadge(h.status)} ${badge(t("sev_"+h.severity),"gray")}
+   ${h.deadline?badge(t("deadline")+": "+fmtDate(h.deadline),"warn"):""}
    ${h.photo?badge(t("photo"),"info"):""}</div>
    <p class="small" style="line-height:1.7">${esc(L(h.description))}</p>
    <p class="tiny muted">${t("autoClassified",{}).split(":")[0]}: ${esc(h.autoReason[state.lang]||"")}</p>
    ${h.photo?`<div class="photo mt-s"><img src="${h.photo}" alt="hazard evidence"></div>`:""}
+   ${h.repairPhoto?`<div class="mt-s"><b class="tiny">${t("repairPhoto")}</b><div class="photo mt-s"><img src="${h.repairPhoto}" alt="repair evidence"></div></div>`:""}
    ${off?`<p class="tiny muted mt-s">${t("assignedTo")}: ${esc(L(off.name))}</p>`:""}
    <hr class="soft"><b class="small">${t("timeline")}</b>
    <ul class="timeline">${h.timeline.map(e=>{ const a=findU(e.actorId);
@@ -1500,15 +1930,24 @@ function hazardTake(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
   h.status="in_progress"; h.assigneeId=state.user.id;
   h.timeline.push({at:nowISO(),actorId:state.user.id,action:"in_progress",note:""});
   notify(h.reporterId,t("notifHazardUpdate"),t("in_progress"),"hazards"); saveDb(); closeModal(); render() }
-function hazardResolveForm(id){ openModal(`<h3>${t("correctiveAction")}</h3>
+function hazardResolveForm(id){ window._hrRepairPhoto=null;
+  openModal(`<h3>${t("correctiveAction")}</h3>
+   <label class="fl">${t("deadline")}</label><input class="fl" id="hrDead" type="date" value="${dStr(new Date(Date.now()+2*86400000))}">
    <label class="fl">${t("actionNote")} *</label><textarea class="fl" id="hrNote" rows="3"></textarea>
+   <label class="fl">${t("repairPhoto")} <span class="tiny muted">(${t("optional")})</span></label>
+   <input class="fl" type="file" accept="image/*" capture="environment" onchange="photoFromFile(this.files[0],d=>{window._hrRepairPhoto=d;const p=$('#hrPrev');p.innerHTML='';const w=document.createElement('div');w.className='photo';const im=document.createElement('img');im.src=d;im.alt='repair';w.appendChild(im);p.appendChild(w)})">
+   <div id="hrPrev" class="mt-s"></div>
    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
    <button class="btn ok" onclick="hazardResolve('${id}')">${t("resolve")}</button></div>`);
   window._hrId=id }
 function hazardResolve(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
   const note=$("#hrNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
-  h.status="resolved";
+  const dl=$("#hrDead")?.value||"";
+  h.status="resolved"; if(dl)h.deadline=dl; if(window._hrRepairPhoto)h.repairPhoto=window._hrRepairPhoto;
   h.timeline.push({at:nowISO(),actorId:state.user.id,action:"resolved",note:{en:note,bn:note}});
+  if(state.cloudMode&&window.WS_CLOUD){
+    window.WS_CLOUD.updateDocStrict("hazards",id,{status:"resolved",deadline:dl,correctiveAction:window.WS_CLOUD.clip(note,1000)}).catch(()=>{});
+  }
   notify(h.reporterId,t("notifHazardUpdate"),t("resolve")+" ✓","hazards"); logAct(state.user.id,"hazard_resolve",id);
   saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
 function hazardVerify(id,ok){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
@@ -1537,17 +1976,17 @@ function pgWorkerComplaints(){
     <p class="tiny muted">${t("slaNote")}</p></div>
     ${rows.length?rows.map(c=>complaintRow(c)).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("chat")}</div><b>${t("noRecords")}</b></div></div>`}`;
 }
-function complaintRow(c){ const w=findU(c.workerId), site=findSite(c.siteId);
+function complaintRow(c){ const w=findU(c.workerId), site=findSite(c.siteId), qKey=complaintQueue(c.category,c.confidential);
   return `<div class="card pad-s mb-s" style="border-left:4px solid ${c.escalated?"var(--danger)":"var(--brand)"}">
    <div class="spread"><div><b>${esc(L(c.subject))}</b> <span class="tiny muted">· ${t("ccat_"+c.category)}</span>
-     <div class="tiny muted">${site?esc(L(site.name)):""} · ${ago(c.createdAt)}</div></div>
+     <div class="tiny muted">${site?esc(L(site.name)):""} · ${t("routingQueue")}: <b>${t(qKey)}</b> · ${ago(c.createdAt)}</div></div>
    <div class="row" style="gap:6px">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""}</div></div>
    <div class="row mt-s" style="justify-content:flex-end"><button class="btn soft sm" onclick="complaintDetail('${c.id}')">${t("details")}</button></div></div>` }
 function complaintNew(preset){
   const u=state.user;
   openModal(`<h3>${t("complaintNew")}</h3>
    <label class="fl">${t("complaintCat")} *</label><select class="fl" id="cmCat">
-     ${["wage","safety","harass","other"].map(c=>`<option value="${c}" ${preset&&preset.cat===c?"selected":""}>${t("ccat_"+c)}</option>`).join("")}</select>
+     ${["wage","attendance","overtime","deduction","safety","harass","records","other"].map(c=>`<option value="${c}" ${preset&&preset.cat===c?"selected":""}>${t("ccat_"+c)}</option>`).join("")}</select>
    <label class="fl">${t("subject")} *</label><input class="fl" id="cmSub" value="${preset?esc(preset.sub||""):""}">
    <label class="fl">${t("description")} *</label><textarea class="fl" id="cmBody" rows="4">${preset?esc(preset.body||""):""}</textarea>
    <label class="chk"><input type="checkbox" id="cmConf"> ${t("confidential")}</label>
@@ -1563,6 +2002,14 @@ function submitComplaint(){
     subject:{en:sub,bn:sub},description:{en:body,bn:body},confidential:conf,status:"submitted",
     createdAt:nowISO(),escalated:false,responses:[]};
   db.complaints.push(c);
+  if(state.cloudMode&&window.WS_CLOUD){
+    const ts=window.WS_CLOUD.serverTimestamp();
+    window.WS_CLOUD.saveDocStrict("complaints",c.id,{
+      workerId:window.WS_CLOUD.cleanId(u.id),siteId:window.WS_CLOUD.cleanId(c.siteId),
+      category:cat,subject:window.WS_CLOUD.clip(sub,200),description:window.WS_CLOUD.clip(body,2000),
+      confidential:conf,status:"submitted",escalated:false,createdAt:ts,updatedAt:ts
+    }).catch(err=>toast(err.message,"err"));
+  }
   const admins=db.users.filter(x=>x.role==="admin");
   if(conf){ admins.forEach(a=>notify(a.id,t("notifComplaintNew"),sub,"complaints")) }
   else{ const site=findSite(c.siteId);
@@ -1582,16 +2029,18 @@ function complaintDetail(id){
      <p class="small">${esc(L(r.text))}</p><div class="tiny muted">${fmtDT(r.at)}</div></div>`}).join("");
   const closable=["employer","admin"].includes(state.user.role)&&["submitted","in_review","reopened"].includes(c.status);
   openModal(`<h3>${ic("chat")} ${esc(L(c.subject))}</h3>
-   <div class="row mb-s">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""} ${badge(t("ccat_"+c.category),"gray")}</div>
+   <div class="row mb-s">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""} ${badge(t("ccat_"+c.category),"gray")} ${badge(t(complaintQueue(c.category,c.confidential)),"brand")}</div>
    <p class="small" style="line-height:1.7">${esc(L(c.description))}</p>
    <p class="tiny muted mt-s">${t("reportedBy")}: ${esc(w?L(w.name):"—")} · ${site?esc(L(site.name)):""} · ${fmtDT(c.createdAt)}</p>
    ${c.escalated?`<p class="small" style="color:var(--danger);font-weight:700">${ic("flag")} ${t("slaBreached")}</p>`:""}
    <hr class="soft"><b class="small">${t("responses")}</b>
    ${respHtml||`<p class="muted small">${t("noRecords")}</p>`}
-   ${canRespond?`<label class="fl">${t("respond")}</label><textarea class="fl" id="crText" rows="3"></textarea>
+   ${canRespond&&c.status!=="closed"?`<label class="fl">${t("respond")}</label><textarea class="fl" id="crText" rows="3"></textarea>
      <div class="mx">${closable?`<button class="btn ok" onclick="complaintRespond('${c.id}',true)">${t("resolve")}</button>`:""}
      <button class="btn primary" onclick="complaintRespond('${c.id}',false)">${t("respond")}</button></div>`:""}
-   ${isOwner&&c.status==="resolved"?`<div class="mx"><button class="btn danger" onclick="complaintReopen('${c.id}')">${t("reopen")}</button></div>`:""}`,true);
+   ${isOwner&&c.status==="resolved"?`<div class="mx">
+     <button class="btn ok" onclick="complaintAccept('${c.id}')">${t("acceptRes")}</button>
+     <button class="btn danger" onclick="complaintReopen('${c.id}')">${t("reopen")}</button></div>`:""}`,true);
 }
 function complaintRespond(id,alsoResolve){
   const c=db.complaints.find(x=>x.id===id); if(!c)return;
@@ -1599,11 +2048,20 @@ function complaintRespond(id,alsoResolve){
   c.responses.push({at:nowISO(),byId:state.user.id,byRole:state.user.role,text:{en:txt,bn:txt}});
   if(alsoResolve)c.status="resolved";
   else if(c.status==="submitted")c.status="in_review";
+  if(state.cloudMode&&window.WS_CLOUD){
+    window.WS_CLOUD.updateDocStrict("complaints",id,{status:c.status,resolutionNote:window.WS_CLOUD.clip(txt,1500)}).catch(()=>{});
+  }
   notify(c.workerId,alsoResolve?t("notifComplaintResp")+" ✓":t("notifComplaintResp"),L(c.subject),"complaints");
   logAct(state.user.id,"complaint_respond",L(c.subject)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
+function complaintAccept(id){ const c=db.complaints.find(x=>x.id===id); if(!c)return;
+  c.status="closed";
+  if(state.cloudMode&&window.WS_CLOUD)window.WS_CLOUD.updateDocStrict("complaints",id,{status:"closed"}).catch(()=>{});
+  logAct(state.user.id,"complaint_closed",L(c.subject)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
 function complaintReopen(id){ const c=db.complaints.find(x=>x.id===id); if(!c)return;
-  c.status="reopened"; saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
+  c.status="reopened";
+  if(state.cloudMode&&window.WS_CLOUD)window.WS_CLOUD.updateDocStrict("complaints",id,{status:"reopened"}).catch(()=>{});
+  saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
 
 /* ---------- profile (all roles) ---------- */
 function pgProfile(){
@@ -1631,8 +2089,9 @@ function pgProfile(){
     <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`}
   </div>`;
 }
-function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
-  state.user=null; localStorage.removeItem(SESSION_KEY); location.hash="#/"; renderLogin() }
+async function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
+  if(state.cloudMode&&window.WS_CLOUD){ await window.WS_CLOUD.signOutGoogle().catch(()=>{}); state.cloudMode=false; loadDb(); if(!db||!db.users)seed() }
+  state.user=null; state.view="landing"; localStorage.removeItem(SESSION_KEY); location.hash="#/"; render() }
 </script>
 <script>
 /* ============================================================
@@ -1827,14 +2286,25 @@ function pgWorkerAgreements(){
   const rows=db.agreements.filter(a=>a.workerId===u.id).sort((a,b)=>b.startDate.localeCompare(a.startDate));
   return `<div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>
    ${rows.length?rows.map(a=>{ const s=findSite(a.siteId);
-    return `<div class="card pad-s mb-s" style="border-left:4px solid var(--${a.status==="active"?"ok":a.status==="pending"?"warn":"line-2"})">
-     <div class="spread"><div><b>${esc(s?L(s.name):"")}</b> · ${fmtDate(a.startDate)}
+    return `<div class="card pad-s mb-s" style="border-left:4px solid var(--${a.status==="active"?"ok":a.status==="pending"||a.status==="revision_requested"?"warn":"line-2"})">
+     <div class="spread"><div><b>${esc(s?L(s.name):"")}</b> · ${fmtDate(a.startDate)} · ${badge(t("version")+" "+digitLocal(a.version||1),"gray")}
       <div class="small muted">${money(a.rate)} ${t(a.wageType==="daily"?"dailyRate":a.wageType==="hourly"?"hourlyRate":"monthlyRate")} · OT ${digitLocal(a.otMultiplier)}x</div></div>
-     <div>${a.status==="active"?badge(t("approved"),"ok"):badge(t("agreementPending"),"warn")}</div></div>
+     <div>${stBadge(a.status==="active"?"approved":a.status)}</div></div>
      <p class="tiny muted mt-s">${esc(L(a.terms))}</p>
-     ${a.status==="pending"?`<div class="row mt-s" style="justify-content:flex-end">
+     ${a.modificationRequest?`<div class="card pad-s mt-s" style="background:var(--warn-soft)"><b class="tiny">${t("revision_requested")}:</b> <span class="tiny">${esc(L(a.modificationRequest))}</span></div>`:""}
+     ${(a.status==="pending"||a.status==="revision_requested")?`<div class="row mt-s" style="justify-content:flex-end;gap:8px">
+      <button class="btn ghost sm" onclick="agModForm('${a.id}')">${t("reqMod")}</button>
       <button class="btn ok sm" onclick="agAccept('${a.id}')">${t("agreeAccept")}</button></div>`:""}
     </div>`}).join(""):`<div class="empty"><div class="eic">${ic("doc")}</div><b>${t("noAgreement")}</b></div>`}</div>`;
+}
+function agModForm(id){
+  openModal(`<h3>${t("reqMod")}</h3><label class="fl">${t("modReason")} *</label><textarea class="fl" id="agModTxt" rows="3"></textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn primary" onclick="agModSave('${id}')">${t("submit")}</button></div>`);
+}
+function agModSave(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
+  const txt=$("#agModTxt").value.trim(); if(!txt){ toast(t("required"),"err"); return }
+  a.status="revision_requested"; a.modificationRequest={en:txt,bn:txt};
+  logAct(state.user.id,"agreement_revision",txt); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function agAccept(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
   a.workerAcceptedAt=nowISO(); a.status="active";
@@ -1845,14 +2315,15 @@ function agAccept(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
 /* ---------- approvals (attendance + OT + agreements) ---------- */
 function pgEmployerApprovals(){
   const u=state.user, sites=orgSites(u.orgId), siteIds=sites.map(s=>s.id);
-  const pendAtt=db.attendance.filter(a=>siteIds.includes(a.siteId)&&a.status==="pending").sort((a,b)=>a.date.localeCompare(b.date));
-  const pendOT=db.ot.filter(o=>o.status==="pending"&&db.users.some(w=>w.role==="worker"&&w.id===o.workerId&&siteIds.includes(w.siteId))).sort((a,b)=>a.date.localeCompare(b.date));
-  const pendAg=db.agreements.filter(a=>a.status==="pending"&&siteIds.includes(a.siteId));
+  const pendAtt=db.attendance.filter(a=>siteIds.includes(a.siteId)&&(a.status==="pending"||a.status==="disputed")).sort((a,b)=>a.date.localeCompare(b.date));
+  const pendOT=db.ot.filter(o=>(o.status==="pending"||o.status==="disputed")&&db.users.some(w=>w.role==="worker"&&w.id===o.workerId&&siteIds.includes(w.siteId))).sort((a,b)=>a.date.localeCompare(b.date));
+  const pendAg=db.agreements.filter(a=>(a.status==="pending"||a.status==="revision_requested")&&siteIds.includes(a.siteId));
   const attTbl=pendAtt.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
-    <th>${t("workerName")}</th><th>${t("date")}</th><th>${t("hours")}</th><th>${t("actions")}</th></tr></thead>
+    <th>${t("workerName")}</th><th>${t("date")}</th><th>${t("hours")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
     <tbody>${pendAtt.map(a=>{ const w=findU(a.workerId);
     return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${fmtDate(a.date)}</td>
-    <td>${fmtTime(a.checkIn)}–${fmtTime(a.checkOut)} (${digitLocal(a.hours.toFixed(1))}h${a.late?" · "+t("late"):""})</td>
+    <td>${fmtTime(a.checkIn)}–${fmtTime(a.checkOut)} (${digitLocal(a.hours.toFixed(1))}h${a.late?" · "+t("late"):""})${a.disputeNote?`<div class="tiny" style="color:var(--danger)">${esc(L(a.disputeNote))}</div>`:""}</td>
+    <td>${stBadge(a.status)}</td>
     <td><div class="row" style="gap:6px"><button class="btn ok sm" onclick="attDecide('${a.id}','approved')">${t("approve")}</button>
     <button class="btn danger sm" onclick="attDecide('${a.id}','rejected')">${t("reject")}</button></div></td></tr>`}).join("")}
     </tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
@@ -1860,18 +2331,33 @@ function pgEmployerApprovals(){
     <th>${t("workerName")}</th><th>${t("date")}</th><th>${t("otHours")}</th><th>${t("reason")}</th><th>${t("actions")}</th></tr></thead>
     <tbody>${pendOT.map(o=>{ const w=findU(o.workerId);
     return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${fmtDate(o.date)}</td><td>${digitLocal(o.hours)}</td>
-    <td class="t7">${esc(L(o.reason))}</td>
+    <td class="t7">${esc(L(o.reason))}${o.disputeNote?`<div class="tiny" style="color:var(--danger)">${esc(L(o.disputeNote))}</div>`:""}</td>
     <td><div class="row" style="gap:6px"><button class="btn ok sm" onclick="otDecide('${o.id}','approved')">${t("approve")}</button>
     <button class="btn danger sm" onclick="otDecide('${o.id}','rejected')">${t("reject")}</button></div></td></tr>`}).join("")}
     </tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
   const agTbl=pendAg.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
-    <th>${t("workerName")}</th><th>${t("amount")}</th><th>${t("status")}</th></tr></thead>
+    <th>${t("workerName")}</th><th>${t("amount")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
     <tbody>${pendAg.map(a=>{ const w=findU(a.workerId);
-    return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${money(a.rate)} / ${t(a.wageType==="daily"?"date":a.wageType==="hourly"?"hours":"month")}</td>
-    <td>${badge(t("agreementPending"),"warn")}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
+    return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${money(a.rate)} / ${t(a.wageType==="daily"?"date":a.wageType==="hourly"?"hours":"month")} · v${digitLocal(a.version||1)}</td>
+    <td>${stBadge(a.status)}${a.modificationRequest?`<div class="tiny muted">${esc(L(a.modificationRequest))}</div>`:""}</td>
+    <td>${a.status==="revision_requested"?`<button class="btn primary sm" onclick="agReviseForm('${a.id}')">${t("reviseResend")}</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
   return `<div class="card mb"><h3>${ic("check")} ${t("attApproveTitle")}</h3>${attTbl}</div>
    <div class="card mb"><h3>${ic("clock")} ${t("otApproveTitle")}</h3>${otTbl}</div>
    <div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>${agTbl}</div>`;
+}
+function agReviseForm(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
+  openModal(`<h3>${t("reviseResend")} (v${digitLocal((a.version||1)+1)})</h3>
+  <label class="fl">${t("amount")} (৳) *</label><input class="fl" id="rvRate" type="number" value="${a.rate}">
+  <label class="fl">${t("otMultiplier")}</label><input class="fl" id="rvMult" type="number" step="0.5" value="${a.otMultiplier}">
+  <label class="fl">${t("terms")} *</label><textarea class="fl" id="rvTerms" rows="3">${esc(L(a.terms))}</textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn primary" onclick="agReviseSave('${id}')">${t("save")}</button></div>`);
+}
+function agReviseSave(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
+  const r=parseFloat($("#rvRate").value), m=parseFloat($("#rvMult").value)||1.5, terms=$("#rvTerms").value.trim();
+  if(!(r>0)||!terms){ toast(t("required"),"err"); return }
+  a.rate=r; a.otMultiplier=m; a.terms={en:terms,bn:terms}; a.version=(a.version||1)+1; a.status="pending"; a.modificationRequest=null;
+  notify(a.workerId,t("agreementPending"),"v"+a.version,"agreements");
+  logAct(state.user.id,"agreement_revised","v"+a.version); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function attDecide(id,st){ const a=db.attendance.find(x=>x.id===id); if(!a)return;
   a.status=st; a.approvedBy=state.user.id; a.approvedAt=nowISO();
@@ -1923,10 +2409,11 @@ function payTableFor(siteIds,p){
   return pays.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
     <th>${t("workerName")}</th><th>${t("calcWage")}</th><th>${t("actualAmount")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
     <tbody>${pays.map(x=>{ const w=findU(x.workerId);
-     const disc=x.discrepancy&&x.discrepancy.status==="open";
-     return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td class="num">${money(x.calcTotal)}</td>
-     <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(x.actualAmount)}</td>
-     <td>${stBadge(x.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
+      const disc=x.discrepancy&&x.discrepancy.status==="open";
+      const ov=typeof payIsOverdue==="function"&&payIsOverdue(x);
+      return `<tr><td><b>${esc(w?L(w.name):"—")}</b>${x.dueDate?`<div class="tiny muted">${t("dueDate")}: ${fmtDate(x.dueDate)}</div>`:""}</td><td class="num">${money(x.calcTotal)}</td>
+      <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(x.actualAmount)}</td>
+      <td>${stBadge(x.status)}${ov?`<br>${badge(t("overdue"),"danger")}`:""}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
      <td><div class="row" style="gap:6px">
      ${disc?`<button class="btn ghost sm" onclick="discResolve('${x.id}')">${t("markResolvedDisc")}</button>`:""}
      <button class="btn ghost sm" onclick="payForm('${x.workerId}','${x.period}',true)">${t("details")}</button></div></td></tr>`}).join("")}
@@ -1943,11 +2430,18 @@ function payForm(workerId,p,viewOnly){
    ${viewOnly&&old?`<p class="small">${t("actualAmount")}: <b>${money(old.actualAmount)}</b> · ${t("paidOn")}: ${fmtDate(old.paidAt.slice(0,10))} · ${stBadge(old.status)}
     ${old.discrepancy?`<br>${badge(t("discAmount")+": "+money(Math.abs(old.discrepancy.diff))+" ("+digitLocal(Math.abs(old.discrepancy.percent))+"%)", old.discrepancy.status==="open"?"danger":"ok")}`:""}</p>
     <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("close")}</button></div>`
-   :`<label class="fl">${t("actualAmount")} (৳) *</label>
+   :`<div class="grid g2">
+      <div><label class="fl">${t("allowance")} (৳)</label><input class="fl" id="payAllow" type="number" value="0" min="0"></div>
+      <div><label class="fl">${t("deduction")} (৳)</label><input class="fl" id="payDed" type="number" value="0" min="0"></div>
+    </div>
+    <label class="fl">${t("actualAmount")} (৳) *</label>
     <input class="fl" id="payAmt" type="number" value="${calc.total.toFixed(0)}" min="0">
     <p class="hint">${t("actualHint")}</p>
-    <label class="fl">${t("method")}</label><select class="fl" id="payMethod">
-     <option value="cash">${t("cash")}</option><option value="bkash">${t("bkash")}</option><option value="bank">${t("bank")}</option></select>
+    <div class="grid g2">
+      <div><label class="fl">${t("method")}</label><select class="fl" id="payMethod">
+        <option value="cash">${t("cash")}</option><option value="bkash">${t("bkash")}</option><option value="bank">${t("bank")}</option></select></div>
+      <div><label class="fl">${t("dueDate")}</label><input class="fl" id="payDue" type="date" value="${dStr(new Date(Date.now()+7*86400000))}"></div>
+    </div>
     <label class="fl">${t("paidOn")}</label><input class="fl" id="payDate" type="date" value="${todayStr()}">
     <label class="fl">${t("note")}</label><input class="fl" id="payNote">
     <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
@@ -1955,17 +2449,22 @@ function payForm(workerId,p,viewOnly){
 }
 function paySave(workerId,p){
   const amt=parseFloat($("#payAmt").value), method=$("#payMethod").value,
-    pd=$("#payDate").value||todayStr(), note=$("#payNote").value.trim();
+    allow=Math.max(0,parseFloat($("#payAllow")?.value||"0")||0),
+    ded=Math.max(0,parseFloat($("#payDed")?.value||"0")||0),
+    due=$("#payDue")?.value||"", pd=$("#payDate").value||todayStr(), note=$("#payNote").value.trim();
   if(!(amt>=0)){ toast(t("required"),"err"); return }
   const calc=calcWage(workerId,p);
+  const netTotal=Math.max(0,calc.total+allow-ded);
+  const st=amt>0&&amt<netTotal-1?"partial":"recorded";
   let pay=db.payments.find(x=>x.workerId===workerId&&x.period===p);
-  if(!pay){ pay={id:uid(),workerId,period:p,calcBase:calc.base,calcOt:calc.otPay,calcTotal:calc.total,
-    actualAmount:amt,paidAt:new Date(pd).toISOString(),method,note,employerId:state.user.id,
-    workerAckAt:null,status:"recorded",discrepancy:null};
+  if(!pay){ pay={id:uid(),workerId,period:p,calcBase:calc.base,calcOt:calc.otPay,allowance:allow,deduction:ded,calcTotal:netTotal,
+    actualAmount:amt,dueDate:due,paidAt:new Date(pd).toISOString(),method,note,employerId:state.user.id,
+    workerAckAt:null,status:st,discrepancy:null};
     db.payments.push(pay) }
-  else { pay.actualAmount=amt; pay.method=method; pay.paidAt=new Date(pd).toISOString(); pay.note=note; pay.employerId=state.user.id }
-  const diff=+(amt-calc.total).toFixed(2);
-  if(Math.abs(diff)>=1){ pay.discrepancy={diff,percent:+(100*diff/calc.total).toFixed(1),status:"open"};
+  else { pay.allowance=allow; pay.deduction=ded; pay.calcTotal=netTotal; pay.actualAmount=amt; pay.dueDate=due;
+    pay.method=method; pay.paidAt=new Date(pd).toISOString(); pay.note=note; pay.status=st; pay.employerId=state.user.id }
+  const diff=+(amt-netTotal).toFixed(2);
+  if(Math.abs(diff)>=1){ pay.discrepancy={diff,percent:netTotal?+(100*diff/netTotal).toFixed(1):0,status:"open"};
     notify(workerId,t("notifDiscFlagged"),periodLabel(p)+": "+money(diff),"wages");
     logAct(state.user.id,"payment_record",L(findU(workerId).name)+" "+periodLabel(p)+" ⚠"); }
   else { pay.discrepancy=null; logAct(state.user.id,"payment_record",L(findU(workerId).name)+" "+periodLabel(p)) }
@@ -2116,7 +2615,7 @@ function pgAdminHome(){
       <div class="small" style="line-height:2.1">
       ${t("openHazards")}: <b>${digitLocal(openHaz)}</b> · ${t("escalated")}: <b style="color:var(--danger)">${digitLocal(esc1)}</b><br>
       ${t("payments")}: <b>${digitLocal(db.payments.length)}</b> · ${t("inspections")}: <b>${digitLocal(db.inspections.length)}</b><br>
-      ${t("storageUse")}: <b>${digitLocal(Math.round((JSON.stringify(db).length)/1024))} KB</b> (localStorage)<br>
+      ${t("storageUse")}: <b>${state.cloudMode?"Firebase Firestore (Cloud Sync)":digitLocal(Math.round((JSON.stringify(db).length)/1024))+" KB (localStorage)"}</b><br>
       ${t("records")}: ${digitLocal(db.attendance.length)} ${t("attendance")} · ${digitLocal(db.ot.length)} OT</div></div>
   </div>`;
 }
@@ -2232,15 +2731,24 @@ const ROUTES={
    complaints:pgComplaintsAll,activity:pgActivity,analytics:pgAnalytics,profile:pgProfile}
 };
 function render(){
-  if(!state.user){ renderLogin(); return }
+  if(!state.user){
+    if(state.view==="login"||location.hash==="#/login") renderLogin();
+    else renderLanding();
+    return;
+  }
   const role=state.user.role;
   const routes=ROUTES[role]||ROUTES.worker;
   const fn=routes[state.route]||routes.home;
   renderShell(fn());
 }
-function onHash(){ if(!location.hash||location.hash==="#/"){ if(state.user)location.hash="#/home"; return }
+function onHash(){
   const r=location.hash.replace(/^#\//,"").split("?")[0];
-  if(!state.user)return;
+  if(!state.user){
+    state.view=(r==="login")?"login":"landing";
+    render();
+    return;
+  }
+  if(!location.hash||location.hash==="#/"){ location.hash="#/home"; return }
   state.route=r; render();
 }
 function boot(){
@@ -2248,12 +2756,17 @@ function boot(){
   if(!db||!db.users){ seed() }
   document.documentElement.lang=state.lang;
   if(restoreSession()){ runEscalations() }
-  if(!location.hash||location.hash==="#/")location.hash=state.user?"#/home":"#/";
-  else onHash();
+  if(!location.hash||location.hash==="#/"){
+    state.view="landing";
+    if(state.user)location.hash="#/home";
+  } else {
+    onHash();
+  }
   render();
 }
 window.addEventListener("hashchange",onHash);
 boot();
 </script>
+<script type="module" src="firebase_client.js"></script>
 </body>
 </html>

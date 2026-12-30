@@ -93,7 +93,9 @@ function renderShell(content){
     <header class="topbar">
       <button class="icon-btn menu-btn" onclick="$('#sidebar').classList.toggle('open')" aria-label="menu">${ic("menu")}</button>
       <span class="crumb">${t(state.route)}</span>
+      <span class="cloud-pill ${state.cloudMode?"live":"local"}">${state.cloudMode?"● "+t("cloudMode"):t("localMode")}</span>
       <span class="grow"></span>
+      ${state.cloudMode&&!db.sites.length?`<button class="btn soft sm desktop-only" onclick="cloudSeedNow()">${ic16("plus")} ${t("seedCloud")}</button>`:""}
       <button class="icon-btn" onclick="toggleLang()" title="${t("langToggle")}">${ic("lang")}</button>
       <button class="icon-btn" onclick="toggleNotif()" aria-label="${t("notifications")}">${ic("bell")}${unread?`<span class="dot">${digitLocal(unread)}</span>`:""}</button>
       <div class="who" onclick="location.hash='#/profile'">
@@ -121,9 +123,127 @@ function renderNotifPop(){ const list=db.notifications.filter(n=>n.userId===stat
    :`<div class="empty"><div class="eic">${ic("bell")}</div><b>${t("noNotif")}</b></div>`}
   </div>` }
 function openNotif(id){ const n=db.notifications.find(x=>x.id===id); if(!n)return;
-  n.read=true; saveDb(); state.notifOpen=false;
-  if(n.route)location.hash="#/"+n.route; render() }
+  n.read=true; saveDb();
+  if(state.cloudMode&&window.WS_CLOUD)window.WS_CLOUD.updateDocStrict("notifications",id,{read:true}).catch(()=>{});
+  state.notifOpen=false; if(n.route)location.hash="#/"+n.route; render() }
 function markAllRead(){ db.notifications.forEach(n=>{if(n.userId===state.user.id)n.read=true}); saveDb(); renderNotifPop(); render() }
+
+/* ---------- Stage 1 Public Landing Page ---------- */
+function renderLanding(){
+  document.documentElement.lang=state.lang;
+  $("#app").innerHTML=`
+  <div class="land">
+    <nav class="land-nav"><div class="land-nav-in">
+      <a class="land-brand" href="#/" onclick="goLanding();return false">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 11l2 2 4-4" stroke="#34d399"/></svg>
+        <span>${t("appName")}</span>
+      </a>
+      <div class="land-links">
+        <a href="#problems" onclick="scrollSec('problems');return false">${t("navProblems")}</a>
+        <a href="#features" onclick="scrollSec('features');return false">${t("navFeatures")}</a>
+        <a href="#how" onclick="scrollSec('how');return false">${t("navHow")}</a>
+        <a href="#benefits" onclick="scrollSec('benefits');return false">${t("navBenefits")}</a>
+        <a href="#about" onclick="scrollSec('about');return false">${t("navAbout")}</a>
+        <a href="docs.html" target="_blank">${t("docs")}</a>
+      </div>
+      <div class="row" style="gap:8px;margin-left:auto">
+        <button class="btn ghost sm" onclick="toggleLang()">${t("langToggle")}</button>
+        <button class="btn primary sm" onclick="goLogin()">${t("login")}</button>
+        <button class="btn accent sm" onclick="goLogin();setTimeout(()=>showRegister('worker'),80)">${t("register")}</button>
+      </div>
+    </div></nav>
+
+    <section class="land-hero"><div class="land-hero-in">
+      <div>
+        <span class="land-tag">${ic16("shield")} ${t("sdgBadge")}</span>
+        <h1>${t("heroTitle")}</h1>
+        <p class="lead">${t("heroLead")}</p>
+        <div class="land-cta">
+          <button class="btn accent" onclick="goLogin()">${t("getStarted")} ${ic16("arrowR")}</button>
+          <button class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff" onclick="goLogin()">${t("tryDemo")}</button>
+          <a class="btn ghost" style="background:transparent;border-color:rgba(255,255,255,.2);color:#e2e8f0" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
+        </div>
+      </div>
+      <div class="land-stat-grid">
+        <div class="land-stat"><b>4</b><span>${state.lang==="bn"?"ভূমিকা-ভিত্তিক ড্যাশবোর্ড":"Role-based dashboards"}</span></div>
+        <div class="land-stat"><b>48h</b><span>${state.lang==="bn"?"SLA অভিযোগ এসকেলেশন":"SLA complaint escalation"}</span></div>
+        <div class="land-stat"><b>BN/EN</b><span>${state.lang==="bn"?"পূর্ণ বাংলা ও ইংরেজি ইন্টারফেস":"Full bilingual interface"}</span></div>
+        <div class="land-stat"><b>Cloud</b><span>${state.lang==="bn"?"Firebase Firestore সিঙ্ক":"Firebase Firestore sync"}</span></div>
+      </div>
+    </div></section>
+
+    <section class="land-sec" id="problems">
+      <h2>${t("problemsTitle")}</h2>
+      <p class="sub">${t("problemsSub")}</p>
+      <div class="grid g4">
+        <div class="card"><h3>${ic("doc")} ${t("prob1")}</h3><p class="small muted">${t("prob1d")}</p></div>
+        <div class="card"><h3>${ic("clock")} ${t("prob2")}</h3><p class="small muted">${t("prob2d")}</p></div>
+        <div class="card"><h3>${ic("money")} ${t("prob3")}</h3><p class="small muted">${t("prob3d")}</p></div>
+        <div class="card"><h3>${ic("warn")} ${t("prob4")}</h3><p class="small muted">${t("prob4d")}</p></div>
+      </div>
+    </section>
+
+    <section class="land-sec" id="features" style="background:var(--surface);max-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+      <div style="max-width:1160px;margin:0 auto">
+        <h2>${t("featuresTitle")}</h2>
+        <p class="sub">${t("featuresSub")}</p>
+        <div class="grid g3">
+          <div class="card pad-s"><h3>${ic("doc")} ${t("agreements")}</h3><p class="small muted">${state.lang==="bn"?"ডিজিটাল চুক্তি, সংস্করণ ইতিহাস ও সংশোধন অনুরোধ প্রক্রিয়া।":"Versioned digital agreements with worker accept & modification requests."}</p></div>
+          <div class="card pad-s"><h3>${ic("clock")} ${t("attendance")} &amp; OT</h3><p class="small muted">${state.lang==="bn"?"সাইট কোড চেক-ইন/আউট, বিরতি বিয়োগ, OT অনুমোদন ও আপত্তি।":"Site-code check-in/out, break deduction, OT approvals & disputes."}</p></div>
+          <div class="card pad-s"><h3>${ic("money")} ${t("calcWage")}</h3><p class="small muted">${state.lang==="bn"?"ভাতা/কর্তনসহ স্বয়ংক্রিয় মজুরি, গরমিল শনাক্তকরণ ও PDF স্লিপ।":"Auto wages with allowances, deductions, discrepancy alerts & PDF slips."}</p></div>
+          <div class="card pad-s"><h3>${ic("warn")} ${t("hazards")}</h3><p class="small muted">${state.lang==="bn"?"ছবিসহ রিপোর্ট, নিয়মভিত্তিক অগ্রাধিকার, মেরামতের প্রমাণ ও যাচাই।":"Photo evidence, rule-based priority matrix, emergency alerts & repair proof."}</p></div>
+          <div class="card pad-s"><h3>${ic("chat")} ${t("complaints")}</h3><p class="small muted">${state.lang==="bn"?"গোপনীয় অভিযোগ, বিভাগীয় রাউটিং, ৪৮ ঘণ্টা SLA ও গ্রহণ/পুনরায় খোলা।":"Confidential complaints, routed queues, 48h SLA & accept/reopen flow."}</p></div>
+          <div class="card pad-s"><h3>${ic("chart")} ${t("analytics")}</h3><p class="small muted">${state.lang==="bn"?"১০-দফা নিরাপত্তা পরিদর্শন, KPI টাইলস ও SVG বিশ্লেষণ চার্ট।":"10-point safety checklist, KPI dashboards & pure SVG analytics."}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="land-sec" id="how">
+      <h2>${t("howTitle")}</h2>
+      <p class="sub">${t("howSub")}</p>
+      <div class="land-steps">
+        <div class="land-step"><div class="sn">${digitLocal(1)}</div><b>${t("step1")}</b><p class="small muted mt-s">${t("step1d")}</p></div>
+        <div class="land-step"><div class="sn">${digitLocal(2)}</div><b>${t("step2")}</b><p class="small muted mt-s">${t("step2d")}</p></div>
+        <div class="land-step"><div class="sn">${digitLocal(3)}</div><b>${t("step3")}</b><p class="small muted mt-s">${t("step3d")}</p></div>
+        <div class="land-step"><div class="sn">${digitLocal(4)}</div><b>${t("step4")}</b><p class="small muted mt-s">${t("step4d")}</p></div>
+      </div>
+    </section>
+
+    <section class="land-sec" id="benefits">
+      <h2>${t("benefitsTitle")}</h2>
+      <div class="grid g2 mt">
+        <div class="card" style="border-top:4px solid var(--brand)"><h3>${ic("users")} ${t("workerBenefits")}</h3>
+          <ul class="small" style="margin-left:18px;line-height:2.1"><li>${t("wb1")}</li><li>${t("wb2")}</li><li>${t("wb3")}</li><li>${t("wb4")}</li></ul></div>
+        <div class="card" style="border-top:4px solid var(--accent)"><h3>${ic("site")} ${t("employerBenefits")}</h3>
+          <ul class="small" style="margin-left:18px;line-height:2.1"><li>${t("eb1")}</li><li>${t("eb2")}</li><li>${t("eb3")}</li><li>${t("eb4")}</li></ul></div>
+      </div>
+    </section>
+
+    <section class="land-sec" id="about">
+      <div class="land-sdg">
+        <div style="max-width:640px">
+          <span class="land-tag">${t("sdgBadge")}</span>
+          <h2 style="text-align:left;color:#fff;margin-top:12px">${t("sdgTitle")}</h2>
+          <p style="color:#cbd5e1;margin-top:8px">${t("sdgDesc")}</p>
+          <p style="color:#94a3b8;font-size:13.5px;margin-top:10px"><b>${t("aboutTitle")}:</b> ${t("aboutDesc")}</p>
+        </div>
+        <div class="row">
+          <button class="btn accent" onclick="goLogin()">${t("loginHere")} ${ic16("arrowR")}</button>
+          <a class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff" href="docs.html" target="_blank">${t("docs")}</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="land-foot"><div class="land-foot-in">
+      <span><b>${t("appName")}</b> — ${t("hdrNotes")} · SEU CS Spark 2026</span>
+      <div class="row"><a href="docs.html" target="_blank" style="color:#38bdf8">${t("docs")}</a>
+      <button class="btn ghost sm" onclick="goLogin()" style="background:transparent;color:#e2e8f0;border-color:#334155">${t("login")}</button></div>
+    </div></footer>
+  </div>`;
+}
+function scrollSec(id){ const el=document.getElementById(id); if(el)el.scrollIntoView({behavior:"smooth"}) }
+function goLanding(){ state.view="landing"; location.hash="#/"; render() }
+function goLogin(){ state.view="login"; location.hash="#/login"; render() }
 
 /* ---------- login & registration ---------- */
 function renderLogin(msg){
@@ -142,22 +262,39 @@ function renderLogin(msg){
       </div>
       <h1>${t("heroTitle")}</h1>
       <p class="lead">${t("heroLead")}</p>
-      <div class="feat"><span>${t("calcWage")}</span><span>${t("hazards")}</span><span>${t("complaints")}</span><span>QR / সাইট-কোড ${t("attendance")}</span><span>বাংলা / English</span></div>
-      <p style="color:#94a3b8;font-size:12.5px;margin-top:26px">SDG 8 — ${state.lang==="bn"?"শালীন কাজ ও অর্থনৈতিক প্রবৃদ্ধি":"Decent Work & Economic Growth"} · Target 8.8</p>
+      <div class="feat"><span>${t("calcWage")}</span><span>${t("hazards")}</span><span>${t("complaints")}</span><span>Firebase Cloud Sync</span><span>বাংলা / English</span></div>
+      <div class="mt"><button class="btn ghost sm" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)" onclick="goLanding()">← ${t("backHome")}</button></div>
     </div>
     <div class="auth-panel"><div class="auth-card">
       <div class="card">
         <div class="spread"><h2 style="font-size:19px">${t("loginHere")}</h2>
-          <button class="btn ghost sm" onclick="toggleLang()">${t("langToggle")}</button></div>
-        <p class="muted small" style="margin-bottom:10px">${t("loginSub")}</p>
+          <div class="row" style="gap:6px">
+            <button class="btn ghost sm mobile-only" onclick="goLanding()">←</button>
+            <button class="btn ghost sm" onclick="toggleLang()">${t("langToggle")}</button>
+          </div>
+        </div>
+        <p class="muted small" style="margin-bottom:10px">${t("cloudDesc")}</p>
         ${msg?`<p class="form-err">${esc(msg)}</p>`:""}
+
+        <label class="fl">${t("cloudRoleLabel")}</label>
+        <select class="fl" id="cloudRole">
+          <option value="worker">${t("role_worker")}</option>
+          <option value="employer">${t("role_employer")}</option>
+          <option value="officer">${t("role_officer")}</option>
+        </select>
+        <button class="btn google-btn mt-s" id="gBtn" onclick="doGoogleLogin()">
+          <span style="font-weight:900;color:#2563eb">G</span> ${t("cloudSignIn")}
+        </button>
+
+        <div class="or-sep">${t("orDemo")}</div>
+
         <label class="fl">${t("email")}</label>
         <input class="fl" id="liEmail" type="email" autocomplete="username" placeholder="you@workshield.bd">
         <label class="fl">${t("password")}</label>
         <input class="fl" id="liPw" type="password" autocomplete="current-password" placeholder="demo1234" onkeydown="if(event.key==='Enter')doLogin()">
-        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:18px">${t("login")}</button>
+        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:16px">${t("login")} (${t("localMode")})</button>
         <div class="row" style="margin-top:12px;justify-content:space-between">
-          <span class="small muted">${t("haveAccount")} <a href="#" onclick="showRegister();return false">${t("workerReg")}</a></span>
+          <span class="small muted">${t("noAccount")} <a href="#" onclick="showRegister('worker');return false">${t("register")}</a></span>
           <button class="link-btn small" onclick="resetDemoAsk()">${t("resetDemo")}</button>
         </div>
       </div>
@@ -166,16 +303,63 @@ function renderLogin(msg){
         ${creds.map(c=>`<button class="chip" onclick="fillCred('${c.email}')">
           <span style="color:var(--brand)">${ic("users")}</span>${c.label} — ${c.email}</button>`).join("")}
         <div class="row" style="margin-top:10px;justify-content:space-between">
-          <span class="tiny muted">${state.lang==="bn"?"সব অ্যাকাউন্টের পাসওয়ার্ড":"Password for all accounts"}: <b>demo1234</b></span>
+          <span class="tiny muted">${state.lang==="bn"?"সব ডেমো অ্যাকাউন্টের পাসওয়ার্ড":"Password for all demo accounts"}: <b>demo1234</b></span>
           <a class="small b" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
         </div>
       </div>
     </div></div>
   </div>`;
 }
+async function doGoogleLogin(){
+  if(!window.WS_CLOUD||!window.WS_CLOUD.isAvailable()){
+    renderLogin("Firebase Cloud Auth is still initializing — please try again in a second.");
+    return;
+  }
+  const roleEl=$("#cloudRole"), prefRole=roleEl?roleEl.value:"worker";
+  const btn=$("#gBtn"); if(btn)btn.disabled=true;
+  try{
+    const {fbUser,profile}=await window.WS_CLOUD.signInWithGoogle(prefRole);
+    const cloudDb=await window.WS_CLOUD.syncWorkspaceFromCloud(fbUser,profile);
+    if(cloudDb){
+      db=cloudDb;
+      state.cloudMode=true;
+      const u=db.users.find(x=>x.id===profile.id)||db.users[0]||{
+        id:profile.id,role:profile.role,name:{en:profile.name,bn:profile.name},
+        email:profile.email,phone:profile.phone||"",designation:{en:profile.designation||"",bn:profile.designation||""},
+        orgId:profile.orgId||"",siteId:profile.siteId||"",active:true,createdAt:nowISO(),lastLogin:nowISO(),cloudBacked:true
+      };
+      if(!db.users.length)db.users.push(u);
+      state.user=u; state.route="home"; location.hash="#/home"; render();
+      toast(t("cloudMode")+" ✓ "+L(u.name),"ok");
+      window.WS_CLOUD.logActivity("login","cloud_google").catch(()=>{});
+    }
+  }catch(err){
+    console.error(err);
+    renderLogin(err&&err.message?err.message:t("error"));
+  }finally{
+    if(btn)btn.disabled=false;
+  }
+}
+async function cloudSeedNow(){
+  if(!state.cloudMode||!window.WS_CLOUD)return;
+  try{
+    toast(t("loadingState"),"");
+    await window.WS_CLOUD.seedCloudStarter(state.user.role);
+    const fbUser=window.WS_CLOUD.getFbUser();
+    const profile=await window.WS_CLOUD.ensureUserProfile(fbUser,state.user.role);
+    const cloudDb=await window.WS_CLOUD.syncWorkspaceFromCloud(fbUser,profile);
+    if(cloudDb){ db=cloudDb; state.user=db.users.find(x=>x.id===profile.id)||state.user; render(); toast(t("savedOk"),"ok"); }
+  }catch(err){ toast(err&&err.message?err.message:t("error"),"err") }
+}
+window.onWsCloudAuth = function(fbUser){
+  if(!fbUser && state.cloudMode){
+    state.cloudMode=false; state.user=null; loadDb(); if(!db||!db.users)seed(); render();
+  }
+};
 function fillCred(email){ $("#liEmail").value=email; $("#liPw").value=DEMO_PW; $("#liEmail").focus() }
 function doLogin(){
   const email=$("#liEmail").value.trim().toLowerCase(), pw=$("#liPw").value;
+  if(state.cloudMode){ loadDb(); if(!db||!db.users)seed(); state.cloudMode=false }
   const u=db.users.find(x=>x.email.toLowerCase()===email);
   if(!u||u.passHash!==hashPw(pw,u.salt)){ renderLogin(t("invalidLogin")); return }
   if(!u.active){ renderLogin(t("acctDisabled")); return }
@@ -183,29 +367,69 @@ function doLogin(){
   localStorage.setItem(SESSION_KEY,u.id);
   state.user=u; state.route="home"; location.hash="#/home"; render();
 }
-function showRegister(){
-  const sites=db.sites.map(s=>`<option value="${s.id}">${esc(L(s.name))} — ${esc(L(findOrg(s.orgId).name))}</option>`).join("");
-  openModal(`<h3>${t("registerWorkerTitle")}</h3><p class="muted small">${t("regHint")}</p>
-   <label class="fl">${t("fullName")} *</label><input class="fl" id="rgName">
-   <label class="fl">${t("phone")} *</label><input class="fl" id="rgPhone" placeholder="01XXXXXXXXX">
-   <label class="fl">${t("email")} *</label><input class="fl" id="rgEmail" type="email">
-   <label class="fl">${t("password")} *</label><input class="fl" id="rgPw" type="password">
-   <label class="fl">${t("pwd2")} *</label><input class="fl" id="rgPw2" type="password">
-   <label class="fl">${t("selectOrgSite")} *</label><select class="fl" id="rgSite">${sites}</select>
-   <p class="form-err" id="rgErr" hidden></p>
-   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
-   <button class="btn primary" onclick="doRegister()">${t("register")}</button></div>`);
+function showRegister(tab){
+  const activeTab=tab==="employer"?"employer":"worker";
+  const sites=db.sites.map(s=>`<option value="${s.id}">${esc(L(s.name))} — ${esc(L(findOrg(s.orgId)?.name||""))}</option>`).join("");
+  openModal(`
+    <div class="tab-bar">
+      <button class="${activeTab==="worker"?"on":""}" onclick="showRegister('worker')">${t("regWorkerTab")}</button>
+      <button class="${activeTab==="employer"?"on":""}" onclick="showRegister('employer')">${t("regEmployerTab")}</button>
+    </div>
+    ${activeTab==="worker"?`
+      <h3>${t("registerWorkerTitle")}</h3><p class="muted small">${t("regHint")}</p>
+      <label class="fl">${t("fullName")} *</label><input class="fl" id="rgName">
+      <label class="fl">${t("phone")} *</label><input class="fl" id="rgPhone" placeholder="01XXXXXXXXX">
+      <label class="fl">${t("email")} *</label><input class="fl" id="rgEmail" type="email">
+      <label class="fl">${t("password")} *</label><input class="fl" id="rgPw" type="password">
+      <label class="fl">${t("pwd2")} *</label><input class="fl" id="rgPw2" type="password">
+      <label class="fl">${t("selectOrgSite")}</label>
+      <select class="fl" id="rgSite"><option value="">${t("indepMode")}</option>${sites}</select>
+      <p class="form-err" id="rgErr" hidden></p>
+      <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+      <button class="btn primary" onclick="doRegister('worker')">${t("register")}</button></div>
+    `:`
+      <h3>${t("registerEmployerTitle")}</h3>
+      <label class="fl">${t("fullName")} *</label><input class="fl" id="rgName">
+      <label class="fl">${t("orgName")} *</label><input class="fl" id="rgOrg">
+      <label class="fl">${t("firstSiteName")} *</label><input class="fl" id="rgSiteName">
+      <label class="fl">${t("location")} *</label><input class="fl" id="rgLoc" placeholder="Tejgaon, Dhaka">
+      <label class="fl">${t("industry")}</label><select class="fl" id="rgInd">
+        ${["construction","factory","warehouse","other"].map(x=>`<option value="${x}">${t("type_"+x)}</option>`).join("")}</select>
+      <label class="fl">${t("phone")} *</label><input class="fl" id="rgPhone" placeholder="01XXXXXXXXX">
+      <label class="fl">${t("email")} *</label><input class="fl" id="rgEmail" type="email">
+      <label class="fl">${t("password")} *</label><input class="fl" id="rgPw" type="password">
+      <label class="fl">${t("pwd2")} *</label><input class="fl" id="rgPw2" type="password">
+      <p class="form-err" id="rgErr" hidden></p>
+      <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+      <button class="btn primary" onclick="doRegister('employer')">${t("register")}</button></div>
+    `}`);
 }
-function doRegister(){
+function doRegister(kind){
   const name=$("#rgName").value.trim(), phone=$("#rgPhone").value.trim(),
     email=$("#rgEmail").value.trim().toLowerCase(), pw=$("#rgPw").value,
-    pw2=$("#rgPw2").value, siteId=$("#rgSite").value;
+    pw2=$("#rgPw2").value;
   const err=$("#rgErr");
   const fail=m=>{err.textContent=m;err.hidden=false};
   if(!name||!phone||!email||!pw)return fail(t("required"));
   if(pw!==pw2)return fail(t("pwdMismatch"));
   if(db.users.some(u=>u.email.toLowerCase()===email))return fail(t("emailTaken"));
   const salt=uid();
+  if(kind==="employer"){
+    const orgName=$("#rgOrg").value.trim(), sName=$("#rgSiteName").value.trim(),
+      loc=$("#rgLoc").value.trim(), ind=$("#rgInd").value;
+    if(!orgName||!sName||!loc)return fail(t("required"));
+    const orgId=uid(), siteId=uid(), empId=uid();
+    db.orgs.push({id:orgId,name:{en:orgName,bn:orgName},about:{en:t("type_"+ind),bn:t("type_"+ind)},industry:ind});
+    db.sites.push({id:siteId,orgId,name:{en:sName,bn:sName},location:{en:loc,bn:loc},type:ind,
+      officerId:db.users.find(x=>x.role==="officer")?.id||empId,active:true,createdAt:nowISO()});
+    const u={id:empId,role:"employer",orgId,name:{en:name,bn:name},email,phone,
+      designation:{en:"Owner / Employer",bn:"মালিক / নিয়োগকর্তা"},salt,passHash:hashPw(pw,salt),
+      active:true,createdAt:nowISO(),lastLogin:nowISO()};
+    db.users.push(u); logAct(u.id,"register_employer",orgName); saveDb();
+    localStorage.setItem(SESSION_KEY,u.id); state.user=u; closeModal(); state.route="home"; location.hash="#/home"; render();
+    toast(t("savedOk"),"ok"); return;
+  }
+  const siteId=$("#rgSite").value||null;
   const u={id:uid(),role:"worker",name:{en:name,bn:name},email,phone,designation:{en:"Worker",bn:"শ্রমিক"},
     siteId,salt,passHash:hashPw(pw,salt),active:true,createdAt:nowISO(),lastLogin:nowISO()};
   db.users.push(u); logAct(u.id,"register",""); saveDb();
@@ -214,7 +438,7 @@ function doRegister(){
   toast(t("savedOk"),"ok");
 }
 function resetDemoAsk(){ confirmBox(t("resetConfirm"),t("resetDemo"),()=>{ localStorage.removeItem(DB_KEY);
-  localStorage.removeItem(SESSION_KEY); boot(); }) }
+  localStorage.removeItem(SESSION_KEY); state.cloudMode=false; state.user=null; boot(); }) }
 
 /* ---------- session ---------- */
 function restoreSession(){ const id=localStorage.getItem(SESSION_KEY);

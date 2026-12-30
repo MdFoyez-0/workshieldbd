@@ -191,14 +191,25 @@ function pgWorkerAgreements(){
   const rows=db.agreements.filter(a=>a.workerId===u.id).sort((a,b)=>b.startDate.localeCompare(a.startDate));
   return `<div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>
    ${rows.length?rows.map(a=>{ const s=findSite(a.siteId);
-    return `<div class="card pad-s mb-s" style="border-left:4px solid var(--${a.status==="active"?"ok":a.status==="pending"?"warn":"line-2"})">
-     <div class="spread"><div><b>${esc(s?L(s.name):"")}</b> · ${fmtDate(a.startDate)}
+    return `<div class="card pad-s mb-s" style="border-left:4px solid var(--${a.status==="active"?"ok":a.status==="pending"||a.status==="revision_requested"?"warn":"line-2"})">
+     <div class="spread"><div><b>${esc(s?L(s.name):"")}</b> · ${fmtDate(a.startDate)} · ${badge(t("version")+" "+digitLocal(a.version||1),"gray")}
       <div class="small muted">${money(a.rate)} ${t(a.wageType==="daily"?"dailyRate":a.wageType==="hourly"?"hourlyRate":"monthlyRate")} · OT ${digitLocal(a.otMultiplier)}x</div></div>
-     <div>${a.status==="active"?badge(t("approved"),"ok"):badge(t("agreementPending"),"warn")}</div></div>
+     <div>${stBadge(a.status==="active"?"approved":a.status)}</div></div>
      <p class="tiny muted mt-s">${esc(L(a.terms))}</p>
-     ${a.status==="pending"?`<div class="row mt-s" style="justify-content:flex-end">
+     ${a.modificationRequest?`<div class="card pad-s mt-s" style="background:var(--warn-soft)"><b class="tiny">${t("revision_requested")}:</b> <span class="tiny">${esc(L(a.modificationRequest))}</span></div>`:""}
+     ${(a.status==="pending"||a.status==="revision_requested")?`<div class="row mt-s" style="justify-content:flex-end;gap:8px">
+      <button class="btn ghost sm" onclick="agModForm('${a.id}')">${t("reqMod")}</button>
       <button class="btn ok sm" onclick="agAccept('${a.id}')">${t("agreeAccept")}</button></div>`:""}
     </div>`}).join(""):`<div class="empty"><div class="eic">${ic("doc")}</div><b>${t("noAgreement")}</b></div>`}</div>`;
+}
+function agModForm(id){
+  openModal(`<h3>${t("reqMod")}</h3><label class="fl">${t("modReason")} *</label><textarea class="fl" id="agModTxt" rows="3"></textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn primary" onclick="agModSave('${id}')">${t("submit")}</button></div>`);
+}
+function agModSave(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
+  const txt=$("#agModTxt").value.trim(); if(!txt){ toast(t("required"),"err"); return }
+  a.status="revision_requested"; a.modificationRequest={en:txt,bn:txt};
+  logAct(state.user.id,"agreement_revision",txt); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function agAccept(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
   a.workerAcceptedAt=nowISO(); a.status="active";
@@ -209,14 +220,15 @@ function agAccept(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
 /* ---------- approvals (attendance + OT + agreements) ---------- */
 function pgEmployerApprovals(){
   const u=state.user, sites=orgSites(u.orgId), siteIds=sites.map(s=>s.id);
-  const pendAtt=db.attendance.filter(a=>siteIds.includes(a.siteId)&&a.status==="pending").sort((a,b)=>a.date.localeCompare(b.date));
-  const pendOT=db.ot.filter(o=>o.status==="pending"&&db.users.some(w=>w.role==="worker"&&w.id===o.workerId&&siteIds.includes(w.siteId))).sort((a,b)=>a.date.localeCompare(b.date));
-  const pendAg=db.agreements.filter(a=>a.status==="pending"&&siteIds.includes(a.siteId));
+  const pendAtt=db.attendance.filter(a=>siteIds.includes(a.siteId)&&(a.status==="pending"||a.status==="disputed")).sort((a,b)=>a.date.localeCompare(b.date));
+  const pendOT=db.ot.filter(o=>(o.status==="pending"||o.status==="disputed")&&db.users.some(w=>w.role==="worker"&&w.id===o.workerId&&siteIds.includes(w.siteId))).sort((a,b)=>a.date.localeCompare(b.date));
+  const pendAg=db.agreements.filter(a=>(a.status==="pending"||a.status==="revision_requested")&&siteIds.includes(a.siteId));
   const attTbl=pendAtt.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
-    <th>${t("workerName")}</th><th>${t("date")}</th><th>${t("hours")}</th><th>${t("actions")}</th></tr></thead>
+    <th>${t("workerName")}</th><th>${t("date")}</th><th>${t("hours")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
     <tbody>${pendAtt.map(a=>{ const w=findU(a.workerId);
     return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${fmtDate(a.date)}</td>
-    <td>${fmtTime(a.checkIn)}–${fmtTime(a.checkOut)} (${digitLocal(a.hours.toFixed(1))}h${a.late?" · "+t("late"):""})</td>
+    <td>${fmtTime(a.checkIn)}–${fmtTime(a.checkOut)} (${digitLocal(a.hours.toFixed(1))}h${a.late?" · "+t("late"):""})${a.disputeNote?`<div class="tiny" style="color:var(--danger)">${esc(L(a.disputeNote))}</div>`:""}</td>
+    <td>${stBadge(a.status)}</td>
     <td><div class="row" style="gap:6px"><button class="btn ok sm" onclick="attDecide('${a.id}','approved')">${t("approve")}</button>
     <button class="btn danger sm" onclick="attDecide('${a.id}','rejected')">${t("reject")}</button></div></td></tr>`}).join("")}
     </tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
@@ -224,18 +236,33 @@ function pgEmployerApprovals(){
     <th>${t("workerName")}</th><th>${t("date")}</th><th>${t("otHours")}</th><th>${t("reason")}</th><th>${t("actions")}</th></tr></thead>
     <tbody>${pendOT.map(o=>{ const w=findU(o.workerId);
     return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${fmtDate(o.date)}</td><td>${digitLocal(o.hours)}</td>
-    <td class="t7">${esc(L(o.reason))}</td>
+    <td class="t7">${esc(L(o.reason))}${o.disputeNote?`<div class="tiny" style="color:var(--danger)">${esc(L(o.disputeNote))}</div>`:""}</td>
     <td><div class="row" style="gap:6px"><button class="btn ok sm" onclick="otDecide('${o.id}','approved')">${t("approve")}</button>
     <button class="btn danger sm" onclick="otDecide('${o.id}','rejected')">${t("reject")}</button></div></td></tr>`}).join("")}
     </tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
   const agTbl=pendAg.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
-    <th>${t("workerName")}</th><th>${t("amount")}</th><th>${t("status")}</th></tr></thead>
+    <th>${t("workerName")}</th><th>${t("amount")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
     <tbody>${pendAg.map(a=>{ const w=findU(a.workerId);
-    return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${money(a.rate)} / ${t(a.wageType==="daily"?"date":a.wageType==="hourly"?"hours":"month")}</td>
-    <td>${badge(t("agreementPending"),"warn")}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
+    return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${money(a.rate)} / ${t(a.wageType==="daily"?"date":a.wageType==="hourly"?"hours":"month")} · v${digitLocal(a.version||1)}</td>
+    <td>${stBadge(a.status)}${a.modificationRequest?`<div class="tiny muted">${esc(L(a.modificationRequest))}</div>`:""}</td>
+    <td>${a.status==="revision_requested"?`<button class="btn primary sm" onclick="agReviseForm('${a.id}')">${t("reviseResend")}</button>`:""}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
   return `<div class="card mb"><h3>${ic("check")} ${t("attApproveTitle")}</h3>${attTbl}</div>
    <div class="card mb"><h3>${ic("clock")} ${t("otApproveTitle")}</h3>${otTbl}</div>
    <div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>${agTbl}</div>`;
+}
+function agReviseForm(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
+  openModal(`<h3>${t("reviseResend")} (v${digitLocal((a.version||1)+1)})</h3>
+  <label class="fl">${t("amount")} (৳) *</label><input class="fl" id="rvRate" type="number" value="${a.rate}">
+  <label class="fl">${t("otMultiplier")}</label><input class="fl" id="rvMult" type="number" step="0.5" value="${a.otMultiplier}">
+  <label class="fl">${t("terms")} *</label><textarea class="fl" id="rvTerms" rows="3">${esc(L(a.terms))}</textarea>
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button><button class="btn primary" onclick="agReviseSave('${id}')">${t("save")}</button></div>`);
+}
+function agReviseSave(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
+  const r=parseFloat($("#rvRate").value), m=parseFloat($("#rvMult").value)||1.5, terms=$("#rvTerms").value.trim();
+  if(!(r>0)||!terms){ toast(t("required"),"err"); return }
+  a.rate=r; a.otMultiplier=m; a.terms={en:terms,bn:terms}; a.version=(a.version||1)+1; a.status="pending"; a.modificationRequest=null;
+  notify(a.workerId,t("agreementPending"),"v"+a.version,"agreements");
+  logAct(state.user.id,"agreement_revised","v"+a.version); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function attDecide(id,st){ const a=db.attendance.find(x=>x.id===id); if(!a)return;
   a.status=st; a.approvedBy=state.user.id; a.approvedAt=nowISO();
@@ -287,10 +314,11 @@ function payTableFor(siteIds,p){
   return pays.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
     <th>${t("workerName")}</th><th>${t("calcWage")}</th><th>${t("actualAmount")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
     <tbody>${pays.map(x=>{ const w=findU(x.workerId);
-     const disc=x.discrepancy&&x.discrepancy.status==="open";
-     return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td class="num">${money(x.calcTotal)}</td>
-     <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(x.actualAmount)}</td>
-     <td>${stBadge(x.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
+      const disc=x.discrepancy&&x.discrepancy.status==="open";
+      const ov=typeof payIsOverdue==="function"&&payIsOverdue(x);
+      return `<tr><td><b>${esc(w?L(w.name):"—")}</b>${x.dueDate?`<div class="tiny muted">${t("dueDate")}: ${fmtDate(x.dueDate)}</div>`:""}</td><td class="num">${money(x.calcTotal)}</td>
+      <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(x.actualAmount)}</td>
+      <td>${stBadge(x.status)}${ov?`<br>${badge(t("overdue"),"danger")}`:""}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
      <td><div class="row" style="gap:6px">
      ${disc?`<button class="btn ghost sm" onclick="discResolve('${x.id}')">${t("markResolvedDisc")}</button>`:""}
      <button class="btn ghost sm" onclick="payForm('${x.workerId}','${x.period}',true)">${t("details")}</button></div></td></tr>`}).join("")}
@@ -307,11 +335,18 @@ function payForm(workerId,p,viewOnly){
    ${viewOnly&&old?`<p class="small">${t("actualAmount")}: <b>${money(old.actualAmount)}</b> · ${t("paidOn")}: ${fmtDate(old.paidAt.slice(0,10))} · ${stBadge(old.status)}
     ${old.discrepancy?`<br>${badge(t("discAmount")+": "+money(Math.abs(old.discrepancy.diff))+" ("+digitLocal(Math.abs(old.discrepancy.percent))+"%)", old.discrepancy.status==="open"?"danger":"ok")}`:""}</p>
     <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("close")}</button></div>`
-   :`<label class="fl">${t("actualAmount")} (৳) *</label>
+   :`<div class="grid g2">
+      <div><label class="fl">${t("allowance")} (৳)</label><input class="fl" id="payAllow" type="number" value="0" min="0"></div>
+      <div><label class="fl">${t("deduction")} (৳)</label><input class="fl" id="payDed" type="number" value="0" min="0"></div>
+    </div>
+    <label class="fl">${t("actualAmount")} (৳) *</label>
     <input class="fl" id="payAmt" type="number" value="${calc.total.toFixed(0)}" min="0">
     <p class="hint">${t("actualHint")}</p>
-    <label class="fl">${t("method")}</label><select class="fl" id="payMethod">
-     <option value="cash">${t("cash")}</option><option value="bkash">${t("bkash")}</option><option value="bank">${t("bank")}</option></select>
+    <div class="grid g2">
+      <div><label class="fl">${t("method")}</label><select class="fl" id="payMethod">
+        <option value="cash">${t("cash")}</option><option value="bkash">${t("bkash")}</option><option value="bank">${t("bank")}</option></select></div>
+      <div><label class="fl">${t("dueDate")}</label><input class="fl" id="payDue" type="date" value="${dStr(new Date(Date.now()+7*86400000))}"></div>
+    </div>
     <label class="fl">${t("paidOn")}</label><input class="fl" id="payDate" type="date" value="${todayStr()}">
     <label class="fl">${t("note")}</label><input class="fl" id="payNote">
     <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
@@ -319,17 +354,22 @@ function payForm(workerId,p,viewOnly){
 }
 function paySave(workerId,p){
   const amt=parseFloat($("#payAmt").value), method=$("#payMethod").value,
-    pd=$("#payDate").value||todayStr(), note=$("#payNote").value.trim();
+    allow=Math.max(0,parseFloat($("#payAllow")?.value||"0")||0),
+    ded=Math.max(0,parseFloat($("#payDed")?.value||"0")||0),
+    due=$("#payDue")?.value||"", pd=$("#payDate").value||todayStr(), note=$("#payNote").value.trim();
   if(!(amt>=0)){ toast(t("required"),"err"); return }
   const calc=calcWage(workerId,p);
+  const netTotal=Math.max(0,calc.total+allow-ded);
+  const st=amt>0&&amt<netTotal-1?"partial":"recorded";
   let pay=db.payments.find(x=>x.workerId===workerId&&x.period===p);
-  if(!pay){ pay={id:uid(),workerId,period:p,calcBase:calc.base,calcOt:calc.otPay,calcTotal:calc.total,
-    actualAmount:amt,paidAt:new Date(pd).toISOString(),method,note,employerId:state.user.id,
-    workerAckAt:null,status:"recorded",discrepancy:null};
+  if(!pay){ pay={id:uid(),workerId,period:p,calcBase:calc.base,calcOt:calc.otPay,allowance:allow,deduction:ded,calcTotal:netTotal,
+    actualAmount:amt,dueDate:due,paidAt:new Date(pd).toISOString(),method,note,employerId:state.user.id,
+    workerAckAt:null,status:st,discrepancy:null};
     db.payments.push(pay) }
-  else { pay.actualAmount=amt; pay.method=method; pay.paidAt=new Date(pd).toISOString(); pay.note=note; pay.employerId=state.user.id }
-  const diff=+(amt-calc.total).toFixed(2);
-  if(Math.abs(diff)>=1){ pay.discrepancy={diff,percent:+(100*diff/calc.total).toFixed(1),status:"open"};
+  else { pay.allowance=allow; pay.deduction=ded; pay.calcTotal=netTotal; pay.actualAmount=amt; pay.dueDate=due;
+    pay.method=method; pay.paidAt=new Date(pd).toISOString(); pay.note=note; pay.status=st; pay.employerId=state.user.id }
+  const diff=+(amt-netTotal).toFixed(2);
+  if(Math.abs(diff)>=1){ pay.discrepancy={diff,percent:netTotal?+(100*diff/netTotal).toFixed(1):0,status:"open"};
     notify(workerId,t("notifDiscFlagged"),periodLabel(p)+": "+money(diff),"wages");
     logAct(state.user.id,"payment_record",L(findU(workerId).name)+" "+periodLabel(p)+" ⚠"); }
   else { pay.discrepancy=null; logAct(state.user.id,"payment_record",L(findU(workerId).name)+" "+periodLabel(p)) }
