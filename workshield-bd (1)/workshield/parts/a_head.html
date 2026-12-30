@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="WorkShield BD — শ্রমিক নিরাপত্তা ও অধিকার ব্যবস্থাপনা প্ল্যাটফর্ম | Workforce Safety & Rights Management Platform (Demo)">
+<meta name="description" content="WorkShield BD — শ্রমিক নিরাপত্তা ও অধিকার ব্যবস্থাপনা প্ল্যাটফর্ম | Workforce Safety & Rights Management Platform">
 <title>WorkShield BD — ওয়ার্কশিল্ড বিডি</title>
 <style>
 /* ============================================================
@@ -205,7 +205,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
 .empty b{display:block;color:var(--text);margin-bottom:4px;font-size:15px}
 
 /* Toasts */
-#toasts{position:fixed;bottom:20px;right:20px;z-index:100;display:flex;flex-direction:column;gap:10px}
+#toasts{position:fixed;bottom:82px;right:20px;z-index:100;display:flex;flex-direction:column;gap:10px}
 .toast{background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;
   font-weight:600;box-shadow:var(--shadow-lg);display:flex;gap:10px;align-items:center;
   animation:slideIn .25s ease;max-width:340px}
@@ -363,6 +363,48 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
   .land-hero-in{grid-template-columns:1fr}
   .land-links{display:none}
 }
+
+/* ---------- Floating RAG Help Assistant ---------- */
+.rag-root{position:fixed;right:18px;bottom:18px;z-index:95;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.rag-fab{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;
+  background:linear-gradient(135deg,var(--brand) 0%,#0b4f6c 100%);color:#fff;font:inherit;font-weight:700;
+  font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(14,116,144,.38);transition:transform .15s,filter .15s}
+.rag-fab:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.rag-panel{width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 108px));background:var(--surface);
+  border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;
+  overflow:hidden;animation:pop .16s ease}
+.rag-head{background:linear-gradient(135deg,#0b1220 0%,var(--brand) 140%);color:#fff;padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rag-head-txt{min-width:0}
+.rag-head-txt b{display:block;font-size:14.5px;line-height:1.2}
+.rag-head-txt span{display:block;font-size:11.5px;color:#cbd5e1;margin-top:2px}
+.rag-head-acts{display:flex;align-items:center;gap:6px;flex:none}
+.rag-hbtn{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;
+  padding:4px 9px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+.rag-hbtn:hover{background:rgba(255,255,255,.2)}
+.rag-hbtn.rag-x{font-size:18px;line-height:1;padding:2px 8px}
+.rag-body{flex:1;overflow-y:auto;padding:14px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
+.rag-msg{display:flex;flex-direction:column;gap:4px;max-width:88%}
+.rag-msg.user{align-self:flex-end;align-items:flex-end}
+.rag-msg.bot,.rag-msg.err{align-self:flex-start;align-items:flex-start}
+.rag-bubble{padding:9px 12px;border-radius:13px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.rag-msg.user .rag-bubble{background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+.rag-msg.bot .rag-bubble{background:var(--surface);color:var(--text);border:1px solid var(--line);border-bottom-left-radius:4px}
+.rag-msg.err .rag-bubble{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;border-bottom-left-radius:4px}
+.rag-sources{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:0 2px}
+.rag-src-lbl{font-size:10.5px;font-weight:700;color:var(--muted)}
+.rag-src-chip{font-size:10.5px;background:var(--brand-soft);color:var(--brand-2);border:1px solid #bae6fd;
+  border-radius:6px;padding:1px 6px;font-weight:600}
+.rag-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);background:var(--surface)}
+.rag-chip{flex:none;border:1px solid var(--line-2);background:#f8fafc;color:var(--text);border-radius:999px;
+  padding:4.5px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.rag-chip:hover{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-2)}
+.rag-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:var(--surface)}
+.rag-input{flex:1;min-width:0;border:1.5px solid var(--line-2);border-radius:10px;padding:8px 11px;font:inherit;font-size:13.5px}
+.rag-input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(14,116,144,.12)}
+.rag-send{border:0;border-radius:10px;padding:8px 14px;background:var(--brand);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rag-send:disabled{opacity:.55;cursor:not-allowed}
+@media print{.rag-root{display:none !important}}
 </style>
 </head>
 <body>

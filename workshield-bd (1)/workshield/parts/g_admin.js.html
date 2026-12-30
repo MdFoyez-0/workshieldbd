@@ -166,9 +166,16 @@ function pgAdminUsers(){
 function uToggle(id,on){ const u=findU(id); if(!u)return;
   u.active=on; logAct(state.user.id,"user_"+(on?"activate":"deactivate"),L(u.name)); saveDb(); render(); toast(t("savedOk"),"ok") }
 function uReset(id){ const u=findU(id); if(!u)return;
-  u.salt=uid(); u.passHash=hashPw(DEMO_PW,u.salt);
-  logAct(state.user.id,"user_pwreset",L(u.name)); saveDb(); render();
-  toast(t("resetPwd")+": demo1234","ok") }
+  openModal(`<h3>${t("resetPwd")} — ${esc(L(u.name))}</h3>
+   <label class="fl">${t("password")} *</label><input class="fl" id="admNewPw" type="password" placeholder="••••••••">
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="uResetSave('${u.id}')">${t("save")}</button></div>`) }
+function uResetSave(id){ const u=findU(id); if(!u)return;
+  const pw=$("#admNewPw").value;
+  if(!pw||pw.length<6){ toast("Password must be at least 6 characters","err"); return }
+  u.salt=uid(); u.passHash=hashPw(pw,u.salt);
+  logAct(state.user.id,"user_pwreset",L(u.name)); saveDb(); closeModal(); render();
+  toast(t("savedOk"),"ok") }
 function pgAdminOrgs(){
   return `<div class="grid g2">
    <div class="card"><h3>${ic("site")} ${t("orgs")}</h3>
@@ -290,5 +297,6 @@ window.addEventListener("hashchange",onHash);
 boot();
 </script>
 <script type="module" src="firebase_client.js"></script>
+<script src="assistant_widget.js"></script>
 </body>
 </html>

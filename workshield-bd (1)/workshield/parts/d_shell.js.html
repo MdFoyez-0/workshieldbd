@@ -88,14 +88,13 @@ function renderShell(content){
       <div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 11l2 2 4-4" stroke="#34d399"/></svg>
         <div><b>${t("appName")}</b><small>${t("appTag")}</small></div></div>
       <nav class="nav">${side}</nav>
-      <div class="side-foot">${t("demoNoteFooter")}<br><b>${t("role_"+u.role)}</b> · <a href="docs.html" target="_blank" style="color:#38bdf8">${t("docs")}</a></div>
+      <div class="side-foot"><b>${t("role_"+u.role)}</b> · ${t("appName")}</div>
     </aside>
     <header class="topbar">
       <button class="icon-btn menu-btn" onclick="$('#sidebar').classList.toggle('open')" aria-label="menu">${ic("menu")}</button>
       <span class="crumb">${t(state.route)}</span>
-      <span class="cloud-pill ${state.cloudMode?"live":"local"}">${state.cloudMode?"● "+t("cloudMode"):t("localMode")}</span>
+      ${state.cloudMode?`<span class="cloud-pill live">● ${t("cloudMode")}</span>`:""}
       <span class="grow"></span>
-      ${state.cloudMode&&!db.sites.length?`<button class="btn soft sm desktop-only" onclick="cloudSeedNow()">${ic16("plus")} ${t("seedCloud")}</button>`:""}
       <button class="icon-btn" onclick="toggleLang()" title="${t("langToggle")}">${ic("lang")}</button>
       <button class="icon-btn" onclick="toggleNotif()" aria-label="${t("notifications")}">${ic("bell")}${unread?`<span class="dot">${digitLocal(unread)}</span>`:""}</button>
       <div class="who" onclick="location.hash='#/profile'">
@@ -144,7 +143,6 @@ function renderLanding(){
         <a href="#how" onclick="scrollSec('how');return false">${t("navHow")}</a>
         <a href="#benefits" onclick="scrollSec('benefits');return false">${t("navBenefits")}</a>
         <a href="#about" onclick="scrollSec('about');return false">${t("navAbout")}</a>
-        <a href="docs.html" target="_blank">${t("docs")}</a>
       </div>
       <div class="row" style="gap:8px;margin-left:auto">
         <button class="btn ghost sm" onclick="toggleLang()">${t("langToggle")}</button>
@@ -160,8 +158,7 @@ function renderLanding(){
         <p class="lead">${t("heroLead")}</p>
         <div class="land-cta">
           <button class="btn accent" onclick="goLogin()">${t("getStarted")} ${ic16("arrowR")}</button>
-          <button class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff" onclick="goLogin()">${t("tryDemo")}</button>
-          <a class="btn ghost" style="background:transparent;border-color:rgba(255,255,255,.2);color:#e2e8f0" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
+          <button class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff" onclick="goLogin();setTimeout(()=>showRegister('worker'),80)">${t("register")}</button>
         </div>
       </div>
       <div class="land-stat-grid">
@@ -229,15 +226,13 @@ function renderLanding(){
         </div>
         <div class="row">
           <button class="btn accent" onclick="goLogin()">${t("loginHere")} ${ic16("arrowR")}</button>
-          <a class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff" href="docs.html" target="_blank">${t("docs")}</a>
         </div>
       </div>
     </section>
 
     <footer class="land-foot"><div class="land-foot-in">
-      <span><b>${t("appName")}</b> — ${t("hdrNotes")} · SEU CS Spark 2026</span>
-      <div class="row"><a href="docs.html" target="_blank" style="color:#38bdf8">${t("docs")}</a>
-      <button class="btn ghost sm" onclick="goLogin()" style="background:transparent;color:#e2e8f0;border-color:#334155">${t("login")}</button></div>
+      <span><b>${t("appName")}</b> — ${t("appTag")}</span>
+      <div class="row"><button class="btn ghost sm" onclick="goLogin()" style="background:transparent;color:#e2e8f0;border-color:#334155">${t("login")}</button></div>
     </div></footer>
   </div>`;
 }
@@ -248,11 +243,6 @@ function goLogin(){ state.view="login"; location.hash="#/login"; render() }
 /* ---------- login & registration ---------- */
 function renderLogin(msg){
   document.documentElement.lang=state.lang;
-  const creds=[
-    {email:"worker@workshield.bd",label:t("role_worker")},
-    {email:"employer@workshield.bd",label:t("role_employer")},
-    {email:"safety@workshield.bd",label:t("role_officer")},
-    {email:"admin@workshield.bd",label:t("role_admin")}];
   $("#app").innerHTML=`
   <div class="auth-wrap">
     <div class="auth-hero"><div class="glow"></div>
@@ -289,22 +279,12 @@ function renderLogin(msg){
         <div class="or-sep">${t("orDemo")}</div>
 
         <label class="fl">${t("email")}</label>
-        <input class="fl" id="liEmail" type="email" autocomplete="username" placeholder="you@workshield.bd">
+        <input class="fl" id="liEmail" type="email" autocomplete="username" placeholder="you@company.com">
         <label class="fl">${t("password")}</label>
-        <input class="fl" id="liPw" type="password" autocomplete="current-password" placeholder="demo1234" onkeydown="if(event.key==='Enter')doLogin()">
-        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:16px">${t("login")} (${t("localMode")})</button>
-        <div class="row" style="margin-top:12px;justify-content:space-between">
+        <input class="fl" id="liPw" type="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:16px">${t("login")}</button>
+        <div class="row" style="margin-top:12px;justify-content:center">
           <span class="small muted">${t("noAccount")} <a href="#" onclick="showRegister('worker');return false">${t("register")}</a></span>
-          <button class="link-btn small" onclick="resetDemoAsk()">${t("resetDemo")}</button>
-        </div>
-      </div>
-      <div class="demo-creds">
-        <div class="spread small muted"><b>${t("demoCreds")}</b><span class="tiny">${t("demoNote")}</span></div>
-        ${creds.map(c=>`<button class="chip" onclick="fillCred('${c.email}')">
-          <span style="color:var(--brand)">${ic("users")}</span>${c.label} — ${c.email}</button>`).join("")}
-        <div class="row" style="margin-top:10px;justify-content:space-between">
-          <span class="tiny muted">${state.lang==="bn"?"সব ডেমো অ্যাকাউন্টের পাসওয়ার্ড":"Password for all demo accounts"}: <b>demo1234</b></span>
-          <a class="small b" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
         </div>
       </div>
     </div></div>

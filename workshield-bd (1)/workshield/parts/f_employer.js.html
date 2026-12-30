@@ -170,20 +170,22 @@ function workerNew(){
    <label class="fl">${t("phone")} *</label><input class="fl" id="nwPhone" placeholder="01XXXXXXXXX">
    <label class="fl">${t("designation")}</label><input class="fl" id="nwDesig" value="Helper">
    <label class="fl">${t("email")} *</label><input class="fl" id="nwEmail" type="email">
+   <label class="fl">${t("password")} *</label><input class="fl" id="nwPw" type="password" placeholder="••••••••">
    <label class="fl">${t("selectSite")} *</label><select class="fl" id="nwSite">
     ${orgSites(state.user.orgId).map(s=>`<option value="${s.id}">${esc(L(s.name))}</option>`).join("")}</select>
-   <p class="tiny muted">${state.lang==="bn"?"পাসওয়ার্ড প্রাথমিকভাবে demo1234 (ডেমো)":"Initial password: demo1234 (demo)"}</p>
    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
    <button class="btn primary" onclick="workerSave()">${t("save")}</button></div>`);
 }
 function workerSave(){
   const name=$("#nwName").value.trim(), phone=$("#nwPhone").value.trim(),
-    desig=$("#nwDesig").value.trim()||"Worker", email=$("#nwEmail").value.trim().toLowerCase(), siteId=$("#nwSite").value;
-  if(!name||!phone||!email){ toast(t("required"),"err"); return }
+    desig=$("#nwDesig").value.trim()||"Worker", email=$("#nwEmail").value.trim().toLowerCase(),
+    pw=$("#nwPw").value, siteId=$("#nwSite").value;
+  if(!name||!phone||!email||!pw){ toast(t("required"),"err"); return }
+  if(pw.length<6){ toast(t("pwdTooShort")||"Password must be at least 6 characters","err"); return }
   if(db.users.some(x=>x.email.toLowerCase()===email)){ toast(t("emailTaken"),"err"); return }
   const salt=uid();
   db.users.push({id:uid(),role:"worker",name:{en:name,bn:name},email,phone,designation:{en:desig,bn:desig},
-    siteId,salt,passHash:hashPw(DEMO_PW,salt),active:true,createdAt:nowISO(),lastLogin:null});
+    siteId,salt,passHash:hashPw(pw,salt),active:true,createdAt:nowISO(),lastLogin:null});
   logAct(state.user.id,"worker_add",name); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function pgWorkerAgreements(){

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "overview",
+    "title": { "en": "What is WorkShield BD?", "bn": "ওয়ার্কশিল্ড বিডি কী?" },
+    "audience": ["public"],
+    "keywords": ["workshield", "about", "overview", "sdg", "purpose", "bangladesh", "construction", "informal", "কী", "সম্পর্কে", "উদ্দেশ্য"],
+    "text": "WorkShield BD (ওয়ার্কশিল্ড বিডি) is a Bangla-first workforce safety and labour rights platform for informal and construction-sector workers in Bangladesh, aligned with UN SDG 8 Target 8.8. It connects Workers, Employers, Safety Officers, and Admins to manage employment agreements, attendance, overtime, automatic wage calculation, salary discrepancy detection, hazard reporting with photos, safety inspections, and accountable complaint resolution."
+  },
+  {
+    "id": "cloud_sync",
+    "title": { "en": "Account Sign-In & Cloud Sync", "bn": "অ্যাকাউন্ট লগইন ও ক্লাউড সিঙ্ক" },
+    "audience": ["public"],
+    "keywords": ["cloud", "firebase", "firestore", "google", "login", "sync", "sign in", "ডাটা", "ক্লাউড", "লগইন", "সংরক্ষণ"],
+    "text": "Users can sign in with Google (Firebase Auth) to store and sync records across devices using Cloud Firestore protected by security rules, or sign in with their registered email and password. New users choose their role (Worker, Employer, or Safety Officer) during account setup."
+  },
+  {
+    "id": "register_worker",
+    "title": { "en": "How to Register as a Worker", "bn": "শ্রমিক হিসেবে নিবন্ধন" },
+    "audience": ["public", "worker"],
+    "keywords": ["register", "signup", "worker", "independent", "join", "invite", "account", "নিবন্ধন", "রেজিস্ট্রেশন", "শ্রমিক", "স্বাধীন"],
+    "text": "Click 'Register' on the landing or login screen and choose the Worker tab. Enter your name, phone, email, and password. You can pick an existing worksite to join, or leave it blank to start in Independent Worker Mode until an employer assigns an agreement. You can also continue directly with Google Sign-In."
+  },
+  {
+    "id": "register_employer",
+    "title": { "en": "How to Register as an Employer", "bn": "নিয়োগকর্তা হিসেবে নিবন্ধন" },
+    "audience": ["public", "employer"],
+    "keywords": ["register", "signup", "employer", "contractor", "organization", "create site", "business", "নিয়োগকর্তা", "নিবন্ধন", "প্রতিষ্ঠান", "ঠিকাদার"],
+    "text": "On the Register screen, select the Employer tab. Enter your name, phone, email, password, Organization name, and your first Worksite name and location. Submitting creates your organization and first active worksite, opening the Employer dashboard where you can add workers, assign safety officers, create agreements, approve attendance/OT, and process payroll."
+  },
+  {
+    "id": "roles_overview",
+    "title": { "en": "The 4 User Roles", "bn": "৪টি ব্যবহারকারীর ভূমিকা" },
+    "audience": ["public"],
+    "keywords": ["roles", "worker", "employer", "officer", "safety officer", "admin", "actor", "dashboard", "ভূমিকা", "ড্যাশবোর্ড", "অ্যাডমিন"],
+    "text": "WorkShield BD has 4 role-based dashboards: (1) Worker — check-in/out with break deduction, request OT, review & accept/revise agreements, view wages & slips, acknowledge/dispute payments, report hazards with photos, submit & track complaints. (2) Employer — manage worksites & workers, issue/revise agreements, approve attendance/OT & handle disputes, calculate payroll, record payments & resolve discrepancies. (3) Safety Officer — triage/resolve hazards, set deadlines & upload repair photos, run 10-item inspection checklists, view safety analytics. (4) Admin — oversee organizations, manage user access/roles, review confidential & escalated complaints, monitor activity logs and platform analytics."
+  },
+  {
+    "id": "agreements",
+    "title": { "en": "Employment Agreements & Versioning", "bn": "চাকরির চুক্তি ও সংস্করণ" },
+    "audience": ["public", "worker", "employer"],
+    "keywords": ["agreement", "contract", "terms", "rate", "salary", "revision", "modify", "version", "accept", "চুক্তি", "শর্ত", "সংশোধন", "মজুরি"],
+    "text": "Before attendance and wage calculations activate, an Employer creates an employment agreement defining wage type (daily, hourly, or monthly), base rate, working hours per day, overtime multiplier (e.g., 1.5x), start date, and terms. The Worker reviews the agreement and can either Accept it or click 'Request Modification' with a note. The Employer receives the request in Approvals, updates the terms, and issues a new version (v2, v3, etc.) with revision history saved."
+  },
+  {
+    "id": "attendance",
+    "title": { "en": "Attendance, Site Code & Break Deduction", "bn": "হাজিরা, সাইট কোড ও বিরতি বিয়োগ" },
+    "audience": ["public", "worker", "employer"],
+    "keywords": ["attendance", "check in", "check out", "code", "pin", "break", "hours", "late", "dispute", "হাজিরা", "চেক ইন", "বিরতি", "কোড"],
+    "text": "To check in, a Worker enters today's 4-digit site code displayed on the Employer's site card. When checking out, the Worker can enter break minutes, which are automatically subtracted from total worked hours. Late arrivals are flagged automatically. The Employer approves or rejects records (with a rejection reason). If a record is rejected unfairly, the Worker can submit a Correction/Dispute note so it returns to the Employer's Approvals queue. Workers can also export monthly attendance to CSV."
+  },
+  {
+    "id": "overtime",
+    "title": { "en": "Overtime Requests & Approval", "bn": "ওভারটাইম আবেদন ও অনুমোদন" },
+    "audience": ["public", "worker", "employer"],
+    "keywords": ["overtime", "ot", "extra hours", "approve", "reject", "dispute", "multiplier", "ওভারটাইম", "অতিরিক্ত সময়", "অনুমোদন"],
+    "text": "Workers submit Overtime (OT) requests with date, extra hours, and reason. Employers approve or reject requests from the Approvals queue (with a reason if rejected). Only approved OT hours flow into wage calculation, multiplied by (hourly rate × agreement OT multiplier). Workers can dispute rejected OT requests with supporting notes for re-review."
+  },
+  {
+    "id": "wage_calculation",
+    "title": { "en": "Automatic Wage Calculation Formula", "bn": "স্বয়ংক্রিয় মজুরি হিসাবের সূত্র" },
+    "audience": ["public", "worker", "employer"],
+    "keywords": ["wage", "salary", "payroll", "calculate", "formula", "base pay", "allowance", "deduction", "monthly", "daily", "মজুরি", "বেতন", "হিসাব", "সূত্র", "ভাতা", "কর্তন"],
+    "text": "One pure engine calcWage(worker, period) keeps the exact same numbers across Worker Wages, Employer Payroll, Payment modal, and Salary Slips: Base Pay uses approved attendance days × daily rate (for hourly: approved hours × rate; for monthly: prorated on 26 working days/month). Overtime Pay = approved OT hours × (rate / 8) × OT multiplier. When recording payroll, Employers can also add Allowances (+) and Deductions (−) to calculate Net Payable = max(0, base + OT + allowances − deductions)."
+  },
+  {
+    "id": "payments_discrepancy",
+    "title": { "en": "Payments, Discrepancies, Overdue & Slips", "bn": "পেমেন্ট, অসঙ্গতি, মেয়াদোত্তীর্ণ ও স্লিপ" },
+    "audience": ["public", "worker", "employer"],
+    "keywords": ["payment", "discrepancy", "short", "missing", "partial", "overdue", "due date", "slip", "pdf", "receipt", "acknowledge", "dispute", "পেমেন্ট", "অসঙ্গতি", "বাকি", "স্লিপ", "কম বেতন"],
+    "text": "Employers record actual paid amount, method (Cash, bKash, or Bank), paid date, and due date. Partial payments (< net payable) are marked 'Partial', and unpaid/partial payments past the due date show an 'Overdue' alert. Any ≥ ৳1 difference between actual and calculated pay triggers automatic Salary Discrepancy Detection with difference and percentage, notifying both worker and employer. Workers can Acknowledge, Dispute/Reject payment records, open a 1-click complaint, or print/save a PDF Salary Slip."
+  },
+  {
+    "id": "hazards",
+    "title": { "en": "Hazard Reporting & Priority Classification", "bn": "ঝুঁকি রিপোর্ট ও অগ্রাধিকার নির্ধারণ" },
+    "audience": ["public", "worker", "officer", "employer"],
+    "keywords": ["hazard", "safety", "danger", "photo", "priority", "critical", "emergency", "matrix", "report", "ঝুঁকি", "নিরাপত্তা", "ছবি", "জরুরি", "গুরুতর"],
+    "text": "Workers report workplace hazards with category (Fall/Height, Electrical, Structural, Fire, Chemical, Machinery, PPE Missing, Other), severity (Minor, Moderate, Serious), description, and optional photo. A transparent 3×8 rule matrix automatically classifies Priority as Low, Medium, High, or Critical and displays the reason live before submission. Critical hazards show a red Emergency Procedure banner immediately."
+  },
+  {
+    "id": "hazard_resolution",
+    "title": { "en": "Hazard Resolution, Repair Photo & Reopening", "bn": "ঝুঁকি সমাধান, মেরামতের ছবি ও পুনরায় খোলা" },
+    "audience": ["worker", "officer", "admin", "employer"],
+    "keywords": ["resolve", "deadline", "repair photo", "verify", "reopen", "timeline", "corrective action", "সমাধান", "সময়সীমা", "পুনরায়", "যাচাই"],
+    "text": "Safety Officers (or Admins) take open hazards, set a corrective-action deadline, write what was fixed, and can attach a repair evidence photo when marking the hazard Resolved. The reporting Worker then inspects the fix and clicks Verify (closing it) or Reopen (with a reason), keeping a full timestamped audit timeline."
+  },
+  {
+    "id": "inspections",
+    "title": { "en": "Safety Officer Inspection Checklist", "bn": "নিরাপত্তা পরিদর্শন চেকলিস্ট" },
+    "audience": ["officer", "admin"],
+    "keywords": ["inspection", "checklist", "audit", "officer", "pass", "fail", "fire", "ppe", "পরিদর্শন", "চেকলিস্ট", "নিরাপত্তা"],
+    "text": "Safety Officers run a 10-item bilingual Safety Inspection Checklist per worksite (fire extinguishers, exits, first aid, PPE, electrical safety, height protection, machinery guards, chemical storage, lighting, and drinking water). Scores and notes are saved, and any failed checklist item can automatically generate a pre-filled Hazard Report in one click."
+  },
+  {
+    "id": "complaints",
+    "title": { "en": "Complaints, Routing Queues & 48h SLA", "bn": "অভিযোগ, রাউটিং কিউ ও ৪৮ ঘণ্টার SLA" },
+    "audience": ["public", "worker", "employer", "officer", "admin"],
+    "keywords": ["complaint", "harass", "escalation", "sla", "48", "confidential", "routing", "queue", "accept", "close", "reopen", "অভিযোগ", "গোপনীয়", "এস্কেলেট", "হয়রানি"],
+    "text": "Workers can submit complaints across 8 categories: Unpaid Salary, Incorrect Attendance, Unpaid Overtime, Unauthorized Deductions, Unsafe Conditions, Workplace Harassment, Incorrect Records, and Unresolved Safety Reports/Other. Complaints route to Payroll Reviewer, Attendance Reviewer, Safety Officer, or Restricted Admin Reviewer (harassment or confidential reports hidden from employers). Unanswered complaints older than 48 hours auto-escalate to Admin. After resolution, the Worker can Accept & Close or Reopen the complaint."
+  },
+  {
+    "id": "admin_features",
+    "title": { "en": "Admin Dashboard & Access Management", "bn": "অ্যাডমিন ড্যাশবোর্ড ও অ্যাক্সেস নিয়ন্ত্রণ" },
+    "audience": ["admin"],
+    "keywords": ["admin", "users", "deactivate", "reset password", "orgs", "activity log", "analytics", "health", "অ্যাডমিন", "ব্যবহারকারী", "লগ", "বিশ্লেষণ"],
+    "text": "Admins oversee platform-wide KPIs, Organizations → Worksites hierarchy, User & Role Access management (activate/deactivate accounts and reset passwords securely), Confidential & Escalated complaint queues, Activity audit logs, and cross-site Analytics."
+  },
+  {
+    "id": "language_bilingual",
+    "title": { "en": "Bangla & English Language Support", "bn": "বাংলা ও ইংরেজি ভাষা সহায়তা" },
+    "audience": ["public"],
+    "keywords": ["bangla", "bengali", "english", "language", "toggle", "switch", "currency", "taka", "বাংলা", "ইংরেজি", "ভাষা"],
+    "text": "WorkShield BD is Bangla-first (default language: বাংলা) with a complete bilingual dictionary, localized Bangla digits, and lakh-style Bangladeshi Taka (৳) formatting. Switch languages anytime using the language toggle button."
+  },
+  {
+    "id": "help_chatbot",
+    "title": { "en": "About This Help Assistant", "bn": "এই সহায়ক চ্যাটবট সম্পর্কে" },
+    "audience": ["public"],
+    "keywords": ["chatbot", "assistant", "rag", "gemini", "ai", "how do you work", "help", "চ্যাটবট", "সহায়ক", "এআই"],
+    "text": "This WorkShield BD Help Assistant uses Retrieval-Augmented Generation (RAG) powered by Gemini. It searches WorkShield BD guides (public guides before login and role-specific guides after login) and answers concisely in Bangla or English."
+  },
+  {
+    "id": "troubleshooting",
+    "title": { "en": "Troubleshooting Common Issues", "bn": "সাধারণ সমস্যার সমাধান" },
+    "audience": ["public", "worker", "employer", "officer", "admin"],
+    "keywords": ["bug", "error", "stuck", "empty", "no agreement", "can't check in", "সমস্যা", "কাজ করছে না"],
+    "text": "If you cannot check in, confirm you have an Accepted Employment Agreement and are entering today's 4-digit site code shown on the Employer's Worksites card. If you face account access issues, contact your Employer or Admin."
+  }
+]
