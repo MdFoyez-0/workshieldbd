@@ -1,0 +1,471 @@
+<script>
+/* ============================================================
+   WorkShield BD — WORKER pages
+   ============================================================ */
+
+/* ---------- shared helpers ---------- */
+function badge(txt,cls){ return `<span class="badge ${cls}">${esc(txt)}</span>` }
+const ST_BADGE={pending:["pending","warn"],approved:["approved","ok"],rejected:["rejected","danger"],
+ present:["present","ok"],absent:["absent","danger"],late:["late","warn"],
+ open:["open","danger"],in_progress:["in_progress","info"],resolved:["resolved","ok"],
+ verified:["verified","ok"],reopened:["reopened","danger"],submitted:["submitted","warn"],
+ in_review:["in_review","info"],recorded:["recorded","info"],acknowledged:["acknowledged","ok"]};
+function stBadge(st){ const m=ST_BADGE[st]||[st,"gray"]; return badge(t(m[0]),m[1]) }
+function prioPill(p){ return `<span class="prio ${p}">${t("prio_"+p)}</span>` }
+
+function photoFromFile(file,cb){
+  const rd=new FileReader();
+  rd.onload=e=>{ const img=new Image(); img.onload=()=>{
+    const mx=640,sc=Math.min(1,mx/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    cb(c.toDataURL("image/jpeg",.72)) };
+    img.src=e.target.result };
+  rd.readAsDataURL(file) }
+
+function kpi(cls,icn,val,label){ return `<div class="kpi ${cls}"><span class="kic">${ic(icn)}</span>
+  <div><div class="kv">${val}</div><div class="kl">${esc(label)}</div></div></div>` }
+
+/* ---------- WORKER HOME ---------- */
+function pgWorkerHome(){
+  const u=state.user, ym=periodOf(todayStr());
+  const calc=calcWage(u.id,ym);
+  const site=userSite(u);
+  const todayAtt=db.attendance.find(a=>a.workerId===u.id&&a.date===todayStr());
+  const last14=[...Array(14)].map((_,i)=>{ const d=new Date(Date.now()-(13-i)*86400000),ds=dStr(d);
+    const rec=db.attendance.find(a=>a.workerId===u.id&&a.date===ds&&a.status==="approved");
+    return {label:ds.slice(8),value:rec?Math.round(rec.hours):0,color:"#0e7490",disp:rec?rec.hours.toFixed(1):"—"} });
+  const pendOT=db.ot.filter(o=>o.workerId===u.id&&o.status==="pending").length;
+  const unAck=db.payments.filter(p=>p.workerId===u.id&&!p.workerAckAt).length;
+  const openDisc=db.payments.filter(p=>p.workerId===u.id&&p.discrepancy&&p.discrepancy.status==="open").length;
+  const ag=activeAgreement(u.id); const pendAg=db.agreements.find(a=>a.workerId===u.id&&a.status==="pending");
+  const myHaz=db.hazards.filter(h=>h.reporterId===u.id&&["open","in_progress","reopened"].includes(h.status));
+  const siteCodeV=site?siteCode(site.id,todayStr()):"----";
+
+  const checkCard = !ag ? `<div class="card mb"><div class="empty">
+    <div class="eic">${ic("doc")}</div><b>${pendAg?t("agreementPending"):t("noAgreement")}</b>
+    <p class="small muted">${pendAg?`<a href="#/agreements">${t("agreements")} →</a>`:t("regHint")}</p></div></div>` : `
+  <div class="card mb">
+    <h3>${ic("clock")} ${t("attendanceToday")} <span class="muted small" style="font-weight:500">${site?esc(L(site.name)):""}</span></h3>
+    ${(todayAtt&&todayAtt.checkIn)?
+      (todayAtt.checkOut?
+        `<div class="spread"><span class="b">${t("present")} ✓</span>
+          <span class="muted">${t("checkinT")} ${fmtTime(todayAtt.checkIn)} · ${t("checkoutT")} ${fmtTime(todayAtt.checkOut)}</span>
+          <span class="badge ok">${t("hoursToday")}: ${digitLocal(todayAtt.hours.toFixed(1))}</span></div>` :
+        `<div class="spread"><div><span class="badge ok">${t("checkedInAt")} ${fmtTime(todayAtt.checkIn)}</span>
+          <span class="muted small" style="margin-left:8px">${t("notCheckedOut")}</span></div>
+          <button class="btn accent sm" onclick="workerCheck(false)">${t("checkOut")}</button></div>`)
+      :`<div class="grid g2">
+        <div><label class="fl">${t("siteCode")} <span class="tiny muted">(${t("simLabel")}: QR)</span></label>
+          <input class="fl" id="attCode" inputmode="numeric" placeholder="0000">
+          <button class="btn primary mt-s" onclick="workerCheck(true)">${t("checkIn")}</button></div>
+        <div class="muted small" style="align-self:end">
+          <p>${t("siteCodeHint")}</p>
+          <button class="link-btn small" onclick="revealCode('${siteCodeV}')">${t("showSiteCode")}</button>
+        </div></div>`}
+  </div>`;
+
+  return `<div class="grid g4 mb">${kpi("ok","check",digitLocal(calc.days),t("myDays"))}
+    ${kpi("brand","clock",digitLocal(calc.hours.toFixed(0)),t("myHours"))}
+    ${kpi("info","clock",digitLocal(calc.otHours.toFixed(0)),t("myOT"))}
+    ${kpi("purple","money",money(calc.total),t("runningWage"))}</div>
+  ${checkCard}
+  ${(pendAg||pendOT||unAck||openDisc)?`<div class="card mb" style="border-left:4px solid var(--accent)">
+    <h3>${ic("flag")} ${t("pendingItems")}</h3>
+    <ul class="small" style="margin-left:18px;line-height:2">
+    ${pendAg?`<li><a href="#/agreements">${t("agreementPending")}</a></li>`:""}
+    ${pendOT?`<li>${t("otPending",{n:digitLocal(pendOT)})} — <a href="#/overtime">${t("view")}</a></li>`:""}
+    ${unAck?`<li><a href="#/wages">${t("ackBtn")} — ${digitLocal(unAck)}</a></li>`:""}
+    ${openDisc?`<li><a href="#/wages" style="color:var(--danger);font-weight:700">${t("discDetected")} (${digitLocal(openDisc)})</a></li>`:""}
+    </ul></div>`:""}
+  <div class="grid g2">
+    <div class="card"><h3>${ic("chart")} ${t("days14")}</h3>${chBar(last14,{label:t("days14"),skipZero:true})}</div>
+    <div class="card"><h3>${ic("warn")} ${t("hazards")} — ${t("mine")}</h3>
+      ${myHaz.length?myHaz.map(h=>hazardRow(h)).join(""):`<div class="empty"><div class="eic">${ic("shield")}</div><b>${t("noHazards")}</b></div>`}
+    </div>
+  </div>`;
+}
+function revealCode(code){ toast("🔑 "+t("siteCode")+": "+digitLocal(code),"ok") }
+function workerCheck(isIn){
+  const u=state.user, site=userSite(u); if(!site)return;
+  const codeInput=$("#attCode");
+  if(codeInput){ const code=codeInput.value.trim();
+    if(code!==siteCode(site.id,todayStr())){ toast("ভুল সাইট কোড / wrong site code","err"); return } }
+  const now=new Date(); const tm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const ds=todayStr();
+  let rec=db.attendance.find(a=>a.workerId===u.id&&a.date===ds);
+  if(rec&&!rec.checkIn){ rec.checkIn=tm; rec.late=(tm>"09:15");
+    notifyEmployersOfSite(site.orgId,u);
+    logAct(u.id,"checkin",ds+" "+tm); saveDb(); render();
+    toast(t("checkIn")+" ✓ "+fmtTime(tm),"ok");
+  } else if(!rec){ rec={id:uid(),workerId:u.id,siteId:site.id,date:ds,checkIn:tm,checkOut:null,hours:0,
+    late:(tm>"09:15"),source:"pin",status:"pending",approvedBy:null,approvedAt:null};
+    db.attendance.push(rec);
+    notifyEmployersOfSite(site.orgId,u);
+    logAct(u.id,"checkin",ds+" "+tm); saveDb(); render();
+    toast(t("checkIn")+" ✓ "+fmtTime(tm),"ok");
+  } else if(!rec.checkOut){ rec.checkOut=tm;
+    rec.hours=+hoursBetween(rec.checkIn,rec.checkOut).toFixed(2); saveDb(); render();
+    toast(t("checkOut")+" ✓ "+digitLocal(rec.hours.toFixed(1))+"h","ok");
+  }
+}
+function notifyEmployersOfSite(orgId,u){ db.users.filter(e=>e.role==="employer"&&e.orgId===orgId)
+  .forEach(e=>notify(e.id,t("notifComplaintNew"),L(u.name)+" — "+t("attendance"),"approvals")) }
+
+/* ---------- attendance list ---------- */
+function pgWorkerAttendance(){
+  const u=state.user, ym=periodOf(todayStr());
+  const rows=db.attendance.filter(a=>a.workerId===u.id&&a.date.startsWith(ym))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="card"><div class="spread"><h3>${ic("clock")} ${t("attDetail")} — ${periodLabel(ym)}</h3>
+    <button class="btn ghost sm" onclick="exportAttCsv()">${t("exportCsv")}</button></div>
+    ${rows.length?`<div class="tblwrap mt-s"><table class="tbl">
+    <thead><tr><th>${t("date")}</th><th>${t("checkinT")}</th><th>${t("checkoutT")}</th><th>${t("hours")}</th><th>${t("status")}</th></tr></thead>
+    <tbody>${rows.map(a=>`<tr><td class="b">${fmtDate(a.date)}</td><td>${fmtTime(a.checkIn)}</td><td>${fmtTime(a.checkOut)}</td>
+      <td class="num">${digitLocal(a.hours?a.hours.toFixed(1):"—")}</td>
+      <td>${a.late&&a.status!=="rejected"?stBadge("late"):""} ${stBadge(a.status)}${a.status==="rejected"&&a.rejectReason?`<div class="tiny muted">${esc(L(a.rejectReason))}</div>`:""}</td></tr>`).join("")}
+    </tbody></table></div>`
+    :`<div class="empty"><div class="eic">${ic("clock")}</div><b>${t("noRecords")}</b></div>`}
+    <p class="tiny muted mt-s">${t("siteCodeHint")}</p></div>`;
+}
+function exportAttCsv(){
+  const u=state.user, rows=db.attendance.filter(a=>a.workerId===u.id).sort((a,b)=>a.date.localeCompare(b.date));
+  const csv="date,check_in,check_out,hours,status\n"+rows.map(a=>[a.date,a.checkIn||"",a.checkOut||"",a.hours||0,a.status].join(",")).join("\n");
+  downloadCsv(csv,"attendance.csv") }
+function downloadCsv(csv,name){ const b=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; a.click() }
+
+/* ---------- overtime ---------- */
+function pgWorkerOvertime(){
+  const u=state.user;
+  const rows=db.ot.filter(o=>o.workerId===u.id).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="grid g2">
+  <div class="card"><h3>${ic("plus")} ${t("otNew")}</h3>
+    <label class="fl">${t("date")} *</label><input class="fl" id="otDate" type="date" value="${todayStr()}">
+    <label class="fl">${t("otHours")} *</label><input class="fl" id="otHours" type="number" min="0.5" max="6" step="0.5" value="2">
+    <label class="fl">${t("reason")} *</label><textarea class="fl" id="otReason" rows="3"></textarea>
+    <button class="btn primary block mt" onclick="submitOT()">${t("submit")}</button></div>
+  <div class="card"><h3>${ic("clock")} ${t("otReqTitle")}</h3>
+    ${rows.length?`<div class="tblwrap"><table class="tbl"><thead>
+      <tr><th>${t("date")}</th><th>${t("hours")}</th><th>${t("reason")}</th><th>${t("status")}</th></tr></thead>
+      <tbody>${rows.map(o=>`<tr><td class="b">${fmtDate(o.date)}</td><td class="num">${digitLocal(o.hours)}</td>
+      <td class="t7">${esc(L(o.reason))}</td><td>${stBadge(o.status)}</td></tr>`).join("")}</tbody></table></div>`
+    :`<div class="empty"><div class="eic">${ic("clock")}</div><b>${t("noRecords")}</b></div>`}</div></div>`;
+}
+function submitOT(){
+  const u=state.user, d=$("#otDate").value, h=parseFloat($("#otHours").value), r=$("#otReason").value.trim();
+  if(!d||!(h>0)||!r){ toast(t("required"),"err"); return }
+  db.ot.push({id:uid(),workerId:u.id,date:d,hours:h,reason:{en:r,bn:r},status:"pending",createdAt:nowISO()});
+  const emp=db.users.filter(e=>e.role==="employer"&&e.orgId===(userSite(u)||{}).orgId);
+  emp.forEach(e=>notify(e.id,t("otNew"),L(u.name)+" — "+h+"h","approvals"));
+  logAct(u.id,"ot_request",""); saveDb(); render(); toast(t("savedOk"),"ok");
+}
+
+/* ---------- wages ---------- */
+function pgWorkerWages(){
+  const u=state.user, ym=periodOf(todayStr());
+  const calc=calcWage(u.id,ym), ag=activeAgreement(u.id);
+  const pays=db.payments.filter(p=>p.workerId===u.id).sort((a,b)=>b.period.localeCompare(a.period));
+  return `<div class="card mb">
+    <div class="spread"><h3>${ic("money")} ${t("calcWage")} — ${periodLabel(ym)}</h3>
+      ${badge(t("approved"),"brand")}</div>
+    ${ag?`<div class="row mt-s small muted">
+      ${badge(L(ag.wageType==="daily"?t("dailyRate"):ag.wageType==="hourly"?t("hourlyRate"):t("monthlyRate")),"brand")}
+      <span>${money(ag.rate)}${ag.wageType==="daily"?" /"+t("date"):""} · OT ${digitLocal(ag.otMultiplier)}x</span></div>`
+      :`<p class="muted small mt-s">${t("noAgreement")}</p>`}
+    <div class="grid g3 mt">
+      <div class="card pad-s center"><b style="font-size:19px">${money(calc.base)}</b><div class="tiny muted">${t("basePay")}</div>
+        <div class="tiny muted">${digitLocal(calc.days)} ${t("days")} · ${digitLocal(calc.hours.toFixed(0))}h</div></div>
+      <div class="card pad-s center"><b style="font-size:19px">${money(calc.otPay)}</b><div class="tiny muted">${t("otPay")}</div>
+        <div class="tiny muted">${digitLocal(calc.otHours)}h OT</div></div>
+      <div class="card pad-s center" style="border:2px solid var(--brand)"><b style="font-size:19px;color:var(--brand)">${money(calc.total)}</b>
+        <div class="tiny muted">${t("total")}</div></div>
+    </div></div>
+  <div class="card"><h3>${ic("doc")} ${t("payHistory")}</h3>
+    ${pays.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
+      <th>${t("period")}</th><th>${t("calcWage")}</th><th>${t("amount")} (${t("paid")})</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
+      <tbody>${pays.map(p=>{
+        const disc=p.discrepancy&&p.discrepancy.status==="open";
+        return `<tr><td class="b">${periodLabel(p.period)}</td>
+        <td class="num">${money(p.calcTotal)}</td>
+        <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(p.actualAmount)}</td>
+        <td>${stBadge(p.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
+        <td><div class="row" style="gap:6px">
+          <button class="btn ghost sm" onclick="printSlip('${p.id}')">${ic("print")} ${t("slip")}</button>
+          ${!p.workerAckAt?`<button class="btn ok sm" onclick="ackPay('${p.id}')">${t("ackBtn")}</button>`:""}
+          ${disc?`<button class="btn danger sm" onclick="discToComplaint('${p.id}')">${t("reportComplaint")}</button>`:""}
+        </div></td></tr>`}).join("")}</tbody></table></div>`
+    :`<div class="empty"><div class="eic">${ic("money")}</div><b>${t("noRecords")}</b></div>`}
+    <p class="tiny muted mt-s">${t("pdfHint")}</p></div>`;
+}
+function ackPay(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
+  p.workerAckAt=nowISO(); p.status="acknowledged";
+  const emp=findU(p.employerId); if(emp)notify(emp.id,t("notifPayAck"),L(findU(p.workerId).name)+", "+periodLabel(p.period),"payroll");
+  saveDb(); render(); toast(t("savedOk"),"ok") }
+function discToComplaint(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
+  const w=findU(p.workerId);
+  openModal(`<h3>${t("reportComplaint")}</h3>
+   <p class="small muted">${t("discDetected")} — ${t("discAmount")}: <b style="color:var(--danger)">${money(Math.abs(p.discrepancy.diff))}</b> (${digitLocal(Math.abs(p.discrepancy.percent))}%)</p>
+   <label class="fl">${t("subject")} *</label><input class="fl" id="dcSub" value="${esc(periodLabel(p.period)+" "+t("ccat_wage"))}">
+   <label class="fl">${t("description")} *</label><textarea class="fl" id="dcBody" rows="4">${esc(t("discFlagged")+" — "+periodLabel(p.period)+": calc "+money(p.calcTotal)+", paid "+money(p.actualAmount))}</textarea>
+   <label class="chk"><input type="checkbox" id="dcConf" checked> ${t("confidential")}</label>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn danger" onclick="submitComplaintModal('wage','${p.period}')">${t("submit")}</button></div>`);
+  window._dcPay=id;
+}
+function submitComplaintModal(cat,payRef){
+  const u=state.user, sub=$("#dcSub").value.trim(), body=$("#dcBody").value.trim(),
+    conf=$("#dcConf")?$("#dcConf").checked:false;
+  if(!sub||!body){ toast(t("required"),"err"); return }
+  db.complaints.push({id:uid(),workerId:u.id,siteId:u.siteId||"site1",category:cat,subject:{en:sub,bn:sub},
+    description:{en:body,bn:body},confidential:conf,status:"submitted",createdAt:nowISO(),escalated:false,responses:[]});
+  const admin=db.users.find(x=>x.role==="admin"); if(admin&&conf)notify(admin.id,t("notifComplaintNew"),sub,"complaints");
+  logAct(u.id,"complaint_submit",sub); saveDb(); closeModal();
+  if(location.hash!=="#/complaints")location.hash="#/complaints"; else render();
+  toast(t("savedOk"),"ok");
+}
+
+/* ---------- salary slip (print → PDF) ---------- */
+function printSlip(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
+  const w=findU(p.workerId), ag={}; const site=userSite(w);
+  $("#printArea").innerHTML=`<div class="slip">
+   <h2>${t("appName")} — ${t("slip")}</h2>
+   <div class="sub">${t("payHistory")} · ${periodLabel(p.period)}</div>
+   <table><tr><td>${t("name")}</td><td><b>${esc(L(w.name))}</b></td><td>${t("worksite")}</td><td>${esc(site?L(site.name):"—")}</td></tr>
+   <tr><td>${t("phone")}</td><td>${esc(w.phone)}</td><td>${t("method")}</td><td>${t(p.method)}</td></tr></table>
+   <table>
+   <tr><td>${t("basePay")}</td><td class="num">${money(p.calcBase)}</td></tr>
+   <tr><td>${t("otPay")}</td><td class="num">${money(p.calcOt)}</td></tr>
+   <tr class="tot"><td>${t("calcWage")} (${t("total")})</td><td class="num">${money(p.calcTotal)}</td></tr>
+   <tr><td>${t("actualAmount")}</td><td class="num">${money(p.actualAmount)}</td></tr>
+   ${p.discrepancy?`<tr><td style="color:#b91c1c"><b>${t("discAmount")}</b></td><td class="num" style="color:#b91c1c"><b>${money(p.discrepancy.diff)}</b></td></tr>`:""}
+   </table>
+   <p class="ft">${t("hdrNotes")} · ${t("appName")} · ${digitLocal(dStr(new Date()))}</p></div>`;
+  window.print();
+}
+
+/* ---------- hazards ---------- */
+function hazardRow(h){ const rep=findU(h.reporterId), site=findSite(h.siteId);
+  return `<div class="card pad-s mb-s" style="border-left:4px solid var(--${h.priority==="critical"?"danger":h.priority==="high"?"danger":h.priority==="medium"?"warn":"ok"})">
+   <div class="spread"><div><b>${esc(L(site?site.name:{}))}</b> · ${esc(t("cat_"+h.category))}
+     <div class="tiny muted">${esc(L(h.description)).slice(0,90)}…</div></div>
+   <div class="row" style="gap:6px">${prioPill(h.priority)} ${stBadge(h.status)}</div></div>
+   <div class="row mt-s" style="justify-content:flex-end"><button class="btn soft sm" onclick="hazardDetail('${h.id}')">${t("details")}</button></div></div>` }
+
+function pgWorkerHazards(){
+  const u=state.user;
+  const mine=db.hazards.filter(h=>h.reporterId===u.id||h.siteId===u.siteId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  return `<div class="card mb"><div class="spread"><h3>${ic("warn")} ${t("hazards")}</h3>
+    <button class="btn accent" onclick="hazardNew()">${ic("plus")} ${t("hazardNew")}</button></div>
+    <p class="tiny muted">${t("hazardRuleHint")} · ${t("hdrNotes")}</p></div>
+    ${mine.length?mine.map(hazardRow).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("shield")}</div><b>${t("noHazards")}</b><p class="small">${t("noHazardsSub")}</p></div></div>`}`;
+}
+function hazardNew(preset){
+  const u=state.user; const sites=mySites();
+  const sOpts=(state.user.role==="worker"?
+    [userSite(u)].filter(Boolean):(sites.length?sites:db.sites))
+    .map(s=>`<option value="${s.id}">${esc(L(s.name))}</option>`).join("");
+  openModal(`<h3>${ic("warn")} ${t("hazardNew")}</h3>
+   <label class="fl">${t("worksite")} *</label><select class="fl" id="hzSite">${sOpts}</select>
+   <label class="fl">${t("category")} *</label><select class="fl" id="hzCat">${CATS.map(c=>`<option value="${c}" ${preset&&preset.cat===c?"selected":""}>${t("cat_"+c)}</option>`).join("")}</select>
+   <label class="fl">${t("severity")} *</label><select class="fl" id="hzSev">
+     ${["minor","serious","imminent"].map(s=>`<option value="${s}" ${preset&&preset.sev===s?"selected":""}>${t("sev_"+s)}</option>`).join("")}</select>
+   <div class="card pad-s mt-s" style="background:var(--bg)"><b class="small" id="hzPrioOut">—</b></div>
+   <label class="fl">${t("description")} *</label><textarea class="fl" id="hzDesc" rows="3">${preset?esc(preset.desc):""}</textarea>
+   <label class="fl">${t("photo")} <span class="tiny muted">(${t("photoOptional")})</span></label>
+   <input class="fl" type="file" id="hzPhoto" accept="image/*" capture="environment" onchange="hazardPhotoPick(this)">
+   <div id="hzPrev" class="mt-s"></div>
+   <p class="form-err" id="hzErr" hidden></p>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="submitHazard()">${t("submit")}</button></div>`);
+  window._hzPhoto=null;
+  $("#hzCat").onchange=$("#hzSev").onchange=hazardPreviewUpd; hazardPreviewUpd();
+}
+function hazardPreviewUpd(){ const cat=$("#hzCat").value, sev=$("#hzSev").value, cl=classifyHazard(cat,sev);
+  $("#hzPrioOut").innerHTML=prioPill(cl.priority)+" <span class='tiny muted'>"+esc(cl.reason)+"</span>" }
+function hazardPhotoPick(inp){ if(!inp.files||!inp.files[0])return;
+  photoFromFile(inp.files[0],d=>{ window._hzPhoto=d;
+    $("#hzPrev").innerHTML=`<div class="photo"><img src="${d}" alt="hazard photo preview"></div>` }) }
+function submitHazard(){
+  const u=state.user, siteId=$("#hzSite").value, cat=$("#hzCat").value, sev=$("#hzSev").value, desc=$("#hzDesc").value.trim();
+  if(!desc){ const e=$("#hzErr"); e.textContent=t("required"); e.hidden=false; return }
+  const cl=classifyHazard(cat,sev);
+  const h={id:uid(),siteId,reporterId:u.id,category:cat,severity:sev,description:{en:desc,bn:desc},
+    photo:window._hzPhoto||null,priority:cl.priority,
+    autoReason:{en:"Rule-based auto-classification: "+cat+" + "+sev+" → "+cl.priority,bn:cl.reason},
+    status:"open",createdAt:nowISO(),timeline:[{at:nowISO(),actorId:u.id,action:"reported",note:""}]};
+  db.hazards.push(h);
+  const site=findSite(siteId);
+  if(site&&site.officerId)notify(site.officerId,t("notifHazardAssigned"),L(site.name)+" — "+t("prio_"+cl.priority),"hazards");
+  db.users.filter(x=>x.role==="admin").forEach(a=>notify(a.id,t("notifHazardAssigned"),L(site?site.name:{}),"hazards"));
+  logAct(u.id,"hazard_report",cat+"/"+sev); saveDb(); closeModal(); render(); toast(t("savedOk")+" — "+t("prio_"+cl.priority),"ok");
+}
+function hazardDetail(id){
+  const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  const rep=findU(h.reporterId), site=findSite(h.siteId), off=site?findU(site.officerId):null;
+  const TL={reported:["reported","warn"],in_progress:["in_progress","info"],resolved:["resolved","ok"],
+    verified:["verified","ok"],reopened:["reopened","danger"]};
+  const isWorkerOwner=state.user.role==="worker"&&h.reporterId===state.user.id;
+  const canResolve=["officer","admin"].includes(state.user.role);
+  const isWorkerAny=state.user.role==="worker";
+  const actBtns=[];
+  if(canResolve&&h.status==="open")actBtns.push(`<button class="btn primary sm" onclick="hazardTake('${h.id}')">${t("take")}</button>`);
+  if(canResolve&&(h.status==="open"||h.status==="in_progress"||h.status==="reopened"))
+    actBtns.push(`<button class="btn ok sm" onclick="hazardResolveForm('${h.id}')">${t("resolve")}</button>`);
+  if(isWorkerOwner&&(h.status==="resolved"))
+    actBtns.push(`<button class="btn ok sm" onclick="hazardVerify('${h.id}',true)">${t("verify")}</button>`,
+      `<button class="btn danger sm" onclick="hazardVerify('${h.id}',false)">${t("reopen")}</button>`);
+  openModal(`<h3>${ic("warn")} ${esc(t("cat_"+h.category))} — ${esc(site?L(site.name):"")}</h3>
+   <div class="row mb-s">${prioPill(h.priority)} ${stBadge(h.status)} ${badge(t("sev_"+h.severity),"gray")}
+   ${h.photo?badge(t("photo"),"info"):""}</div>
+   <p class="small" style="line-height:1.7">${esc(L(h.description))}</p>
+   <p class="tiny muted">${t("autoClassified",{}).split(":")[0]}: ${esc(h.autoReason[state.lang]||"")}</p>
+   ${h.photo?`<div class="photo mt-s"><img src="${h.photo}" alt="hazard evidence"></div>`:""}
+   ${off?`<p class="tiny muted mt-s">${t("assignedTo")}: ${esc(L(off.name))}</p>`:""}
+   <hr class="soft"><b class="small">${t("timeline")}</b>
+   <ul class="timeline">${h.timeline.map(e=>{ const a=findU(e.actorId);
+     return `<li><div class="tt">${t(TL[e.action]?TL[e.action][0]:e.action)} <span class="tiny muted">${t("by")} ${esc(a?L(a.name):"—")}</span></div>
+     ${e.note?`<div class="small muted">${esc(L(e.note))}</div>`:""}<div class="tm">${fmtDT(e.at)}</div></li>` }).join("")}
+   </ul>
+   ${actBtns.length?`<div class="mx">${actBtns.join("")}</div>`:
+     (h.status==="verified"?`<div class="mx"><span class="badge ok">${t("verified")}</span></div>`:"")}`,true);
+}
+function hazardTake(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  h.status="in_progress"; h.assigneeId=state.user.id;
+  h.timeline.push({at:nowISO(),actorId:state.user.id,action:"in_progress",note:""});
+  notify(h.reporterId,t("notifHazardUpdate"),t("in_progress"),"hazards"); saveDb(); closeModal(); render() }
+function hazardResolveForm(id){ openModal(`<h3>${t("correctiveAction")}</h3>
+   <label class="fl">${t("actionNote")} *</label><textarea class="fl" id="hrNote" rows="3"></textarea>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn ok" onclick="hazardResolve('${id}')">${t("resolve")}</button></div>`);
+  window._hrId=id }
+function hazardResolve(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  const note=$("#hrNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  h.status="resolved";
+  h.timeline.push({at:nowISO(),actorId:state.user.id,action:"resolved",note:{en:note,bn:note}});
+  notify(h.reporterId,t("notifHazardUpdate"),t("resolve")+" ✓","hazards"); logAct(state.user.id,"hazard_resolve",id);
+  saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
+function hazardVerify(id,ok){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  if(ok){ h.status="verified";
+    h.timeline.push({at:nowISO(),actorId:state.user.id,action:"verified",note:""});
+    toast(t("savedOk"),"ok");
+  } else { openModal(`<h3>${t("reopen")}</h3>
+    <label class="fl">${t("reopenReason")} *</label><textarea class="fl" id="hroNote" rows="3"></textarea>
+    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+    <button class="btn danger" onclick="hazardReopen('${id}')">${t("reopen")}</button></div>`);
+    return }
+  saveDb(); closeModal(); render() }
+function hazardReopen(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  const note=$("#hroNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  h.status="reopened";
+  h.timeline.push({at:nowISO(),actorId:state.user.id,action:"reopened",note:{en:note,bn:note}});
+  const site=findSite(h.siteId); if(site&&site.officerId)notify(site.officerId,t("notifHazardUpdate"),t("reopened"),"hazards");
+  saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
+
+/* ---------- complaints ---------- */
+function pgWorkerComplaints(){
+  const u=state.user;
+  const rows=db.complaints.filter(c=>c.workerId===u.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  return `<div class="card mb"><div class="spread"><h3>${ic("chat")} ${t("complaints")}</h3>
+    <button class="btn primary" onclick="complaintNew()">${ic("plus")} ${t("complaintNew")}</button></div>
+    <p class="tiny muted">${t("slaNote")}</p></div>
+    ${rows.length?rows.map(c=>complaintRow(c)).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("chat")}</div><b>${t("noRecords")}</b></div></div>`}`;
+}
+function complaintRow(c){ const w=findU(c.workerId), site=findSite(c.siteId);
+  return `<div class="card pad-s mb-s" style="border-left:4px solid ${c.escalated?"var(--danger)":"var(--brand)"}">
+   <div class="spread"><div><b>${esc(L(c.subject))}</b> <span class="tiny muted">· ${t("ccat_"+c.category)}</span>
+     <div class="tiny muted">${site?esc(L(site.name)):""} · ${ago(c.createdAt)}</div></div>
+   <div class="row" style="gap:6px">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""}</div></div>
+   <div class="row mt-s" style="justify-content:flex-end"><button class="btn soft sm" onclick="complaintDetail('${c.id}')">${t("details")}</button></div></div>` }
+function complaintNew(preset){
+  const u=state.user;
+  openModal(`<h3>${t("complaintNew")}</h3>
+   <label class="fl">${t("complaintCat")} *</label><select class="fl" id="cmCat">
+     ${["wage","safety","harass","other"].map(c=>`<option value="${c}" ${preset&&preset.cat===c?"selected":""}>${t("ccat_"+c)}</option>`).join("")}</select>
+   <label class="fl">${t("subject")} *</label><input class="fl" id="cmSub" value="${preset?esc(preset.sub||""):""}">
+   <label class="fl">${t("description")} *</label><textarea class="fl" id="cmBody" rows="4">${preset?esc(preset.body||""):""}</textarea>
+   <label class="chk"><input type="checkbox" id="cmConf"> ${t("confidential")}</label>
+   <p class="tiny muted">${t("slaNote")}</p>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="submitComplaint()">${t("submit")}</button></div>`);
+}
+function submitComplaint(){
+  const u=state.user, cat=$("#cmCat").value, sub=$("#cmSub").value.trim(), body=$("#cmBody").value.trim(),
+    conf=$("#cmConf").checked;
+  if(!sub||!body){ toast(t("required"),"err"); return }
+  const c={id:uid(),workerId:u.id,siteId:u.siteId||((userSite(u)||{}).id)||"site1",category:cat,
+    subject:{en:sub,bn:sub},description:{en:body,bn:body},confidential:conf,status:"submitted",
+    createdAt:nowISO(),escalated:false,responses:[]};
+  db.complaints.push(c);
+  const admins=db.users.filter(x=>x.role==="admin");
+  if(conf){ admins.forEach(a=>notify(a.id,t("notifComplaintNew"),sub,"complaints")) }
+  else{ const site=findSite(c.siteId);
+    db.users.filter(x=>x.role==="employer"&&x.orgId===(site?site.orgId:null))
+      .forEach(e=>notify(e.id,t("notifComplaintNew"),sub,"complaints"));
+    admins.forEach(a=>notify(a.id,t("notifComplaintNew"),sub,"complaints")) }
+  logAct(u.id,"complaint_submit",sub); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function complaintDetail(id){
+  const c=db.complaints.find(x=>x.id===id); if(!c)return;
+  const w=findU(c.workerId), site=findSite(c.siteId);
+  const canRespond=["employer","admin","officer"].includes(state.user.role);
+  const isOwner=state.user.id===c.workerId;
+  const respHtml=c.responses.map(r=>{ const a=findU(r.byId);
+    return `<div class="card pad-s mb-s" style="background:var(--bg)">
+     <b class="small">${esc(a?L(a.name):"—")} <span class="tiny muted">(${t("role_"+r.byRole)})</span></b>
+     <p class="small">${esc(L(r.text))}</p><div class="tiny muted">${fmtDT(r.at)}</div></div>`}).join("");
+  const closable=["employer","admin"].includes(state.user.role)&&["submitted","in_review","reopened"].includes(c.status);
+  openModal(`<h3>${ic("chat")} ${esc(L(c.subject))}</h3>
+   <div class="row mb-s">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""} ${badge(t("ccat_"+c.category),"gray")}</div>
+   <p class="small" style="line-height:1.7">${esc(L(c.description))}</p>
+   <p class="tiny muted mt-s">${t("reportedBy")}: ${esc(w?L(w.name):"—")} · ${site?esc(L(site.name)):""} · ${fmtDT(c.createdAt)}</p>
+   ${c.escalated?`<p class="small" style="color:var(--danger);font-weight:700">${ic("flag")} ${t("slaBreached")}</p>`:""}
+   <hr class="soft"><b class="small">${t("responses")}</b>
+   ${respHtml||`<p class="muted small">${t("noRecords")}</p>`}
+   ${canRespond?`<label class="fl">${t("respond")}</label><textarea class="fl" id="crText" rows="3"></textarea>
+     <div class="mx">${closable?`<button class="btn ok" onclick="complaintRespond('${c.id}',true)">${t("resolve")}</button>`:""}
+     <button class="btn primary" onclick="complaintRespond('${c.id}',false)">${t("respond")}</button></div>`:""}
+   ${isOwner&&c.status==="resolved"?`<div class="mx"><button class="btn danger" onclick="complaintReopen('${c.id}')">${t("reopen")}</button></div>`:""}`,true);
+}
+function complaintRespond(id,alsoResolve){
+  const c=db.complaints.find(x=>x.id===id); if(!c)return;
+  const txt=$("#crText").value.trim(); if(!txt){ toast(t("required"),"err"); return }
+  c.responses.push({at:nowISO(),byId:state.user.id,byRole:state.user.role,text:{en:txt,bn:txt}});
+  if(alsoResolve)c.status="resolved";
+  else if(c.status==="submitted")c.status="in_review";
+  notify(c.workerId,alsoResolve?t("notifComplaintResp")+" ✓":t("notifComplaintResp"),L(c.subject),"complaints");
+  logAct(state.user.id,"complaint_respond",L(c.subject)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function complaintReopen(id){ const c=db.complaints.find(x=>x.id===id); if(!c)return;
+  c.status="reopened"; saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
+
+/* ---------- profile (all roles) ---------- */
+function pgProfile(){
+  const u=state.user, site=userSite(u);
+  const ag=u.role==="worker"?activeAgreement(u.id):null;
+  return `<div class="grid g2">
+  <div class="card"><h3>${ic("users")} ${t("profile")}</h3>
+    <div class="row" style="gap:14px"><span class="avatar" style="width:56px;height:56px;font-size:20px">${esc(initials(L(u.name)))}</span>
+    <div><b style="font-size:17px">${esc(L(u.name))}</b><div class="muted small">${t("role_"+u.role)}</div>
+    <div class="tiny muted">${esc(u.designation?L(u.designation):"")}</div></div></div>
+    <hr class="soft">
+    <div class="small"><b>${t("email")}:</b> ${esc(u.email)}</div>
+    <div class="small mt-s"><b>${t("phone")}:</b> ${esc(u.phone)}</div>
+    ${site?`<div class="small mt-s"><b>${t("worksite")}:</b> ${esc(L(site.name))}</div>`:""}
+    ${u.orgId?`<div class="small mt-s"><b>${t("org")}:</b> ${esc(L(findOrg(u.orgId).name))}</div>`:""}
+    <div class="small mt-s"><b>${t("lastLogin")}:</b> ${u.lastLogin?fmtDT(u.lastLogin):t("never")}</div>
+    <div class="mt"><button class="btn ghost" onclick="toggleLang()">${ic("lang")} ${t("langToggle")}</button>
+    <button class="btn danger" onclick="doLogout()">${ic("logout")} ${t("logout")}</button></div></div>
+  ${u.role==="worker"?`<div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>
+    ${ag?`<p class="small">${t("activeAgreement")} · ${t("wagesetup")}: ${money(ag.rate)} ${ag.wageType==="daily"?"/ "+t("date"):"/"+t("hours")} · OT ${digitLocal(ag.otMultiplier)}x</p>
+    <p class="tiny muted">${esc(L(ag.terms))}</p>`:`<p class="muted small">${t("noAgreement")}</p>`}
+    <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`:
+  `<div class="card"><h3>${ic("shield")} ${t("appName")}</h3>
+    <p class="small muted">${t("demoNoteFooter")}</p>
+    <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`}
+  </div>`;
+}
+function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
+  state.user=null; localStorage.removeItem(SESSION_KEY); location.hash="#/"; renderLogin() }
+</script>

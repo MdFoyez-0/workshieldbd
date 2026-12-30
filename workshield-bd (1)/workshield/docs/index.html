@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkShield BD — Documentation</title>
+<style>
+:root{--bg:#f1f5f9;--surface:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;
+--brand:#0e7490;--accent:#f59e0b;--ok:#16a34a;--danger:#dc2626}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);
+color:var(--text);line-height:1.65;font-size:15.5px;padding:0 0 60px}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(160deg,#0b1220,#103040 60%,#0e7490);color:#e2e8f0;padding:46px 20px 40px}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:26px;color:#fff}
+header p{color:#cbd5e1;margin-top:6px;max-width:64ch}
+.tag{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+border-radius:99px;padding:4px 13px;font-size:12.5px;margin:10px 6px 0 0}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:-24px auto 26px;
+box-shadow:0 4px 14px rgba(15,23,42,.08);position:relative}
+nav.toc b{display:block;margin-bottom:8px;font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+nav.toc a{color:var(--brand);text-decoration:none;margin-right:14px;font-size:14px;font-weight:600}
+nav.toc a:hover{text-decoration:underline}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;
+margin:18px 0;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+h2{font-size:19px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:15.5px;margin:18px 0 8px}
+p{margin:8px 0}
+ul,ol{margin:8px 0 8px 22px}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}
+th{background:#f8fafc;text-align:left;padding:9px 12px;border:1px solid var(--line);font-size:12px;
+text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td{padding:9px 12px;border:1px solid var(--line);vertical-align:top}
+code{background:#eef2f7;border-radius:5px;padding:1.5px 6px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 10px;margin:2px 3px 2px 0}
+.badge.ok{background:#dcfce7;color:#15803d}.badge.warn{background:#fef3c7;color:#b45309}
+.badge.info{background:#dbeafe;color:#1d4ed8}.badge.danger{background:#fee2e2;color:#b91c1c}
+.badge.gray{background:#f1f5f9;color:#475569}
+.note{border-left:4px solid var(--accent);background:#fffbeb;padding:12px 16px;border-radius:8px;margin:12px 0;font-size:14px}
+.note.red{border-left-color:var(--danger);background:#fef2f2}
+.note.green{border-left-color:var(--ok);background:#f0fdf4}
+a{color:var(--brand)}
+.hdr{font-size:12.5px;color:var(--muted);margin-top:2px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>WorkShield BD — Documentation</h1>
+      <p>Integrated workforce safety &amp; rights platform for informal and construction-sector workers of Bangladesh (SDG 8 · Target 8.8 — labour rights and safe working environments). Single-file demo build — no build step, no server, no dependencies.</p>
+      <span class="tag">SEU CS Spark'26 — Preliminary Round</span>
+      <span class="tag">Domain: SDG 8 — Decent Work &amp; Economic Growth</span>
+      <span class="tag">100% client-side demo</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <b>Contents</b>
+  <a href="#overview">1. Overview</a>
+  <a href="#credentials">2. Demo credentials</a>
+  <a href="#features">3. Feature coverage</a>
+  <a href="#setup">4. Setup &amp; running</a>
+  <a href="#architecture">5. Architecture</a>
+  <a href="#data">6. Data &amp; privacy</a>
+  <a href="#simulated">7. Simulated / labelled parts</a>
+  <a href="#disclosures">8. Third-party &amp; AI disclosures</a>
+  <a href="#limitations">9. Known limitations</a>
+</nav>
+
+<section id="overview">
+  <h2>1. Overview</h2>
+  <p><b>Problem:</b> Workers in Bangladesh's informal and construction sectors face unclear employment conditions, inaccurate attendance records, unpaid overtime, delayed wages and unsafe working environments. Absent transparent documentation and accessible complaint channels, they cannot verify earnings or report hazards safely.</p>
+  <p><b>Solution:</b> WorkShield BD digitises the employment record — agreements, attendance (site-code / QR substitute), automatic wage + overtime calculation, payment confirmation with discrepancy detection, hazard reporting with photos and rule-based priority classification, and complaint management with a 48-hour escalation SLA. A Bangla-first interface keeps it accessible to workers with limited literacy in English.</p>
+  <h3>Actors</h3>
+  <ul>
+    <li><b>Worker</b> — check-in/out, overtime requests, wage view, hazard &amp; complaint submission, payment acknowledgement, resolution verification/reopening.</li>
+    <li><b>Employer</b> — worksite &amp; worker management, employment agreements, attendance/overtime approval, payroll + payment recording, discrepancy resolution.</li>
+    <li><b>Safety Officer</b> — hazard triage &amp; resolution, safety inspection checklist with hazard creation from failed items, site analytics.</li>
+    <li><b>Admin</b> — platform-wide monitoring, access management, confidential complaint handling, SLA escalations, audit log.</li>
+  </ul>
+</section>
+
+<section id="credentials">
+  <h2>2. Demo credentials (pre-created, no signup needed)</h2>
+  <p class="hdr">Password for every account: <code>demo1234</code> — accounts can also be filled with one click on the login screen.</p>
+  <table>
+    <thead><tr><th>Role</th><th>Email</th><th>What to test</th></tr></thead>
+    <tbody>
+      <tr><td>Worker</td><td><code>worker@workshield.bd</code></td><td>Check-in with today's site code, wage calculation, hazard report, complaint, payment acknowledgement. <b>Has an open salary discrepancy (৳500 short) seeded for Nov.</b></td></tr>
+      <tr><td>Employer</td><td><code>employer@workshield.bd</code></td><td>Approvals queue (1 OT pending), payroll run + payment recording (try under-paying to see discrepancy detection), agreements, worksites.</td></tr>
+      <tr><td>Safety Officer</td><td><code>safety@workshield.bd</code></td><td>4 open hazards incl. a critical one, inspection checklist → create hazard from failed item.</td></tr>
+      <tr><td>Admin</td><td><code>admin@workshield.bd</code></td><td>Users &amp; access management, confidential complaint, escalated complaint, activity log, analytics.</td></tr>
+    </tbody>
+  </table>
+  <h3>Additional seeded accounts</h3>
+  <p><code>employer2@workshield.bd</code>, <code>safety2@workshield.bd</code>, and workers <code>rahima@…</code>, <code>jamal@…</code>, <code>sabina@…</code>, <code>mostafa@…</code>, <code>anwara@…</code> (same password) — used in seeded data across two organizations.</p>
+  <p class="note green"><b>Reset:</b> any screen → profile page → “Reset demo data” restores the pristine seeded dataset.</p>
+</section>
+
+<section id="features">
+  <h2>3. Feature coverage vs. problem statement</h2>
+  <h3>Phase 1 — complete <span class="badge ok">all 15</span></h3>
+  <table>
+    <thead><tr><th>Requirement</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td>Authentication &amp; RBAC</td><td>Email+password login (hashed), 4 roles with distinct nav/routes; registration for independent workers; admin can activate/deactivate accounts and reset passwords.</td></tr>
+      <tr><td>Role dashboards</td><td>KPIs + charts per role: worker (hours, OT, running wage, 14-day chart), employer (headcount, present today, pending, payroll estimate), officer (open/critical hazards, avg resolution time), admin (platform stats, role donuts, activity).</td></tr>
+      <tr><td>Worksite management</td><td>Employer CRUD over sites (name, location, type, assigned officer); admin sees org→site map.</td></tr>
+      <tr><td>Employment agreement</td><td>Employer creates terms (rate, wage type daily/hourly/monthly, hours/day, OT multiplier); worker accepts; only then attendance &amp; wages activate.</td></tr>
+      <tr><td>Attendance &amp; hours</td><td>Worker check-in via site code (QR substitute) → employer approval; auto hours = out−in; late flag; month view + CSV export.</td></tr>
+      <tr><td>Overtime request &amp; approval</td><td>Worker submits hours+reason; employer approves/rejects; approved OT flows into wage calc at the multiplier.</td></tr>
+      <tr><td>Automatic wage calculation</td><td>payroll = approved attendance × rate + approved OT × rate/8 × multiplier (monthly prorated on 26 days). Live per-period tables for employer and worker.</td></tr>
+      <tr><td>Payment confirmation</td><td>Employer records actual amount + method + date; worker gets notification and acknowledges; both parties see status.</td></tr>
+      <tr><td>Salary discrepancy detection</td><td>Automatic comparison of actual vs. calculated; any ≥৳1 gap is flagged with diff and %, worker+employer notified, one-click complaint creation, employer marks resolved.</td></tr>
+      <tr><td>Hazard reporting with photos</td><td>Photo attach (camera/gallery on mobile, downscaled to 640px) with description, category, severity.</td></tr>
+      <tr><td>Hazard priority classification</td><td>Transparent rule matrix category×severity → Low/Medium/High/Critical, shown live as the worker fills the form and stored with each record.</td></tr>
+      <tr><td>Complaint submission &amp; tracking</td><td>Category, subject, description; status timeline submitted→in_review→resolved; employer/admin respond; worker can reopen.</td></tr>
+      <tr><td>Hazard resolution &amp; reopening</td><td>Officer takes on → resolves with corrective-action note; worker verifies or reopens with reason — full audit timeline on each hazard.</td></tr>
+      <tr><td>Dashboard charts</td><td>Pure-SVG bar/donut/line charts: hours (14-day), attendance rate by site, payroll by site, hazards by priority, complaints by status/category, hazard 6-week trend.</td></tr>
+      <tr><td>Bangla interface</td><td>Complete bn/en dictionary (317 keys each); Bangla numerals, ৳ amounts in lakh grouping; language toggle everywhere; Bangla-first (default bn).</td></tr>
+    </tbody>
+  </table>
+  <h3>Phase 2 — included <span class="badge ok">8 of 8</span></h3>
+  <ul>
+    <li><b>Independent worker mode</b> — self-registration (name, phone, email, org/site); no-agreement state guides to employer agreement flow.</li>
+    <li><b>QR attendance</b> — simulated: daily site code generated per site per day (shown on employer site card); worker types the 4-digit code to check in. <i>Clearly labelled as a QR substitute for the single-file demo.</i></li>
+    <li><b>PDF salary slips</b> — print-styled slip rendered per payment; “Save as PDF” in browser dialog.</li>
+    <li><b>Safety inspection checklist</b> — 10-item bilingual checklist with score, notes; failed items can create a hazard report pre-filled.</li>
+    <li><b>Automatic complaint escalation</b> — 48h SLA; unanswered complaints auto-escalate (seeded with one example), admin + worker notified.</li>
+    <li><b>In-app notifications</b> — role-aware inbox with unread badge, mark-as-read, click-through routing.</li>
+    <li><b>Confidential reporting</b> — restricted-access complaints visible to admin only (employer views filter them out).</li>
+    <li><b>Advanced analytics</b> — attendance-rate, payroll-by-site, hazard-trend and complaint-category analytics pages for employer/officer/admin.</li>
+  </ul>
+  <h3>Phase 3 — future roadmap (not built)</h3>
+  <p>Bangla voice recognition · offline sync · digital worker passport · anonymous reporting · multi-organization management UI · government/labour-welfare integration · risk prediction.</p>
+</section>
+
+<section id="setup">
+  <h2>4. Setup &amp; running</h2>
+  <h3>Requirements</h3>
+  <ul>
+    <li>Any modern browser (Chrome/Edge/Firefox/Safari, desktop or mobile). No Node, no server, no internet dependencies — one <code>index.html</code>.</li>
+  </ul>
+  <h3>Run locally</h3>
+  <ol>
+    <li>Open <code>index.html</code> directly in a browser (file://), or serve it: <code>python3 -m http.server 8000</code> → <code>http://localhost:8000/index.html</code>.</li>
+    <li>Log in with any demo account above.</li>
+    <li>Data persists in the browser's <code>localStorage</code> — use “Reset demo data” (login screen or profile page) to restore the pristine seed.</li>
+  </ol>
+  <h3>Files</h3>
+  <table>
+    <thead><tr><th>File</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>index.html</code></td><td>The entire application (HTML + CSS + JS, inline, no external assets).</td></tr>
+      <tr><td><code>docs.html</code></td><td>This documentation page.</td></tr>
+      <tr><td><code>parts/</code></td><td>Source layout the single file was assembled from (a: head/CSS · b: i18n+utils · c: data/seed/domain · d: shell/login · e: worker · f: employer · g: officer/admin/analytics/router).</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="architecture">
+  <h2>5. Architecture</h2>
+  <p>Single-file SPA, zero dependencies, ~2,300 lines. Vanilla JS hash-router renders role-scoped pages into one shell; a single in-memory <code>db</code> object (users, sites, agreements, attendance, ot, payments, hazards, complaints, inspections, notifications, activity) is the store of record and is persisted to <code>localStorage</code> on every mutation.</p>
+  <ul>
+    <li><b>Security:</b> passwords salted+hashed (djb2 demo hash — <i>demo only, see limitations</i>), sessions by user-id token; confidential complaints filtered at every read path.</li>
+    <li><b>Wage engine:</b> <code>calcWage(worker, period)</code> — one pure function used by worker view, payroll table, payment modal and slips, so numbers can never disagree between screens.</li>
+    <li><b>Hazard classifier:</b> transparent 3×8 matrix (severity × category → priority) shown to users live — no black box.</li>
+    <li><b>SLA engine:</b> <code>runEscalations()</code> runs at load and flags unanswered complaints older than 48h.</li>
+    <li><b>i18n:</b> parallel bn/en dictionaries; <code>t()</code> lookup with interpolation; Bangla digit localisation and lakh-style money grouping.</li>
+    <li><b>Charts:</b> hand-rolled SVG (bar, donut, line) — no chart library, no CDN.</li>
+  </ul>
+</section>
+
+<section id="data">
+  <h2>6. Data &amp; privacy</h2>
+  <ul>
+    <li>All persons, phone numbers, wages and organisations are <b>synthetic</b>; phones use the <code>01XX-…</code> placeholder pattern.</li>
+    <li>No real NIDs, no real personal records, no third-party data. Nothing leaves the browser.</li>
+    <li>Photos: seeded evidence images are <b>labelled SVG placeholders</b>; user-attached photos stay in localStorage of that browser only.</li>
+  </ul>
+</section>
+
+<section id="simulated">
+  <h2>7. Simulated / labelled parts (disclosure)</h2>
+  <table>
+    <thead><tr><th>Element</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>QR attendance</td><td><span class="badge warn">SIMULATED</span> — deterministic 4-digit daily site code replaces camera QR scan in the single-file demo; labelled in the UI.</td></tr>
+      <tr><td>Bank/bKash payment execution</td><td><span class="badge warn">SIMULATED</span> — payment recording only; no real money movement, no PSP API.</td></tr>
+      <tr><td>Seed hazard photos</td><td><span class="badge warn">SIMULATED</span> — SVG placeholders marked "SIMULATED PHOTO".</td></tr>
+      <tr><td>Password hashing</td><td><span class="badge info">DEMO-GRADE</span> — salted djb2; production would use bcrypt/argon2 server-side.</td></tr>
+      <tr><td>Back-end</td><td><span class="badge info">ABSENT</span> — localStorage stands in for a real database/API layer; no server exists in this build.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="disclosures">
+  <h2>8. Third-party libraries &amp; generative AI disclosures</h2>
+  <table>
+    <thead><tr><th>Asset / Tool</th><th>Contribution vs. Team Work</th></tr></thead>
+    <tbody>
+      <tr><td>Third-party runtime libraries / CDNs</td><td><b>None.</b> Zero external CSS/JS frameworks, icon packs, or chart libraries are used at runtime; all SVG icons, bar/donut/line charts, i18n, and routing are self-contained inline code.</td></tr>
+      <tr><td>Generative AI assistance</td><td>Used for boilerplate scaffolding, Bangla/English UI translation drafting, and code review/bug checking.</td></tr>
+      <tr><td>Team contributions</td><td>Problem definition (SDG 8.8 alignment), 4-role workflow &amp; state machines, wage/discrepancy business rules, hazard classification matrix, synthetic seed design, UI/UX verification, automated test execution (<code>audit_i18n.py</code> &amp; <code>test_core.mjs</code>), deployment, and live demonstration.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="limitations">
+  <h2>9. Known limitations</h2>
+  <ul>
+    <li><b>No back-end / multi-user concurrency:</b> data lives per-browser in localStorage; two judges using different browsers see separate copies. A real deployment needs the same domain model behind an API.</li>
+    <li><b>Demo-grade auth:</b> client-side hashing is inspectable; production requires server-side sessions, rate limiting, and proper password hashing.</li>
+    <li><b>QR attendance is substituted</b> with a daily site code (camera + real QR encoding needs a device API/worker app beyond a single HTML file).</li>
+    <li><b>PDF slips</b> rely on the browser print dialog rather than a generated PDF file.</li>
+    <li><b>Seeded “historical” months</b> are generated relative to the current date at first load (attendance for the running month, one prior payment period) rather than fixed calendar dates.</li>
+    <li><b>Bangla voice/offline/anonymous modes</b> remain Phase-3 roadmap items.</li>
+  </ul>
+</section>
+
+<footer>WorkShield BD — SEU CS Spark'26 Preliminary submission · Demo build · <a href="index.html">← back to app</a></footer>
+</div>
+</body>
+</html>

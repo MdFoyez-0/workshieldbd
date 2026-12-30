@@ -1,0 +1,280 @@
+<script>
+/* ============================================================
+   WorkShield BD — SAFETY OFFICER, ADMIN, ANALYTICS, router
+   ============================================================ */
+
+/* ---------- safety officer ---------- */
+function pgOfficerHome(){
+  const u=state.user, sites=mySites(), siteIds=sites.map(s=>s.id);
+  const open=db.hazards.filter(h=>siteIds.includes(h.siteId)&&["open","in_progress","reopened"].includes(h.status));
+  const crit=open.filter(h=>h.priority==="critical"||h.priority==="high");
+  const aged=open.filter(h=>(Date.now()-new Date(h.createdAt))>48*3600000);
+  const resolvedAll=db.hazards.filter(h=>siteIds.includes(h.siteId)&&["resolved","verified"].includes(h.status));
+  const avgRes=resolvedAll.length?(resolvedAll.reduce((s,h)=>{
+    const r=h.timeline.find(e=>e.action==="resolved"); return s+((r?new Date(r.at):new Date())-new Date(h.createdAt))/3600000 },0)/resolvedAll.length):0;
+  const inspections=db.inspections.filter(i=>siteIds.includes(i.siteId));
+  return `<div class="grid g4 mb">
+    ${kpi("danger","warn",digitLocal(open.length),t("openHazards"))}
+    ${kpi("warn","flag",digitLocal(crit.length),t("criticalHazards"))}
+    ${kpi("brand","clip",digitLocal(inspections.length),t("inspections"))}
+    ${kpi("ok","check",digitLocal(avgRes.toFixed(0))+"h",t("resolutionHrs"))}</div>
+  <div class="grid g2 mb">
+    <div class="card"><h3>${ic("chart")} ${t("hazardsByPrio")}</h3>${hazPrioDonut(siteIds)}</div>
+    <div class="card"><h3>${ic("flag")} ${t("agedOpen")} <span class="badge danger">${digitLocal(aged.length)}</span></h3>
+      ${aged.length?aged.map(hazardRow).join(""):`<p class="muted small">${t("noPending")}</p>`}</div>
+  </div>
+  <div class="card"><div class="spread"><h3>${ic("warn")} ${t("openHazards")} — ${t("view")}</h3>
+    <a class="btn primary sm" href="#/hazards">${t("viewAll")}</a></div>
+    ${open.slice(0,4).map(hazardRow).join("")||`<p class="muted small">${t("noHazards")}</p>`}</div>`;
+}
+function pgOfficerHazards(){
+  const u=state.user, sites=mySites(), siteIds=sites.map(s=>s.id);
+  const f=window._hzFilter||"all"; window._hzFilter=f;
+  let hs=db.hazards.filter(h=>siteIds.includes(h.siteId)).sort((a,b)=>{
+    const ord={critical:0,high:1,medium:2,low:3}; return (ord[a.priority]-ord[b.priority])||b.createdAt.localeCompare(a.createdAt) });
+  if(f!=="all")hs=hs.filter(h=>h.status===f);
+  const chips=[["all",t("all")],["open",t("open")],["in_progress",t("in_progress")],["resolved",t("resolved")],["reopened",t("reopened")]]
+    .map(([v,l])=>`<button class="chip ${f===v?"sel":""}" onclick="window._hzFilter='${v}';render()">${l}</button>`).join("");
+  return `<div class="card mb"><div class="spread"><h3>${ic("warn")} ${t("hazards")}</h3>
+    <button class="btn accent" onclick="hazardNew()">${ic("plus")} ${t("hazardNew")}</button></div>
+    <div class="row mt-s">${chips}</div>
+    <p class="tiny muted mt-s">${t("hazardRuleHint")} · ${t("hdrNotes")}</p></div>
+    ${hs.length?hs.map(hazardRow).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("shield")}</div><b>${t("noHazards")}</b></div></div>`}`;
+}
+function pgOfficerInspections(){
+  const u=state.user, sites=mySites();
+  const rows=db.inspections.filter(i=>sites.some(s=>s.id===i.siteId)).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="card mb"><div class="spread"><h3>${ic("clip")} ${t("inspections")}</h3>
+    <button class="btn primary" onclick="inspNew()">${ic("plus")} ${t("inspectionNew")}</button></div></div>
+  ${rows.length?rows.map(i=>{ const s=findSite(i.siteId), of=findU(i.officerId);
+    const ok=i.items.filter(x=>x.ok).length;
+    return `<div class="card pad-s mb-s"><div class="spread">
+     <div><b>${esc(L(s?s.name:{}))}</b> · ${fmtDate(i.date)}
+      <div class="tiny muted">${esc(of?L(of.name):"")} · ${t("checklist")}: ${digitLocal(ok)}/${digitLocal(i.items.length)} ${t("passed")}</div>
+      ${i.notes?`<div class="tiny muted">${esc(i.notes)}</div>`:""}</div>
+     <div class="row"><span class="badge ${ok===i.items.length?"ok":ok>=i.items.length*0.7?"warn":"danger"}">${digitLocal(Math.round(100*ok/i.items.length))}%</span>
+     <button class="btn ghost sm" onclick="inspDetail('${i.id}')">${t("details")}</button></div></div></div>`}).join("")
+   :`<div class="card"><div class="empty"><div class="eic">${ic("clip")}</div><b>${t("noRecords")}</b></div></div>`}`;
+}
+function inspNew(){
+  const sites=mySites();
+  openModal(`<h3>${t("inspectionNew")}</h3>
+   <label class="fl">${t("selectSite")} *</label><select class="fl" id="inSite">${sites.map(s=>`<option value="${s.id}">${esc(L(s.name))}</option>`).join("")}</select>
+   <label class="fl">${t("date")} *</label><input class="fl" id="inDate" type="date" value="${todayStr()}">
+   <hr class="soft"><b class="small">${t("checklist")}</b>
+   ${CHECKLIST.map(it=>`<label class="chk"><input type="checkbox" class="inspChk" data-key="${it.key}" checked>
+     <span>${esc(L(it))}</span></label>`).join("")}
+   <label class="fl">${t("note")}</label><input class="fl" id="inNote">
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="inspSave()">${t("save")}</button></div>`,true);
+}
+function inspSave(){
+  const siteId=$("#inSite").value, date=$("#inDate").value, notes=$("#inNote").value.trim();
+  if(!siteId||!date){ toast(t("required"),"err"); return }
+  const items=$$(".inspChk").map(c=>({key:c.dataset.key,ok:c.checked}));
+  db.inspections.push({id:uid(),siteId,officerId:state.user.id,date,items,notes,createdAt:nowISO()});
+  logAct(state.user.id,"inspection_save",date); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function inspDetail(id){
+  const i=db.inspections.find(x=>x.id===id); if(!i)return;
+  const s=findSite(i.siteId), of=findU(i.officerId);
+  const ok=i.items.filter(x=>x.ok).length;
+  const failed=i.items.filter(x=>!x.ok);
+  const MAPPING={fire_ext:"fire",exit:"fire",first_aid:"workplace",ppe:"ppe",electrical:"electrical",
+    height:"structural",machine:"machinery",chem:"chemical",light:"workplace",water:"workplace"};
+  openModal(`<h3>${esc(L(s?s.name:{}))} — ${fmtDate(i.date)}</h3>
+   <p class="small muted">${esc(of?L(of.name):"")} · ${t("score")}: <b>${digitLocal(Math.round(100*ok/i.items.length))}%</b></p>
+   <div class="tblwrap mt-s"><table class="tbl"><tbody>
+   ${i.items.map(x=>{ const it=CHECKLIST.find(c=>c.key===x.key)||{en:x.key,bn:x.key};
+     return `<tr><td>${esc(L(it))}</td><td style="text-align:right">${x.ok?badge(t("passed"),"ok"):badge(t("issueFound"),"danger")}</td></tr>`}).join("")}
+   </tbody></table></div>
+   ${i.notes?`<p class="small mt-s">${esc(i.notes)}</p>`:""}
+   ${failed.length?`<div class="mx"><button class="btn accent" onclick="inspToHazard('${id}')">${ic("warn")} ${t("createHazardFrom")} (${digitLocal(failed.length)} ${t("issueFound")})</button></div>`
+    :`<div class="mx"><span class="badge ok">${t("passed")} ✓</span></div>`}`,true);
+}
+function inspToHazard(id){
+  const i=db.inspections.find(x=>x.id===id); if(!i)return;
+  const failed=i.items.filter(x=>!x.ok);
+  const MAPPING={fire_ext:"fire",exit:"fire",first_aid:"workplace",ppe:"ppe",electrical:"electrical",
+    height:"structural",machine:"machinery",chem:"chemical",light:"workplace",water:"workplace"};
+  const first=failed[0], cat=MAPPING[first.key]||"other";
+  const it=CHECKLIST.find(c=>c.key===first.key);
+  closeModal();
+  hazardNew({cat,sev:"serious",desc:L(it||{en:first.key,bn:first.key})});
+}
+
+/* ---------- ADMIN ---------- */
+function pgAdminHome(){
+  const roleCnt=r=>db.users.filter(u=>u.role===r).length;
+  const openComp=db.complaints.filter(c=>["submitted","in_review","reopened"].includes(c.status));
+  const esc1=db.complaints.filter(c=>c.escalated).length;
+  const openHaz=db.hazards.filter(h=>["open","in_progress","reopened"].includes(h.status)).length;
+  return `<div class="grid g4 mb">
+    ${kpi("brand","users",digitLocal(db.users.length),t("users"))}
+    ${kpi("info","site",digitLocal(db.sites.length)+" / "+digitLocal(db.orgs.length),t("sites")+" / "+t("orgs"))}
+    ${kpi("danger","chat",digitLocal(openComp.length),t("complaintsOpen"))}
+    ${kpi("warn","flag",digitLocal(esc1),t("escalated"))}</div>
+  <div class="grid g2 mb">
+    <div class="card"><h3>${ic("users")} ${t("usersByRole")}</h3>
+      ${chDonut([{label:t("role_worker"),value:roleCnt("worker"),color:"#0e7490"},
+      {label:t("role_employer"),value:roleCnt("employer"),color:"#f59e0b"},
+      {label:t("role_officer"),value:roleCnt("officer"),color:"#7c3aed"},
+      {label:t("role_admin"),value:roleCnt("admin"),color:"#64748b"}],t("users"))}</div>
+    <div class="card"><h3>${ic("chat")} ${t("complaintsByStatus")}</h3>
+      ${chDonut([{label:t("submitted"),value:db.complaints.filter(c=>c.status==="submitted").length,color:"#d97706"},
+      {label:t("in_review"),value:db.complaints.filter(c=>c.status==="in_review").length,color:"#2563eb"},
+      {label:t("resolved"),value:db.complaints.filter(c=>c.status==="resolved").length,color:"#16a34a"},
+      {label:t("reopened"),value:db.complaints.filter(c=>c.status==="reopened").length,color:"#dc2626"}],t("complaints"))}</div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>${ic("doc")} ${t("activity")}</h3>
+      ${db.activity.slice(0,6).map(a=>{ const u=findU(a.actorId);
+        return `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)">
+        <span class="badge brand">${esc(u?L(u.name):"—")}</span><span class="muted">${esc(a.key)}</span>
+        <span class="tiny muted" style="margin-left:auto">${ago(a.at)}</span></div>`}).join("")}
+      <div class="row mt-s" style="justify-content:flex-end"><a class="btn ghost sm" href="#/activity">${t("viewAll")}</a></div></div>
+    <div class="card"><h3>${ic("shield")} ${t("sysHealth")}</h3>
+      <div class="small" style="line-height:2.1">
+      ${t("openHazards")}: <b>${digitLocal(openHaz)}</b> · ${t("escalated")}: <b style="color:var(--danger)">${digitLocal(esc1)}</b><br>
+      ${t("payments")}: <b>${digitLocal(db.payments.length)}</b> · ${t("inspections")}: <b>${digitLocal(db.inspections.length)}</b><br>
+      ${t("storageUse")}: <b>${digitLocal(Math.round((JSON.stringify(db).length)/1024))} KB</b> (localStorage)<br>
+      ${t("records")}: ${digitLocal(db.attendance.length)} ${t("attendance")} · ${digitLocal(db.ot.length)} OT</div></div>
+  </div>`;
+}
+function pgAdminUsers(){
+  const f=window._uFilter||"all"; window._uFilter=f;
+  let users=db.users.slice().sort((a,b)=>a.role.localeCompare(b.role)||L(a.name).localeCompare(L(b.name)));
+  if(f!=="all")users=users.filter(u=>u.role===f);
+  const chips=[["all",t("all")],["worker",t("role_worker")],["employer",t("role_employer")],["officer",t("role_officer")],["admin",t("role_admin")]]
+    .map(([v,l])=>`<button class="chip ${f===v?"sel":""}" onclick="window._uFilter='${v}';render()">${l}</button>`).join("");
+  return `<div class="card mb"><h3>${ic("users")} ${t("access")} — ${t("users")} (${digitLocal(db.users.length)})</h3>
+   <div class="row mt-s">${chips}</div></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr>
+   <th>${t("name")}</th><th>${t("role")}</th><th>${t("org")}/${t("worksite")}</th><th>${t("lastLogin")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
+   <tbody>${users.map(u=>{ const s=userSite(u), o=u.orgId?findOrg(u.orgId):null;
+    return `<tr><td><b>${esc(L(u.name))}</b><div class="tiny muted">${esc(u.email)}</div></td>
+    <td>${badge(t("role_"+u.role),"brand")}</td>
+    <td class="t7">${esc(o?L(o.name):(s?L(s.name):"—"))}</td>
+    <td class="t7">${u.lastLogin?fmtDT(u.lastLogin):t("never")}</td>
+    <td>${u.active?badge(t("activeU"),"ok"):badge(t("inactiveU"),"danger")}</td>
+    <td>${u.id!==state.user.id?`<div class="row" style="gap:6px">
+      ${u.active?`<button class="btn ghost sm" onclick="uToggle('${u.id}',false)">${t("deactivate")}</button>`
+      :`<button class="btn ok sm" onclick="uToggle('${u.id}',true)">${t("activate")}</button>`}
+      <button class="btn ghost sm" onclick="uReset('${u.id}')">${t("resetPwd")}</button></div>`:badge(t("role_admin"),"dark")}</td></tr>`}).join("")}
+   </tbody></table></div>`;
+}
+function uToggle(id,on){ const u=findU(id); if(!u)return;
+  u.active=on; logAct(state.user.id,"user_"+(on?"activate":"deactivate"),L(u.name)); saveDb(); render(); toast(t("savedOk"),"ok") }
+function uReset(id){ const u=findU(id); if(!u)return;
+  u.salt=uid(); u.passHash=hashPw(DEMO_PW,u.salt);
+  logAct(state.user.id,"user_pwreset",L(u.name)); saveDb(); render();
+  toast(t("resetPwd")+": demo1234","ok") }
+function pgAdminOrgs(){
+  return `<div class="grid g2">
+   <div class="card"><h3>${ic("site")} ${t("orgs")}</h3>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>${t("orgName")}</th><th>${t("siteCount")}</th><th>${t("workers")}</th></tr></thead>
+    <tbody>${db.orgs.map(o=>{ const cnt=orgSites(o.id).length;
+      return `<tr><td><b>${esc(L(o.name))}</b><div class="tiny muted">${esc(L(o.about))}</div></td>
+      <td class="num">${digitLocal(cnt)}</td>
+      <td class="num">${digitLocal(db.users.filter(u=>u.role==="worker"&&orgSites(o.id).some(s=>s.id===u.siteId)).length)}</td></tr>`}).join("")}
+    </tbody></table></div></div>
+   <div class="card"><h3>${ic("pin")} ${t("sites")}</h3>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>${t("site")}</th><th>${t("org")}</th><th>${t("workersCount")}</th><th>${t("assignedTo")}</th></tr></thead>
+    <tbody>${db.sites.map(s=>{ const o=findOrg(s.orgId), of=findU(s.officerId);
+      return `<tr><td><b>${esc(L(s.name))}</b><div class="tiny muted">${esc(L(s.location))}</div></td>
+      <td class="t7">${esc(o?L(o.name):"—")}</td><td class="num">${digitLocal(siteWorkers(s.id).length)}</td>
+      <td class="t7">${esc(of?L(of.name):"—")}</td></tr>`}).join("")}</tbody></table></div></div>
+  </div>`;
+}
+function pgActivity(){
+  return `<div class="card"><h3>${ic("doc")} ${t("activity")} (${t("monitoring")})</h3>
+   <div class="tblwrap mt-s"><table class="tbl"><thead><tr>
+   <th>${t("time")}</th><th>${t("actor")}</th><th>${t("action")}</th><th>${t("details")}</th></tr></thead>
+   <tbody>${db.activity.slice(0,80).map(a=>{ const u=findU(a.actorId);
+   return `<tr><td class="t7">${fmtDT(a.at)}</td><td><b>${esc(u?L(u.name):"—")}</b> <span class="tiny muted">${u?t("role_"+u.role):""}</span></td>
+   <td><span class="badge gray">${esc(a.key)}</span></td><td class="t7">${esc(a.detail||"")}</td></tr>`}).join("")}
+   </tbody></table></div></div>`;
+}
+
+/* ---------- complaints (employer/admin/org-wide) ---------- */
+function pgComplaintsAll(){
+  const u=state.user;
+  const scope=u.role==="admin"?null:(u.role==="employer"?orgSites(u.orgId).map(s=>s.id):mySites().map(s=>s.id));
+  let rows=db.complaints.filter(c=>!scope||scope.includes(c.siteId))
+    .filter(c=>u.role==="admin"||!c.confidential) // confidential → admin only
+    .sort((a,b)=>(b.escalated?1:0)-(a.escalated?1:0)||b.createdAt.localeCompare(a.createdAt));
+  return `<div class="card mb"><div class="spread"><h3>${ic("chat")} ${t("complaints")}</h3>
+    <span class="badge purple">${digitLocal(db.complaints.filter(c=>c.confidential).length)} ${t("confidentialBadge")}</span></div>
+    <p class="tiny muted">${t("slaNote")}</p></div>
+    ${rows.length?rows.map(complaintRow).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("chat")}</div><b>${t("noRecords")}</b></div></div>`}`;
+}
+
+/* ---------- analytics (employer/officer/admin) ---------- */
+function pgAnalytics(){
+  const u=state.user;
+  const sites=u.role==="employer"?orgSites(u.orgId):mySites();
+  const siteIds=sites.map(s=>s.id);
+  const ym=periodOf(todayStr());
+  /* attendance rate by site */
+  const attRate=sites.map(s=>{ const ws=siteWorkers(s.id);
+    const days=[...new Set(db.attendance.filter(a=>a.siteId===s.id&&periodOf(a.date)===ym).map(a=>a.date))].length||1;
+    const pres=db.attendance.filter(a=>a.siteId===s.id&&periodOf(a.date)===ym&&a.status==="approved").length;
+    const pct=Math.min(100,Math.round(100*pres/(ws.length*Math.max(1,days))));
+    return {label:L(s.name).split(" ")[0],value:pct,color:"#0e7490",disp:digitLocal(pct)+"%"} });
+  /* wage totals by site */
+  const wageBySite=sites.map(s=>{ let tot=0;
+    siteWorkers(s.id).forEach(w=>tot+=calcWage(w.id,ym).total);
+    return {label:L(s.name).split(" ")[0],value:Math.round(tot/1000),color:"#7c3aed",disp:money(tot)} });
+  /* hazards per week (last 6 weeks) */
+  const haz6=[...Array(6)].map((_,i)=>{ const end=Date.now()-(5-i)*7*86400000;
+    const cnt=db.hazards.filter(h=>{ const ts=new Date(h.createdAt).getTime();
+      return ts>=end-7*86400000&&ts<end }).length;
+    return {label:"W"+digitLocal(i+1),value:cnt,color:"#dc2626"} });
+  /* complaints by category */
+  const ccat=["wage","safety","harass","other"].map(c=>({label:t("ccat_"+c),
+    value:db.complaints.filter(x=>x.category===c).length,color:{wage:"#f59e0b",safety:"#dc2626",harass:"#7c3aed",other:"#64748b"}[c]}));
+  return `<div class="grid g2">
+   <div class="card"><h3>${ic("chart")} ${t("attendanceRate")} — ${periodLabel(ym)}</h3>${chBar(attRate,{label:t("attendanceRate")})}</div>
+   <div class="card"><h3>${ic("money")} ${t("payrollEst")} — ${t("sites")}</h3>${chBar(wageBySite,{label:t("payrollEst")})}</div>
+   <div class="card"><h3>${ic("warn")} ${t("hazards")} — 6 ${state.lang==="bn"?"সপ্তাহ":"weeks"}</h3>${chLine(haz6,{label:t("hazards")})}</div>
+   <div class="card"><h3>${ic("chat")} ${t("complaintCat")}</h3>${chDonut(ccat,t("complaints"))}</div>
+  </div>`;
+}
+
+/* ---------- router & boot ---------- */
+const ROUTES={
+ worker:{home:pgWorkerHome,attendance:pgWorkerAttendance,overtime:pgWorkerOvertime,
+   wages:pgWorkerWages,hazards:pgWorkerHazards,complaints:pgWorkerComplaints,agreements:pgWorkerAgreements,profile:pgProfile},
+ employer:{home:pgEmployerHome,sites:pgEmployerSites,workers:pgEmployerWorkers,approvals:pgEmployerApprovals,
+   payroll:pgEmployerPayroll,hazards:pgOfficerHazards,complaints:pgComplaintsAll,analytics:pgAnalytics,profile:pgProfile},
+ officer:{home:pgOfficerHome,hazards:pgOfficerHazards,inspections:pgOfficerInspections,
+   sites:pgEmployerSites,analytics:pgAnalytics,profile:pgProfile},
+ admin:{home:pgAdminHome,users:pgAdminUsers,orgs:pgAdminOrgs,hazards:pgOfficerHazards,
+   complaints:pgComplaintsAll,activity:pgActivity,analytics:pgAnalytics,profile:pgProfile}
+};
+function render(){
+  if(!state.user){ renderLogin(); return }
+  const role=state.user.role;
+  const routes=ROUTES[role]||ROUTES.worker;
+  const fn=routes[state.route]||routes.home;
+  renderShell(fn());
+}
+function onHash(){ if(!location.hash||location.hash==="#/"){ if(state.user)location.hash="#/home"; return }
+  const r=location.hash.replace(/^#\//,"").split("?")[0];
+  if(!state.user)return;
+  state.route=r; render();
+}
+function boot(){
+  loadDb();
+  if(!db||!db.users){ seed() }
+  document.documentElement.lang=state.lang;
+  if(restoreSession()){ runEscalations() }
+  if(!location.hash||location.hash==="#/")location.hash=state.user?"#/home":"#/";
+  else onHash();
+  render();
+}
+window.addEventListener("hashchange",onHash);
+boot();
+</script>
+</body>
+</html>

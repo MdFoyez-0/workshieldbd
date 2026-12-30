@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="WorkShield BD — শ্রমিক নিরাপত্তা ও অধিকার ব্যবস্থাপনা প্ল্যাটফর্ম | Workforce Safety & Rights Management Platform (Demo)">
+<title>WorkShield BD — ওয়ার্কশিল্ড বিডি</title>
+<style>
+/* ============================================================
+   WorkShield BD — Design System (self-contained, no CDN)
+   ============================================================ */
+:root{
+  --bg:#f1f5f9; --surface:#ffffff; --line:#e2e8f0; --line-2:#cbd5e1;
+  --text:#0f172a; --muted:#64748b; --muted-2:#94a3b8;
+  --ink:#0b1220; --sidebar:#0b1220; --sidebar-2:#131c2e;
+  --brand:#0e7490; --brand-2:#155e75; --brand-soft:#ecfeff;
+  --accent:#f59e0b; --accent-2:#b45309; --accent-soft:#fef3c7;
+  --ok:#16a34a; --ok-soft:#dcfce7;
+  --warn:#d97706; --warn-soft:#fef3c7;
+  --danger:#dc2626; --danger-soft:#fee2e2;
+  --info:#2563eb; --info-soft:#dbeafe;
+  --purple:#7c3aed; --purple-soft:#ede9fe;
+  --radius:14px; --radius-s:9px;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 4px 14px rgba(15,23,42,.06);
+  --shadow-lg:0 10px 40px rgba(15,23,42,.16);
+  --fs:15.5px;
+  --bn:'Noto Sans Bengali','Hind Siliguri','SolaimanLipi',var(--sys);
+  --sys:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+}
+html[lang="en"]{ --fs:15px }
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:var(--fs)}
+body{font-family:var(--sys),var(--bn);background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;line-height:1.55;min-height:100vh}
+html[lang="bn"] body{font-family:var(--bn)}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.3;font-weight:700}
+img{max-width:100%}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+[hidden]{display:none !important}
+::selection{background:#fde68a}
+
+/* ---------- App shell ---------- */
+#app{min-height:100vh}
+.shell{display:grid;grid-template-columns:250px 1fr;grid-template-rows:60px 1fr;
+  grid-template-areas:"side top" "side main";min-height:100vh}
+.topbar{grid-area:top;position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
+  background:var(--surface);border-bottom:1px solid var(--line);padding:0 18px;height:60px}
+.sidebar{grid-area:side;background:var(--sidebar);color:#e2e8f0;display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{grid-area:main;padding:22px 24px 90px;min-width:0}
+.page{max-width:1120px;margin:0 auto;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Sidebar */
+.brand{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #1e293b}
+.brand .logo{width:38px;height:38px;flex:none}
+.brand b{font-size:17px;color:#fff;letter-spacing:.2px}
+.brand small{display:block;color:#94a3b8;font-size:11.5px;margin-top:-2px}
+.nav{padding:10px 10px 20px;flex:1}
+.nav .sect{color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.09em;
+  padding:12px 12px 6px;font-weight:700}
+.nav a{display:flex;align-items:center;gap:11px;color:#cbd5e1;padding:9.5px 12px;border-radius:10px;
+  font-size:14.5px;margin:2px 0;transition:background .12s,color .12s}
+.nav a:hover{background:#1e293b;color:#fff;text-decoration:none}
+.nav a.on{background:linear-gradient(90deg,var(--brand) 0%,#0e7490 100%);color:#fff;font-weight:600}
+.nav a .ic{width:20px;height:20px;flex:none;opacity:.9}
+.nav a .cnt{margin-left:auto;background:var(--accent);color:#3b1d00;font-size:11px;font-weight:800;
+  border-radius:99px;padding:1px 8px}
+.side-foot{padding:12px 14px;border-top:1px solid #1e293b;color:#7c8db0;font-size:11.5px}
+.side-foot b{color:#e2e8f0}
+
+/* Topbar */
+.topbar .menu-btn{display:none}
+.topbar .crumb{font-weight:700;font-size:16.5px;color:var(--text);margin-right:4px}
+.topbar .grow{flex:1}
+.icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:var(--surface);
+  cursor:pointer;color:var(--text);transition:background .12s}
+.icon-btn:hover{background:var(--bg)}
+.icon-btn .dot{position:absolute;top:7px;right:7px;min-width:17px;height:17px;border-radius:99px;
+  background:var(--danger);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;
+  justify-content:center;padding:0 4px;border:2px solid var(--surface)}
+.avatar{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#0e7490,#f59e0b);
+  color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px}
+.who{display:flex;align-items:center;gap:10px;cursor:pointer;padding:5px 8px;border-radius:12px}
+.who:hover{background:var(--bg)}
+.who .nm{font-size:13.5px;font-weight:700;line-height:1.2}
+.who .rl{font-size:11px;color:var(--muted)}
+
+/* ---------- Components ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:18px}
+.card.pad-s{padding:14px}
+.card h3{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mt{margin-top:16px}.mt-s{margin-top:9px}.mb{margin-bottom:16px}.mb-s{margin-bottom:9px}
+.muted{color:var(--muted)}.small{font-size:12.8px}.tiny{font-size:11.5px}
+.b{font-weight:700}
+.center{text-align:center}
+hr.soft{border:0;border-top:1px solid var(--line);margin:14px 0}
+
+/* KPI tiles */
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:14px 16px;display:flex;gap:12px;align-items:center}
+.kpi .kic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.kpi .kv{font-size:21px;font-weight:800;line-height:1.15}
+.kpi .kl{font-size:12px;color:var(--muted);font-weight:600}
+.kpi.ok .kic{background:var(--ok-soft);color:var(--ok)}
+.kpi.warn .kic{background:var(--warn-soft);color:var(--warn)}
+.kpi.danger .kic{background:var(--danger-soft);color:var(--danger)}
+.kpi.info .kic{background:var(--info-soft);color:var(--info)}
+.kpi.purple .kic{background:var(--purple-soft);color:var(--purple)}
+.kpi.brand .kic{background:var(--brand-soft);color:var(--brand)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;
+  border-radius:11px;padding:9px 16px;font-size:14.5px;font-weight:700;cursor:pointer;
+  font-family:inherit;transition:filter .12s,background .12s;white-space:nowrap;user-select:none}
+.btn:hover{filter:brightness(.94)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.accent{background:var(--accent);color:#3b1d00}
+.btn.ghost{background:var(--surface);border-color:var(--line-2);color:var(--text)}
+.btn.soft{background:var(--brand-soft);color:var(--brand)}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.sm{padding:5.5px 12px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.link-btn{background:none;border:none;color:var(--brand);cursor:pointer;font-size:inherit;
+  font-family:inherit;font-weight:600;padding:0;text-decoration:underline}
+
+/* Forms */
+label.fl{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input.fl,select.fl,textarea.fl{width:100%;padding:10px 12px;border:1.5px solid var(--line-2);
+  border-radius:10px;font:inherit;font-size:14.5px;background:var(--surface);color:var(--text)}
+input.fl:focus,select.fl:focus,textarea.fl:focus{border-color:var(--brand);outline:none;
+  box-shadow:0 0 0 3px rgba(14,116,144,.13)}
+textarea.fl{min-height:84px;resize:vertical}
+.chk{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;cursor:pointer;margin:10px 0}
+.chk input{width:18px;height:18px;accent-color:var(--brand);cursor:pointer}
+.form-err{color:var(--danger);font-size:13px;font-weight:600;margin-top:8px}
+.hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+.req::after{content:" *";color:var(--danger)}
+
+/* Tables */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
+.tbl th{background:#f8fafc;text-align:left;padding:10px 12px;font-size:12px;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:#fafbfe}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .t7{color:#334155;font-size:12.8px}
+
+/* Badges & chips */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;
+  border-radius:99px;padding:2.5px 10px;white-space:nowrap;letter-spacing:.01em}
+.badge.gray{background:#f1f5f9;color:#475569}
+.badge.ok{background:var(--ok-soft);color:#15803d}
+.badge.warn{background:var(--warn-soft);color:#b45309}
+.badge.danger{background:var(--danger-soft);color:#b91c1c}
+.badge.info{background:var(--info-soft);color:#1d4ed8}
+.badge.brand{background:var(--brand-soft);color:#0e7490}
+.badge.purple{background:var(--purple-soft);color:#6d28d9}
+.badge.dark{background:#0f172a;color:#fde68a}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line-2);
+  border-radius:99px;padding:4px 12px;font-size:12.8px;font-weight:700;cursor:pointer;transition:all .12s}
+.chip:hover{border-color:var(--brand);background:var(--brand-soft)}
+.chip.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Priority pill (hazard) */
+.prio{display:inline-flex;align-items:center;gap:6px;font-weight:800;border-radius:8px;padding:3px 10px;font-size:12px}
+.prio.critical{background:#7f1d1d;color:#fecaca}
+.prio.high{background:var(--danger);color:#fff}
+.prio.medium{background:var(--accent);color:#3b1d00}
+.prio.low{background:var(--ok-soft);color:#15803d}
+.prio::before{content:"";width:8px;height:8px;border-radius:99px;background:currentColor}
+
+/* Timeline */
+.timeline{list-style:none;margin-top:8px}
+.timeline li{position:relative;padding:0 0 16px 26px;border-left:2px solid var(--line);}
+.timeline li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;
+  border-radius:99px;background:var(--brand);border:2.5px solid var(--surface)}
+.timeline li:last-child{border-left-color:transparent;padding-bottom:2px}
+.timeline .tt{font-size:13.5px;font-weight:700}
+.timeline .tm{font-size:11.5px;color:var(--muted)}
+
+/* Photo frame */
+.photo{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#f8fafc;max-width:320px}
+.photo img{display:block;width:100%;height:auto}
+
+/* Empty state */
+.empty{padding:34px 18px;text-align:center;color:var(--muted)}
+.empty .eic{width:54px;height:54px;margin:0 auto 10px;border-radius:16px;background:var(--bg);
+  display:flex;align-items:center;justify-content:center;color:var(--muted-2)}
+.empty b{display:block;color:var(--text);margin-bottom:4px;font-size:15px}
+
+/* Toasts */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:100;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;
+  font-weight:600;box-shadow:var(--shadow-lg);display:flex;gap:10px;align-items:center;
+  animation:slideIn .25s ease;max-width:340px}
+.toast.err{background:var(--danger)}
+.toast.ok{background:var(--ok)}
+@keyframes slideIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+
+/* Modal */
+.modal-back{position:fixed;inset:0;background:rgba(2,6,23,.55);z-index:80;display:flex;
+  align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(3px)}
+.modal{background:var(--surface);border-radius:16px;box-shadow:var(--shadow-lg);width:100%;
+  max-width:560px;max-height:90vh;overflow-y:auto;padding:22px;animation:pop .18s ease}
+.modal.wide{max-width:760px}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.modal h3{font-size:17px;margin-bottom:6px}
+.modal .mx{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+
+/* Charts */
+.chart{width:100%;overflow:hidden}
+.chart svg{display:block;width:100%;height:auto}
+.chart .axis{font-size:10.5px;fill:var(--muted)}
+.chart .val{font-size:11px;font-weight:700;fill:var(--text)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:600}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+
+/* Notifications dropdown */
+.notif-pop{position:absolute;top:52px;right:12px;width:min(400px,94vw);background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-lg);z-index:60;
+  max-height:70vh;overflow-y:auto}
+.notif-pop .nh{position:sticky;top:0;background:var(--surface);padding:12px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center}
+.notif-item{display:flex;gap:11px;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.notif-item:hover{background:#fafbfe}
+.notif-item.unread{background:#f0f9ff}
+.notif-item .ni{width:34px;height:34px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center}
+.notif-item .nt{font-weight:700;font-size:13.8px}
+.notif-item .nb{font-size:12.5px;color:var(--muted)}
+.notif-item .na{font-size:11px;color:var(--muted-2);margin-top:2px}
+
+/* Login screen */
+.auth-wrap{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.auth-hero{background:linear-gradient(160deg,#0b1220 0%,#103040 60%,#0e7490 130%);color:#e2e8f0;
+  padding:44px 46px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.auth-hero .glow{position:absolute;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(245,158,11,.22),transparent 65%);top:-120px;right:-120px}
+.auth-hero h1{font-size:34px;color:#fff;margin:18px 0 10px}
+.auth-hero .lead{color:#cbd5e1;font-size:15.5px;max-width:46ch}
+.auth-hero .feat{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.auth-hero .feat span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  border-radius:99px;padding:6px 14px;font-size:13px;color:#e2e8f0}
+.auth-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:34px 22px;background:var(--bg)}
+.auth-card{width:100%;max-width:432px}
+.auth-card .card{padding:26px}
+.demo-creds{margin-top:14px}
+.demo-creds .chip{width:100%;justify-content:flex-start;margin:6px 0}
+.lang-float{position:fixed;top:16px;right:16px;z-index:50}
+
+/* Mobile bottom nav */
+.bottomnav{display:none}
+
+/* Salary slip print */
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #app,#toasts,.modal-back{display:none !important}
+  #printArea{display:block !important;visibility:visible}
+  #printArea *{visibility:visible}
+  body{background:#fff}
+  .slip{max-width:640px;margin:0 auto;font-family:var(--sys);color:#000}
+}
+.slip{background:#fff;border:1.5px solid #333;padding:26px 30px;border-radius:4px}
+.slip h2{text-align:center;letter-spacing:.5px}
+.slip .sub{text-align:center;color:#555;font-size:12.5px;margin-bottom:14px}
+.slip table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
+.slip td{padding:6.5px 8px;border:1px solid #999}
+.slip .tot td{font-weight:800;background:#f3f3f3}
+.slip .ft{margin-top:18px;font-size:11px;color:#666;border-top:1px dashed #999;padding-top:8px}
+
+/* Responsive */
+@media (max-width:940px){
+  .auth-wrap{grid-template-columns:1fr}
+  .auth-hero{display:none}
+}
+@media (max-width:880px){
+  .shell{grid-template-columns:1fr;grid-template-areas:"top" "main"}
+  .sidebar{display:none}
+  .sidebar.open{display:flex;position:fixed;left:0;top:0;bottom:0;width:min(280px,86vw);z-index:70;box-shadow:var(--shadow-lg)}
+  .main{padding:16px 14px 92px}
+  .topbar .menu-btn{display:inline-flex}
+  .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;
+    background:var(--surface);border-top:1px solid var(--line);z-index:50;height:74px;
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+  .bottomnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:var(--muted);font-size:10.5px;font-weight:700;text-decoration:none;padding:4px 2px;border-radius:9px}
+  .bottomnav a.on{color:var(--brand);background:var(--brand-soft)}
+  .bottomnav a .ic{width:21px;height:21px}
+  .kpi .kv{font-size:18px}
+  .who .rl{display:none}
+  .auth-card .card{padding:18px}
+}
+@media (min-width:881px){ .mobile-only{display:none !important} }
+@media (max-width:880px){ .desktop-only{display:none !important} }
+@media (max-width:480px){
+  html{font-size:14.5px}
+  .g4{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<div id="printArea"></div>
+<script>
+"use strict";
+/* ============================================================
+   WorkShield BD — core: i18n, utils, storage
+   Static demo build: data persists in localStorage per browser.
+   ============================================================ */
+
+/* ---------- i18n ---------- */
+const I18N = {
+bn: {
+  appName:"ওয়ার্কশিল্ড বিডি", appTag:"শ্রমিক নিরাপত্তা ও অধিকার প্ল্যাটফর্ম",
+  login:"লগইন", logout:"লগআউট", register:"নিবন্ধন", email:"ইমেইল", password:"পাসওয়ার্ড",
+  loginHere:"লগইন করুন", noAccount:"অ্যাকাউন্ট নেই?", haveAccount:"অ্যাকাউন্ট আছে?",
+  workerReg:"শ্রমিক হিসেবে নিবন্ধন করুন", loginSub:"আপনার ভূমিকা অনুযায়ী ড্যাশবোর্ডে প্রবেশ করুন",
+  invalidLogin:"ভুল ইমেইল বা পাসওয়ার্ড", acctDisabled:"অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে — প্রশাসকের সাথে যোগাযোগ করুন",
+  demoCreds:"ডেমো লগইন (এক ক্লিকে)", demoNote:"প্রতিযোগিতার বিচারকদের জন্য পূর্ব-তৈরি অ্যাকাউন্ট",
+  heroTitle:"কাজের প্রতিটি দিন, নথিভুক্ত ও নিরাপদ",
+  heroLead:"বাংলাদেশের অনানুষ্ঠানিক ও নির্মাণ খাতের শ্রমিকদের জন্য মজুরি হিসাব, হাজিরা, নিরাপত্তা ঝুঁকি রিপোর্ট ও অভিযোগ ব্যবস্থাপনার একীভূত ডিজিটাল প্ল্যাটফর্ম।",
+  dash:"ড্যাশবোর্ড", home:"হোম", attendance:"হাজিরা", overtime:"ওভারটাইম", wages:"মজুরি ও বেতন",
+  hazards:"নিরাপত্তা ঝুঁকি", complaints:"অভিযোগ", notifications:"বিজ্ঞপ্তি", profile:"প্রোফাইল",
+  sites:"কর্মস্থল", workers:"শ্রমিক", agreements:"চুক্তি", approvals:"অনুমোদন", payroll:"পেরোল",
+  inspections:"পরিদর্শন", users:"ব্যবহারকারী", orgs:"সংস্থা", activity:"কার্যক্রম লগ",
+  analytics:"বিশ্লেষণ", access:"অ্যাক্সেস ব্যবস্থাপনা", monitoring:"সিস্টেম মনিটরিং",
+  role_worker:"শ্রমিক", role_employer:"নিয়োগকর্তা", role_officer:"নিরাপত্তা কর্মকর্তা", role_admin:"প্রশাসক",
+  checkIn:"চেক-ইন", checkOut:"চেক-আউট", checkedInAt:"চেক-ইন হয়েছে", today:"আজ",
+  siteCode:"সাইট কোড", siteCodeHint:"আজকের সাইট কোড লিখে চেক-ইন করুন (ডেমোতে QR স্ক্যানের বিকল্প — লেবেলকৃত সিমুলেশন)",
+  showSiteCode:"ডেমো সুবিধা: আজকের সাইট কোড দেখুন",
+  notCheckedIn:"আজ এখনো চেক-ইন করা হয়নি", notCheckedOut:"কাজ চলছে — শেষে চেক-আউট করুন",
+  attendanceToday:"আজকের হাজিরা", hoursToday:"আজকের ঘণ্টা",
+  myHours:"আমার কাজের ঘণ্টা (এ মাস)", myDays:"উপস্থিত দিন", myOT:"অনুমোদিত ওভারটাইম ঘণ্টা",
+  runningWage:"চলমান মাসের মজুরি (আনুমানিক)", viewAll:"সব দেখুন", markAllRead:"সব পড়া হিসেবে চিহ্নিত করুন",
+  noNotif:"কোনো বিজ্ঞপ্তি নেই", notifEmpty:"বিজ্ঞপ্তি খালি",
+  status:"অবস্থা", pending:"অপেক্ষমাণ", approved:"অনুমোদিত", rejected:"প্রত্যাখ্যাত",
+  present:"উপস্থিত", absent:"অনুপস্থিত", late:"বিলম্বিত", date:"তারিখ", time:"সময়",
+  hours:"ঘণ্টা", reason:"কারণ", approve:"অনুমোদন করুন", reject:"প্রত্যাখ্যান করুন",
+  otReqTitle:"ওভারটাইম অনুরোধ", otNew:"নতুন ওভারটাইম অনুরোধ", otHours:"ওভারটাইম ঘণ্টা",
+  submit:"জমা দিন", cancel:"বাতিল", save:"সংরক্ষণ করুন", close:"বন্ধ করুন",
+  otPending:"আপনার {n} টি অনুরোধ অপেক্ষমাণ",
+  calcWage:"স্বয়ংক্রিয় মজুরি গণনা", period:"পিরিয়ড", basePay:"মূল বেতন", otPay:"ওভারটাইম বেতন",
+  total:"মোট", dailyRate:"দৈনিক হার", hourlyRate:"ঘণ্টা হার", monthlyRate:"মাসিক বেতন",
+  payHistory:"বেতন পরিশোধের ইতিহাস", amount:"পরিমাণ", paid:"পরিশোধিত", recorded:"রেকর্ডকৃত",
+  acknowledged:"স্বীকৃত", ackBtn:"পেমেন্ট নিশ্চিত করুন (শ্রমিক)",
+  method:"পরিশোধ মাধ্যম", cash:"নগদ (ক্যাশ)", bank:"ব্যাংক ট্রান্সফার", bkash:"বিকাশ/মোবাইল ব্যাংকিং",
+  discDetected:"বেতন অসঙ্গতি শনাক্ত!", discFlagged:"এই পেমেন্টে হিসাবের সাথে গরমিল পাওয়া গেছে",
+  reportComplaint:"অভিযোগ করুন", slip:"স্লিপ", downloadPdf:"PDF স্লিপ ডাউনলোড",
+  pdfHint:"ব্রাউজারের প্রিন্ট ডায়ালগ খুলবে — 'Save as PDF' নির্বাচন করুন",
+  hazardNew:"ঝুঁকি রিপোর্ট করুন", category:"বিভাগ", severity:"তীব্রতা", description:"বিবরণ",
+  photo:"ছবি (প্রমাণ)", addPhoto:"ছবি যুক্ত করুন", photoOptional:"ঐচ্ছিক — ক্যামেরা বা গ্যালারি থেকে",
+  cat_structural:"কাঠামোগত", cat_electrical:"বৈদ্যুতিক", cat_fire:"অগ্নি নিরাপত্তা",
+  cat_chemical:"রাসায়নিক", cat_machinery:"যন্ত্রপাতি", cat_ppe:"ব্যক্তিগত সুরক্ষা সরঞ্জাম (PPE)",
+  cat_workplace:"কর্মপরিবেশ", cat_other:"অন্যান্য",
+  sev_minor:"মামুলি", sev_serious:"মারাত্মক", sev_imminent:"আসন্ন বিপদ",
+  prio_low:"নিম্ন", prio_medium:"মাঝারি", prio_high:"উচ্চ", prio_critical:"অতি উচ্চ",
+  autoClassified:"স্বয়ংক্রিয় শ্রেণিবিন্যাস (নিয়মভিত্তিক): {c} + {s} → {p}",
+  open:"খোলা", in_progress:"চলমান", resolved:"সমাধান হয়েছে", verified:"যাচাইকৃত", reopened:"পুনরায় খোলা",
+  submitted:"জমা দেওয়া হয়েছে", in_review:"পর্যালোচনাধীন",
+  resolve:"সমাধান করুন", verify:"যাচাই করুন", reopen:"পুনরায় খুলুন", take:"গ্রহণ করুন",
+  correctiveAction:"সংশোধনমূলক ব্যবস্থা", actionNote:"কী ব্যবস্থা নেওয়া হয়েছে লিখুন",
+  reopenReason:"পুনরায় খোলার কারণ লিখুন", verifyDone:"সমাধান যাচাই করুন — আপনি সন্তুষ্ট কি?",
+  reportedAt:"রিপোর্টের সময়", timeline:"কার্যক্রম ইতিহাস", assignedTo:"দায়িত্বে",
+  by:"দ্বারা", reportedBy:"রিপোর্টকারী", noHazards:"কোনো ঝুঁকি নেই", noHazardsSub:"সব ঝুঁকি সমাধান হয়েছে বা নতুন রিপোর্ট অপেক্ষায়",
+  complaintNew:"অভিযোগ দাখল করুন", subject:"বিষয়", confidential:"গোপনীয় অভিযোগ (শুধু প্রশাসক দেখবেন)",
+  confidentialBadge:"গোপনীয়", complaintCat:"অভিযোগের ধরন",
+  ccat_wage:"বেতন/মজুরি", ccat_safety:"নিরাপত্তা", ccat_harass:"হয়রানি/দুর্ব্যবহার", ccat_other:"অন্যান্য",
+  respond:"জবাব দিন", escalated:"এসকেলেটেড", slaNote:"৪৮ ঘণ্টার মধ্যে জবাব না দিলে স্বয়ংক্রিয়ভাবে প্রশাসকের কাছে এসকেলেট হয়",
+  response:"জবাব", responses:"জবাবসমূহ", addSite:"নতুন কর্মস্থল", siteName:"কর্মস্থলের নাম", location:"অবস্থান",
+  siteType:"ধরন", type_construction:"নির্মাণ", type_factory:"কারখানা", type_warehouse:"গুদাম", type_other:"অন্যান্য",
+  workersCount:"শ্রমিক সংখ্যা", noAgreement:"কোনো চুক্তি নেই", activeAgreement:"সক্রিয় চুক্তি",
+  newAgreement:"চুক্তি তৈরি করুন", agreementFor:"চুক্তির শর্তাবলী", startDate:"শুরুর তারিখ",
+  otMultiplier:"ওভারটাইম গুণক", hoursPerDay:"দৈনিক কাজের ঘণ্টা", terms:"শর্তাবলী",
+  agreeAccept:"শ্রমিক হিসেবে গ্রহণ করুন", agreementPending:"শ্রমিকের অনুমোদনের অপেক্ষায়",
+  workerAcceptOk:"চুক্তি গ্রহণ করা হয়েছে — সক্রিয়", wagesetup:"পারিশ্রমিক নির্ধারণ",
+  addWorker:"শ্রমিক যুক্ত করুন", fullName:"পূরণ নাম", phone:"মোবাইল নম্বর", designation:"পদবি",
+  payrollPeriod:"পেরোল পিরিয়ড নির্বাচন করুন", runPayroll:"হিসাব দেখুন",
+  confirmPayment:"পেমেন্ট নিশ্চিত ও রেকর্ড করুন", actualAmount:"প্রকৃত পরিশোধকৃত পরিমাণ",
+  actualHint:"হিসাবকৃত টাকার সাথে মিলিয়ে স্বয়ংক্রিয়ভাবে অসঙ্গতি শনাক্ত হবে",
+  inspectionNew:"নতুন পরিদর্শন", checklist:"চেকলিস্ট", score:"স্কোর", passed:"সন্তোষজনক",
+  issueFound:"সমস্যা পাওয়া গেছে", createHazardFrom:"ঝুঁকি রিপোর্ট তৈরি করুন",
+  markResolvedDisc:"অসঙ্গতি সমাধান হিসেবে চিহ্নিত করুন",
+  activate:"সক্রিয় করুন", deactivate:"নিষ্ক্রিয় করুন", resetPwd:"পাসওযাার্ড রিসেট",
+  lastLogin:"শেষ লগইন", never:"কখনো নয়", createdAt:"তৈরির সময়", activeU:"সক্রিয়", inactiveU:"নিষ্ক্রিয়",
+  usersByRole:"ভূমিকা অনুযায়ী ব্যবহারকারী", complaintsByStatus:"অভিযোগের অবস্থা",
+  hazardsByPrio:"ঝুঁকির অগ্রাধিকার", attendanceRate:"হাজিরার হার", resolutionHrs:"সমাধানের সময় (গড়)",
+  days14:"শেষ ১৪ দিনের কাজের ঘণ্টা", wageTrend:"মজুরির ধারা", overtimeTrend:"ওভারটাইম (সাপ্তাহিক)",
+  view:"দেখুন", details:"বিস্তারিত", actions:"কার্যক্রম", search:"খুঁজুন", filter:"ফিল্টার", all:"সব",
+  confirm:"নিশ্চিত করুন", yes:"হ্যাঁ", no:"না", optional:"ঐচ্ছিক", required:"আবশ্যক",
+  savedOk:"সংরক্ষিত হয়েছে", error:"সমস্যা হয়েছে — আবার চেষ্টা করুন",
+  resetDemo:"ডেমো ডাটা রিসেট", resetConfirm:"সব পরিবর্তন মুছে যাবে এবং প্রাথমিক ডেমো ডাটা ফিরে আসবে। নিশ্চিত?",
+  demoNoteFooter:"ডেমো বিল্ড — ডাটা এই ব্রাউজারেই (localStorage) সংরক্ষিত থাকে",
+  langToggle:"EN", welcome:"স্বাগতম", quickActions:"দ্রুত কাজ",
+  pendingApprovals:"অনুমোদনের অপেক্ষায়", pendingItems:"অপেক্ষমাণ আইটেম",
+  presentToday:"আজ উপস্থিত", absentToday:"আজ অনুপস্থিত", lateToday:"বিলম্বিত",
+  openHazards:"খোলা ঝুঁকি", criticalHazards:"অতি উচ্চ ঝুঁকি", complaintsOpen:"খোলা অভিযোগ",
+  myWorkers:"আমার শ্রমিক", mySites:"আমার কর্মস্থল", payrollEst:"চলমান মাসের পেরোল (আনুমানিক)",
+  noRecords:"কোনো রেকর্ড নেই", loadingState:"লোড হচ্ছে...",
+  name:"নাম", role:"ভূমিকা", site:"কর্মস্থল", org:"সংস্থা", action:"কার্যক্রম", actor:"কারী",
+  ackQ:"আপনি কি এই পরিশোধ পেয়েছেন নিশ্চিত করছেন?",
+  discResolved:"অসঙ্গতি সমাধানকৃত", discOpen:"অসঙ্গতি খোলা",
+  moneyUnit:"৳", hdrNotes:"ডেমো ডাটা — সব তথ্য কাল্পনিক",
+  back:"ফিরে যান", next:"পরবর্তী", prev:"পূর্ববর্তী", exportCsv:"CSV এক্সপোর্ট",
+  attDetail:"হাজিরা বিস্তারিত", checkinT:"চেক-ইন সময়", checkoutT:"চেক-আউট সময়",
+  lateBy:"বিলম্বিত {n} মিনিট", fullDay:"পূর্ণ দিন", sla:"SLA",
+  slaBreached:"SLA লঙ্ঘন — স্বয়ংক্রিয় এসকেলেশন", agedOpen:"৪৮ ঘণ্টার বেশি খোলা",
+  orgName:"সংস্থার নাম", siteCount:"কর্মস্থল সংখ্যা", activeSites:"সক্রিয় কর্মস্থল",
+  sysHealth:"সিস্টেম স্বাস্থ্য", logins7d:"লগইন (৭ দিন)", storageUse:"ডাটা স্টোর",
+  records:"রেকর্ড", events:"ঘটনা",
+  attApproveTitle:"হাজিরা অনুমোদন", otApproveTitle:"ওভারটাইম অনুমোদন",
+  noPending:"কোনো অপেক্ষমাণ অনুরোধ নেই — সব যত্ন নেওয়া হয়েছে!",
+  worksite:"কর্মস্থল", selectSite:"কর্মস্থল নির্বাচন করুন", selectWorker:"শ্রমিক নির্বাচন করুন",
+  workerName:"শ্রমিকের নাম", confirmPayTitle:"পেমেন্ট রেকর্ড করুন", paidOn:"পরিশোধের তারিখ", note:"নোট",
+  discAmount:"অসঙ্গতির পরিমাণ", discPercent:"পার্থক্য",
+  notifOTApproved:"ওভারটাইম অনুমোদিত", notifOTRejected:"ওভারটাইম প্রত্যাখ্যাত",
+  notifPayRecorded:"বেতন পরিশোধ রেকর্ডকৃত", notifDiscFlagged:"বেতনে অসঙ্গতি শনাক্ত",
+  notifHazardUpdate:"ঝুঁকির অবস্থা পরিবর্তিত", notifComplaintResp:"অভিযোগের জবাব এসেছে",
+  notifEscalated:"অভিযোগ এসকেলেটেড", notifHazardAssigned:"নতুন ঝুঁকি আপনার এলাকায়",
+  notifPayAck:"শ্রমিক পেমেন্ট স্বীকার করেছেন", notifComplaintNew:"নতুন অভিযোগ এসেছে",
+  registerWorkerTitle:"শ্রমিক নিবন্ধন (স্বাধীন মোড)", regHint:"নিবন্ধনের পর নিয়োগকর্তা চুক্তি তৈরি করলে হাজিরা ও মজুরি সক্রিয় হবে",
+  selectOrgSite:"সংস্থা ও কর্মস্থল নির্বাচন করুন", pwdMismatch:"পাসওয়ার্ড মিলছে না",
+  pwd2:"পাসওয়ার্ড আবার লিখুন", emailTaken:"এই ইমেইল ব্যবহৃত হয়েছে",
+  slaDemoHrs:"৪৮", simLabel:"সিমুলেটেড",
+  mine:"আমার", days:"দিন", justNow:"এখনই", reported:"রিপোর্ট করা হয়েছে",
+  payments:"পেমেন্ট",
+  month:"মাস", docs:"ডকুমেন্টেশন (/docs)",
+  hazardRuleHint:"বিভাগ × তীব্রতা অনুযায়ী নিয়মভিত্তিক স্বয়ংক্রিয় অগ্রাধিকার",
+},
+en: {
+  appName:"WorkShield BD", appTag:"Workforce Safety & Rights Platform",
+  login:"Login", logout:"Log out", register:"Register", email:"Email", password:"Password",
+  loginHere:"Log in", noAccount:"No account?", haveAccount:"Have an account?",
+  workerReg:"Register as a worker", loginSub:"Enter your role-based dashboard",
+  invalidLogin:"Wrong email or password", acctDisabled:"This account is deactivated — contact the administrator",
+  demoCreds:"Demo logins (one click)", demoNote:"Pre-created accounts for competition judges",
+  heroTitle:"Every working day, documented and safe",
+  heroLead:"An integrated digital platform for informal and construction-sector workers of Bangladesh: transparent wage calculation, attendance records, hazard reporting and accountable complaint resolution.",
+  dash:"Dashboard", home:"Home", attendance:"Attendance", overtime:"Overtime", wages:"Wages & Salary",
+  hazards:"Safety Hazards", complaints:"Complaints", notifications:"Notifications", profile:"Profile",
+  sites:"Worksites", workers:"Workers", agreements:"Agreements", approvals:"Approvals", payroll:"Payroll",
+  inspections:"Inspections", users:"Users", orgs:"Organizations", activity:"Activity Log",
+  analytics:"Analytics", access:"Access Management", monitoring:"System Monitoring",
+  role_worker:"Worker", role_employer:"Employer", role_officer:"Safety Officer", role_admin:"Admin",
+  checkIn:"Check-in", checkOut:"Check-out", checkedInAt:"Checked in", today:"Today",
+  siteCode:"Site code", siteCodeHint:"Enter today's site code to check in (QR-scan substitute in this demo — clearly labelled simulation)",
+  showSiteCode:"Demo helper: reveal today's site code",
+  notCheckedIn:"Not checked in yet today", notCheckedOut:"Working — check out when done",
+  attendanceToday:"Today's attendance", hoursToday:"Hours today",
+  myHours:"My work hours (this month)", myDays:"Days present", myOT:"Approved OT hours",
+  runningWage:"Running month wage (est.)", viewAll:"View all", markAllRead:"Mark all as read",
+  noNotif:"No notifications", notifEmpty:"Nothing here yet",
+  status:"Status", pending:"Pending", approved:"Approved", rejected:"Rejected",
+  present:"Present", absent:"Absent", late:"Late", date:"Date", time:"Time",
+  hours:"hours", reason:"Reason", approve:"Approve", reject:"Reject",
+  otReqTitle:"Overtime requests", otNew:"New overtime request", otHours:"Overtime hours",
+  submit:"Submit", cancel:"Cancel", save:"Save", close:"Close",
+  otPending:"You have {n} pending request(s)",
+  calcWage:"Automatic wage calculation", period:"Period", basePay:"Base pay", otPay:"Overtime pay",
+  total:"Total", dailyRate:"Daily rate", hourlyRate:"Hourly rate", monthlyRate:"Monthly salary",
+  payHistory:"Payment history", amount:"Amount", paid:"Paid", recorded:"Recorded",
+  acknowledged:"Acknowledged", ackBtn:"Confirm payment (worker)",
+  method:"Payment method", cash:"Cash", bank:"Bank transfer", bkash:"bKash / mobile banking",
+  discDetected:"Salary discrepancy detected!", discFlagged:"This payment does not match the calculated amount",
+  reportComplaint:"File a complaint", slip:"slip", downloadPdf:"Download PDF slip",
+  pdfHint:"Opens the browser print dialog — choose 'Save as PDF'",
+  hazardNew:"Report a hazard", category:"Category", severity:"Severity", description:"Description",
+  photo:"Photo (evidence)", addPhoto:"Add photo", photoOptional:"Optional — camera or gallery",
+  cat_structural:"Structural", cat_electrical:"Electrical", cat_fire:"Fire safety",
+  cat_chemical:"Chemical", cat_machinery:"Machinery", cat_ppe:"PPE (protective gear)",
+  cat_workplace:"Workplace", cat_other:"Other",
+  sev_minor:"Minor", sev_serious:"Serious", sev_imminent:"Imminent danger",
+  prio_low:"Low", prio_medium:"Medium", prio_high:"High", prio_critical:"Critical",
+  autoClassified:"Auto-classified (rule-based): {c} + {s} → {p}",
+  open:"Open", in_progress:"In progress", resolved:"Resolved", verified:"Verified", reopened:"Reopened",
+  submitted:"Submitted", in_review:"In review",
+  resolve:"Resolve", verify:"Verify", reopen:"Reopen", take:"Take on",
+  correctiveAction:"Corrective action", actionNote:"Describe the action taken",
+  reopenReason:"Reason for reopening", verifyDone:"Verify the fix — are you satisfied?",
+  reportedAt:"Reported at", timeline:"Activity timeline", assignedTo:"Assigned to",
+  by:"by", reportedBy:"Reported by", noHazards:"No hazards", noHazardsSub:"All clear, or awaiting new reports",
+  complaintNew:"File a complaint", subject:"Subject", confidential:"Confidential (only Admin can view)",
+  confidentialBadge:"Confidential", complaintCat:"Complaint type",
+  ccat_wage:"Wage / salary", ccat_safety:"Safety", ccat_harass:"Harassment / misconduct", ccat_other:"Other",
+  respond:"Respond", escalated:"Escalated", slaNote:"Unanswered after 48h → auto-escalated to Admin",
+  response:"Response", responses:"Responses", addSite:"New worksite", siteName:"Site name", location:"Location",
+  siteType:"Type", type_construction:"Construction", type_factory:"Factory", type_warehouse:"Warehouse", type_other:"Other",
+  workersCount:"Workers", noAgreement:"No agreement yet", activeAgreement:"Active agreement",
+  newAgreement:"Create agreement", agreementFor:"Agreement terms", startDate:"Start date",
+  otMultiplier:"OT multiplier", hoursPerDay:"Standard hours/day", terms:"Terms",
+  agreeAccept:"Accept (worker)", agreementPending:"Awaiting worker acceptance",
+  workerAcceptOk:"Agreement accepted — now active", wagesetup:"Pay setup",
+  addWorker:"Add worker", fullName:"Full name", phone:"Mobile number", designation:"Designation",
+  payrollPeriod:"Select payroll period", runPayroll:"Run calculation",
+  confirmPayment:"Confirm & record payment", actualAmount:"Actual amount paid",
+  actualHint:"Compared with the calculation to auto-detect discrepancies",
+  inspectionNew:"New inspection", checklist:"Checklist", score:"Score", passed:"OK",
+  issueFound:"Issue found", createHazardFrom:"Create hazard report",
+  markResolvedDisc:"Mark discrepancy resolved",
+  activate:"Activate", deactivate:"Deactivate", resetPwd:"Reset password",
+  lastLogin:"Last login", never:"Never", createdAt:"Created", activeU:"Active", inactiveU:"Deactivated",
+  usersByRole:"Users by role", complaintsByStatus:"Complaints by status",
+  hazardsByPrio:"Hazards by priority", attendanceRate:"Attendance rate", resolutionHrs:"Avg resolution time",
+  days14:"Work hours — last 14 days", wageTrend:"Wage trend", overtimeTrend:"Overtime (weekly)",
+  view:"View", details:"Details", actions:"Actions", search:"Search", filter:"Filter", all:"All",
+  confirm:"Confirm", yes:"Yes", no:"No", optional:"optional", required:"required",
+  savedOk:"Saved", error:"Something went wrong — please retry",
+  resetDemo:"Reset demo data", resetConfirm:"All changes will be wiped and the seeded demo data restored. Continue?",
+  demoNoteFooter:"Demo build — data persists in this browser (localStorage)",
+  langToggle:"বাংলা", welcome:"Welcome", quickActions:"Quick actions",
+  pendingApprovals:"Pending approvals", pendingItems:"Pending items",
+  presentToday:"Present today", absentToday:"Absent today", lateToday:"Late",
+  openHazards:"Open hazards", criticalHazards:"Critical hazards", complaintsOpen:"Open complaints",
+  myWorkers:"My workers", mySites:"My worksites", payrollEst:"Running-month payroll (est.)",
+  noRecords:"No records", loadingState:"Loading...",
+  name:"Name", role:"Role", site:"Worksite", org:"Organization", action:"Action", actor:"Actor",
+  ackQ:"Confirm you received this payment?",
+  discResolved:"Discrepancy resolved", discOpen:"Open discrepancy",
+  moneyUnit:"৳", hdrNotes:"Demo data — everything is fictional",
+  back:"Back", next:"Next", prev:"Previous", exportCsv:"Export CSV",
+  attDetail:"Attendance detail", checkinT:"Check-in time", checkoutT:"Check-out time",
+  lateBy:"Late by {n} min", fullDay:"Full day", sla:"SLA",
+  slaBreached:"SLA breached — auto-escalation", agedOpen:"Open for more than 48h",
+  orgName:"Organization", siteCount:"Worksites", activeSites:"Active sites",
+  sysHealth:"System health", logins7d:"Logins (7 days)", storageUse:"Data store",
+  records:"records", events:"events",
+  attApproveTitle:"Attendance approvals", otApproveTitle:"Overtime approvals",
+  noPending:"No pending requests — all caught up!",
+  worksite:"Worksite", selectSite:"Select worksite", selectWorker:"Select worker",
+  workerName:"Worker", confirmPayTitle:"Record payment", paidOn:"Paid on", note:"Note",
+  discAmount:"Discrepancy", discPercent:"Difference",
+  notifOTApproved:"Overtime approved", notifOTRejected:"Overtime rejected",
+  notifPayRecorded:"Payment recorded", notifDiscFlagged:"Salary discrepancy flagged",
+  notifHazardUpdate:"Hazard status updated", notifComplaintResp:"Complaint answered",
+  notifEscalated:"Complaint escalated", notifHazardAssigned:"New hazard in your area",
+  notifPayAck:"Worker acknowledged payment", notifComplaintNew:"New complaint received",
+  registerWorkerTitle:"Worker registration (independent mode)", regHint:"After registering, the employer's agreement will activate attendance and wages",
+  selectOrgSite:"Choose organization & worksite", pwdMismatch:"Passwords do not match",
+  pwd2:"Repeat password", emailTaken:"This email is already used",
+  slaDemoHrs:"48", simLabel:"SIMULATED",
+  mine:"Mine", days:"days", justNow:"now", reported:"Reported",
+  payments:"Payments",
+  month:"month", docs:"Documentation (/docs)",
+  hazardRuleHint:"Rule-based auto-priority: Category × Severity",
+}};
+
+/* ---------- utilities ---------- */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function uid(){ return "w"+Date.now().toString(36)+Math.random().toString(36).slice(2,7) }
+const nowISO=()=>new Date().toISOString();
+function todayStr(){ return dStr(new Date()) }
+const dStr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function periodOf(ds){ return ds.slice(0,7) }
+const BN_D="০১২৩৪৫৬৭৮৯";
+const bnDigits=s=>String(s).replace(/[0-9]/g,d=>BN_D[+d]);
+function digitLocal(s){ return state.lang==="bn" ? bnDigits(s) : String(s) }
+function groupIndian(n){ // 1,23,456 grouping used in Bangladesh
+  const neg=n<0?"-":""; n=Math.abs(Math.round(n*100)/100);
+  let [i,d]=String(n).split(".");
+  let out="",c=0;
+  for(let k=i.length-1;k>=0;k--){ out=i[k]+out; c++; if(c===3&&k>0){out=","+out;c=0} else if(c===2&&k>0){out=","+out;c=0} }
+  return neg+out+(d?"."+d:"");
+}
+function money(n){ return "৳"+digitLocal(groupIndian(Math.round(n))) }
+const MONTHS={bn:["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"],en:["January","February","March","April","May","June","July","August","September","October","November","December"]};
+function fmtDate(ds,long){ if(!ds)return "—";
+  const [y,m,d]=ds.split("-").map(Number);
+  return digitLocal(long?`${MONTHS[state.lang][m-1]} ${d}, ${y}`:`${d} ${MONTHS[state.lang][m-1]}`) ;
+}
+function fmtTime(t){ if(!t)return "—"; return digitLocal(t) }
+function fmtDT(iso){ if(!iso)return "—"; const d=new Date(iso);
+  return digitLocal(dStr(d)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")) }
+function periodLabel(p){ const [y,m]=p.split("-").map(Number); return state.lang==="bn"? MONTHS.bn[m-1]+" "+bnDigits(y) : MONTHS.en[m-1]+" "+y }
+function ago(iso){ if(!iso)return"—"; const m=(Date.now()-new Date(iso))/60000;
+  if(m<1)return t("justNow"); if(m<60)return Math.floor(m)+"m"; if(m<1440)return Math.floor(m/60)+"h"; return Math.floor(m/1440)+"d" }
+function hoursBetween(i,o){ if(!i||!o)return 0; const [ih,im]=i.split(":").map(Number),[oh,om]=o.split(":").map(Number);
+  return Math.max(0,((oh*60+om)-(ih*60+im))/60) }
+function t(key,vars){ let s=(I18N[state.lang]&&I18N[state.lang][key])||I18N.en[key]||key;
+  if(vars)for(const k in vars)s=s.replace(new RegExp("\\{"+k+"\\}","g"),vars[k]); return s }
+function L(o){ if(!o)return""; if(typeof o!=="object")return o; return (state.lang==="bn"&&o.bn)||o.en||"" }
+function initials(n){ return (n||"?").split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase() }
+function djb2(s){ let h=5381; for(let i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0} return h.toString(36) }
+function hashPw(pw,salt){ return djb2(salt+"|"+pw) }
+function mulberry32(a){ return function(){ a|=0;a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296 } }
+
+/* icons (inline SVG, stroke style) */
+function ic(name,cls){ const P={
+ menu:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+ home:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>',
+ warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ site:'<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/>',
+ users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+ doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/>',
+ clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+ cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ arrowR:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+ logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+ lang:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/>',
+ print:'<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+ eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+ refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+ phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.6c.9.4 1.8.6 2.8.8a2 2 0 0 1 1.7 2z"/>',
+ mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+ star:'<path d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5L6 21.5l1-7-5-5 7-1z"/>',
+ flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+ pin:'<path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+ play:'<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/>',
+ };
+ return '<svg class="'+(cls||"ic")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[name]||P.check)+'</svg>';
+}
+function ic16(name){ return ic(name,'ic" style="width:16px;height:16px'); }
+</script>
+<script>
+/* ============================================================
+   WorkShield BD — data layer, seed, domain logic
+   ============================================================ */
+const DB_KEY="wsbd_db_v1", SESSION_KEY="wsbd_session_v1", LANG_KEY="wsbd_lang";
+const DEMO_PW="demo1234";
+const state={ lang: localStorage.getItem(LANG_KEY)||"bn", user:null, route:"home", notifOpen:false };
+var db=null;
+
+function saveDb(){ localStorage.setItem(DB_KEY,JSON.stringify(db)) }
+function loadDb(){ try{ db=JSON.parse(localStorage.getItem(DB_KEY)) }catch(e){ db=null } }
+
+const findU=id=>db.users.find(u=>u.id===id);
+const findSite=id=>db.sites.find(s=>s.id===id);
+const findOrg=id=>db.orgs.find(o=>o.id===id);
+const findWorker=id=>findU(id);
+const activeAgreement=wId=>db.agreements.find(a=>a.workerId===wId&&a.status==="active");
+const userSite=u=>u&&u.siteId?findSite(u.siteId):null;
+const siteWorkers=siteId=>db.users.filter(u=>u.role==="worker"&&u.siteId===siteId);
+const orgSites=orgId=>db.sites.filter(s=>s.orgId===orgId);
+const mySites=()=>{ const u=state.user; if(!u)return[];
+  if(u.role==="employer")return orgSites(u.orgId);
+  if(u.role==="officer")return db.sites.filter(s=>s.officerId===u.id);
+  if(u.role==="admin")return db.sites; return [] };
+
+/* ---------- site code (QR substitute, deterministic per day) ---------- */
+function siteCode(siteId,ds){ const n=djb2(siteId+"#"+ds); return String(1000+(parseInt(n,36)%9000)) }
+
+/* ---------- hazard priority classification (rule-based, transparent) ---------- */
+const CATS=["structural","electrical","fire","chemical","machinery","ppe","workplace","other"];
+const PRIOMAP={
+ imminent:{fire:"critical",structural:"critical",electrical:"critical",chemical:"critical",machinery:"critical",ppe:"high",workplace:"critical",other:"critical"},
+ serious:{fire:"critical",structural:"high",electrical:"high",chemical:"high",machinery:"high",ppe:"medium",workplace:"medium",other:"medium"},
+ minor:{fire:"medium",structural:"low",electrical:"medium",chemical:"medium",machinery:"low",ppe:"low",workplace:"low",other:"low"}
+};
+function classifyHazard(cat,sev){ const p=PRIOMAP[sev][cat]||"medium";
+  return {priority:p, reason:t("autoClassified",{c:t("cat_"+cat),s:t("sev_"+sev),p:t("prio_"+p)})} }
+
+/* ---------- wage calculation ---------- */
+function calcWage(workerId,period){
+  const ag=activeAgreement(workerId);
+  const rows=db.attendance.filter(a=>a.workerId===workerId&&a.date.startsWith(period)&&a.status==="approved");
+  const days=rows.length, hours=rows.reduce((s,a)=>s+a.hours,0);
+  const ots=db.ot.filter(o=>o.workerId===workerId&&o.date.startsWith(period)&&o.status==="approved");
+  const otHours=ots.reduce((s,o)=>s+o.hours,0);
+  let base=0,otPay=0;
+  if(ag){
+    if(ag.wageType==="daily"){ base=days*ag.rate; otPay=otHours*(ag.rate/ag.hoursPerDay)*ag.otMultiplier }
+    else if(ag.wageType==="hourly"){ base=hours*ag.rate; otPay=otHours*ag.rate*ag.otMultiplier }
+    else { base=ag.rate*(days/26); otPay=otHours*(ag.rate/(26*ag.hoursPerDay))*ag.otMultiplier }
+  }
+  return {days,hours,otHours,base,otPay,total:base+otPay,hasAg:!!ag,
+    rate:ag?ag.rate:0,wageType:ag?ag.wageType:null};
+}
+
+/* ---------- notifications & activity ---------- */
+function notify(userId,title,body,route){ db.notifications.unshift({id:uid(),userId,title,body,route:route||null,read:false,createdAt:nowISO()}) }
+function logAct(actorId,key,detail){ db.activity.unshift({id:uid(),at:nowISO(),actorId,key,detail:detail||""}) }
+
+/* ---------- complaint SLA auto-escalation (Phase 2) ---------- */
+const SLA_HOURS=48;
+function runEscalations(){
+  let changed=false;
+  for(const c of db.complaints){
+    if((c.status==="submitted"||c.status==="in_review") && !c.escalated){
+      const hrs=(Date.now()-new Date(c.createdAt))/3600000;
+      const hasEmployerResp=c.responses.some(r=>r.byRole==="employer"||r.byRole==="admin"||r.byRole==="officer");
+      if(hrs>SLA_HOURS && !hasEmployerResp){
+        c.escalated=true; c.escalatedAt=nowISO(); changed=true;
+        const admin=db.users.find(u=>u.role==="admin");
+        if(admin)notify(admin.id,t("notifEscalated"),L(c.subject)+t("slaNote"),"complaints");
+        notify(c.workerId,t("notifEscalated"),L(c.subject),"complaints");
+        logAct(null,"escalation",L(c.subject));
+      }
+    }
+  }
+  if(changed)saveDb();
+  return changed;
+}
+
+/* ============================================================
+   SEED — deterministic, synthetic, date-relative demo data
+   All names/numbers are fictional. No real personal data.
+   ============================================================ */
+function seed(){
+  const R=mulberry32(20261230);
+  const pick=a=>a[Math.floor(R()*a.length)];
+  const today=new Date(); const td=dStr(today);
+  const ym=periodOf(td); // current month
+  const prevD=new Date(today.getFullYear(),today.getMonth()-1,1);
+  const ymPrev=periodOf(dStr(prevD));
+
+  db={v:1,createdAt:nowISO(),
+    orgs:[
+      {id:"org1",name:{en:"Dhaka Metro Construction Ltd.",bn:"ঢাকা মেট্রো কনস্ট্রাকশন লিমিটেড"},about:{en:"Civil construction firm",bn:"অবকাঠামো নির্মাণ প্রতিষ্ঠান"}},
+      {id:"org2",name:{en:"Sonali Textiles Ltd.",bn:"সোনালী টেক্সটাইল লিমিটেড"},about:{en:"Garment & textiles",bn:"বস্ত্র ও পোশাক শিল্প"}}
+    ],
+    sites:[],
+    users:[],agreements:[],attendance:[],ot:[],payments:[],hazards:[],complaints:[],inspections:[],notifications:[],activity:[]
+  };
+
+  const mkUser=(o)=>{ const salt=uid(); const u=Object.assign({id:uid(),salt,passHash:hashPw(DEMO_PW,salt),
+    active:true,createdAt:nowISO(),lastLogin:null},o); db.users.push(u); return u };
+
+  const admin=mkUser({role:"admin",name:{en:"Shirin Akter",bn:"শিরিন আক্তার"},email:"admin@workshield.bd",phone:"017XX-000001",designation:{en:"Platform Admin",bn:"প্ল্যাটফর্ম প্রশাসক"}});
+  const emp1=mkUser({role:"employer",name:{en:"Rafiqul Islam",bn:"রফিকুল ইসলাম"},email:"employer@workshield.bd",orgId:"org1",phone:"017XX-000002",designation:{en:"HR Manager, DMC",bn:"প্রতিষ্ঠান ব্যবস্থাপক"}});
+  const emp2=mkUser({role:"employer",name:{en:"Nasrin Sultana",bn:"নাসরিন সুলতানা"},email:"employer2@workshield.bd",orgId:"org2",phone:"017XX-000003",designation:{en:"Compliance Officer",bn:"কমপ্লায়েন্স কর্মকর্তা"}});
+  const off1=mkUser({role:"officer",name:{en:"Kamal Hossain",bn:"কামাল হোসেন"},email:"safety@workshield.bd",phone:"017XX-000004",designation:{en:"Safety Officer",bn:"নিরাপত্তা কর্মকর্তা"}});
+  const off2=mkUser({role:"officer",name:{en:"Salma Begum",bn:"সালমা বেগম"},email:"safety2@workshield.bd",phone:"017XX-000005",designation:{en:"Safety Officer",bn:"নিরাপত্তা কর্মকর্তা"}});
+
+  db.sites.push(
+    {id:"site1",orgId:"org1",name:{en:"Gulshan Tower Project",bn:"গুলশান টাওয়ার প্রকল্প"},location:{en:"Gulshan-1, Dhaka",bn:"গুলশান-১, ঢাকা"},type:"construction",officerId:off1.id,active:true,createdAt:nowISO()},
+    {id:"site2",orgId:"org1",name:{en:"Mirpur Bridge Site",bn:"মিরপুর ব্রিজ সাইট"},location:{en:"Mirpur-10, Dhaka",bn:"মিরপুর-১০, ঢাকা"},type:"construction",officerId:off1.id,active:true,createdAt:nowISO()},
+    {id:"site3",orgId:"org2",name:{en:"Tejgaon Factory Unit-2",bn:"তেজগাঁও ফ্যাক্টরি ইউনিট-২"},location:{en:"Tejgaon I/A, Dhaka",bn:"তেজগাঁও শিল্পাঞ্চল, ঢাকা"},type:"factory",officerId:off2.id,active:true,createdAt:nowISO()}
+  );
+
+  const W=(nameEn,nameBn,email,siteId,desigEn,desigBn)=>mkUser({role:"worker",name:{en:nameEn,bn:nameBn},
+    email,phone:"017XX-0000"+(10+db.users.length),siteId,designation:{en:desigEn,bn:desigBn}});
+  const w1=W("Karim Mia","করিম মিয়া","worker@workshield.bd","site1","Rod helper","রড সহায়ক");
+  const w2=W("Rahima Begum","রহিমা বেগম","rahima@workshield.bd","site1","Mason","রাজমিস্ত্রি");
+  const w3=W("Jamal Sheikh","জামাল শেখ","jamal@workshield.bd","site2","Steel fixer","স্টিল ফিক্সার");
+  const w4=W("Sabina Khatun","সাবিনা খাতুন","sabina@workshield.bd","site2","Site cleaner","সাইট পরিষ্কারক");
+  const w5=W("Mostafa Kamal","মোস্তফা কামাল","mostafa@workshield.bd","site3","Machine operator","মেশিন অপারেটর");
+  const w6=W("Anwara Begum","আনোয়ারা বেগম","anwara@workshield.bd","site3","Finishing worker","ফিনিশিং কর্মী");
+
+  const mkAg=(w,siteId,rate,type)=>db.agreements.push({id:uid(),workerId:w.id,siteId,
+    startDate:dStr(new Date(today.getFullYear(),today.getMonth(),1)),wageType:type,rate,
+    hoursPerDay:8,otMultiplier:1.5,terms:{en:"Standard daily/hourly rated engagement per Bangladesh Labour Act 2006 baseline; overtime at "+(type==="daily"?1.5:1.5)+"x; wages paid by the 7th of the following month.",
+    bn:"বাংলাদেশ শ্রম আইন ২০০৬-এর ভিত্তি অনুসারে দৈনিক/ঘণ্টা ভিত্তিক নিয়োগ; ওভারটাইম ১.৫ গুণ; পরের মাসের ৭ তারিখের মধ্যে বেতন পরিশোধ।"},
+    employerAcceptedAt:nowISO(),workerAcceptedAt:nowISO(),status:"active"});
+  mkAg(w1,"site1",850,"daily"); mkAg(w2,"site1",900,"daily"); mkAg(w3,"site2",950,"daily");
+  mkAg(w5,"site3",12500,"monthly");
+  db.agreements.push({id:uid(),workerId:w4.id,siteId:"site2",startDate:dStr(new Date(today.getFullYear(),today.getMonth(),1)),
+    wageType:"daily",rate:700,hoursPerDay:8,otMultiplier:1.5,
+    terms:{en:"Daily-rated engagement; OT 1.5x.",bn:"দৈনিক মজুরি ভিত্তিক নিয়োগ; ওভারটাইম ১.৫ গুণ।"},
+    employerAcceptedAt:nowISO(),workerAcceptedAt:null,status:"pending"});
+  // w6: no agreement yet (independent-mode demo)
+
+  /* attendance: current month, day 1 .. today-1, Fridays off */
+  const attSeed=(w)=>{
+    const d1=new Date(today.getFullYear(),today.getMonth(),1);
+    for(let d=new Date(d1); d<today; d.setDate(d.getDate()+1)){
+      const ds=dStr(d); if(d.getDay()===5)continue; // Friday off
+      if(R()<0.07)continue; // occasional no-record day (absent/unreported)
+      const late=R()<0.18;
+      const ci=(late?"09:3":"09:0")+ (Math.floor(R()*5));
+      let [h,m]=ci.split(":").map(Number); const ciS=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+      const outMin=(h*60+m)+480+Math.floor(R()*90);
+      const coS=String(Math.floor(outMin/60)).padStart(2,"0")+":"+String(outMin%60).padStart(2,"0");
+      db.attendance.push({id:uid(),workerId:w.id,siteId:w.siteId,date:ds,checkIn:ciS,checkOut:coS,
+        hours:+hoursBetween(ciS,coS).toFixed(2),late,source:"pin",
+        status:"approved",approvedBy:(w.siteId==="site3"?emp2.id:emp1.id),approvedAt:nowISO()});
+    }
+  };
+  [w1,w2,w3,w5].forEach(attSeed);
+
+  /* overtime: a few approved in current month + 1 pending */
+  db.ot.push({id:uid(),workerId:w1.id,date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(2,today.getDate()-6))),
+    hours:2,reason:{en:"Concrete casting night shift",bn:"কংক্রিট ঢালাই রাতের শিফট"},status:"approved",decidedBy:emp1.id,decidedAt:nowISO(),createdAt:nowISO()});
+  db.ot.push({id:uid(),workerId:w3.id,date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(2,today.getDate()-4))),
+    hours:3,reason:{en:"Steel shipment unloading",bn:"স্টিল শিপমেন্ট আনলোডিং"},status:"approved",decidedBy:emp1.id,decidedAt:nowISO(),createdAt:nowISO()});
+  db.ot.push({id:uid(),workerId:w2.id,date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(2,today.getDate()-1))),
+    hours:2,reason:{en:"Wall finishing urgent",bn:"জরুরি ওয়াল ফিনিশিং"},status:"pending",createdAt:nowISO()});
+
+  /* payments for previous month: w1 underpayment discrepancy, others ok */
+  const pay=(w,base,ot,actual,ack,disc)=>{ const p={id:uid(),workerId:w.id,period:ymPrev,calcBase:base,calcOt:ot,
+    calcTotal:base+ot,actualAmount:actual,paidAt:new Date(today.getFullYear(),today.getMonth(),3).toISOString(),
+    method:pick(["cash","bkash","bank"]),note:"",employerId:(w.siteId==="site3"?emp2.id:emp1.id),
+    workerAckAt:ack?nowISO():null,status:ack?"acknowledged":"recorded",
+    discrepancy:disc?{diff:+(actual-(base+ot)).toFixed(2),percent:+(100*(actual-(base+ot))/(base+ot)).toFixed(1),status:"open"}:null};
+    db.payments.push(p); return p };
+  pay(w1,850*22,2*(850/8)*1.5,18000,true,true);   // paid less than calculated → open discrepancy
+  pay(w2,900*22,0,19800,true,false);
+  pay(w3,950*21,3*(950/8)*1.5,19837.5,true,false);
+  pay(w5,12500,4*(12500/(26*8))*1.5,12500,true,false);
+
+  /* hazards */
+  const hz=(siteId,reporterId,cat,sev,descEn,descBn,status,ageDays,photoCat)=>{
+    const cl=classifyHazard(cat,sev);
+    const created=new Date(Date.now()-ageDays*86400000).toISOString();
+    const h={id:uid(),siteId,reporterId,category:cat,severity:sev,
+      description:{en:descEn,bn:descBn},photo:photoCat?simPhoto(photoCat):null,
+      priority:cl.priority,autoReason:{en:cl.reason,bn:null},status,createdAt:created,
+      timeline:[{at:created,actorId:reporterId,action:"reported",note:""}]};
+    h.autoReason={en:"Rule-based auto-classification: "+cat+" + "+sev+" → "+cl.priority,
+      bn:t("autoClassified",{c:t("cat_"+cat),s:t("sev_"+sev),p:t("prio_"+cl.priority)})};
+    return h };
+  const H1=hz("site1",w1.id,"structural","serious",
+    "Scaffolding on 4th floor has no guard rails; planks are loose.",
+    "৪র্থ তলার স্কাফোল্ডিং-এ কোনো গার্ড রেল নেই; পাটাতন ঝুলে আছে।","open",2,"structural");
+  db.hazards.push(H1);
+  const H2=hz("site2",w3.id,"electrical","serious",
+    "Exposed wiring near the mixing machine, spark risk.",
+    "মিক্সিং মেশিনের পাশে খোলা তার, স্পার্কের ঝুঁকি।","in_progress",3,"electrical");
+  H2.timeline.push({at:new Date(Date.now()-2.5*86400000).toISOString(),actorId:off1.id,action:"in_progress",note:""});
+  H2.assigneeId=off1.id; db.hazards.push(H2);
+  const H3=hz("site1",w2.id,"ppe","minor",
+    "Not enough helmets for new workers this week.",
+    "এই সপ্তাহে নতুন শ্রমিকদের জন্য হেলমেট যথেষ্ট নেই।","resolved",6,"ppe");
+  H3.timeline.push({at:new Date(Date.now()-5*86400000).toISOString(),actorId:off1.id,action:"resolved",note:""},
+    {at:new Date(Date.now()-4*86400000).toISOString(),actorId:w2.id,action:"verified",note:""});
+  db.hazards.push(H3);
+  const H4=hz("site3",w5.id,"machinery","imminent",
+    "Boiler pressure valve leaking — can burst any time.",
+    "বয়লারের প্রেশার ভালভ লিক করছে — যেকোনো সময় ফেটে যেতে পারে।","verified",9,"machinery");
+  H4.timeline.push({at:new Date(Date.now()-8*86400000).toISOString(),actorId:off2.id,action:"resolved",note:""},
+    {at:new Date(Date.now()-7*86400000).toISOString(),actorId:w5.id,action:"verified",note:""});
+  db.hazards.push(H4);
+  const H5=hz("site2",w4.id,"workplace","serious",
+    "No clean drinking water storage; workers dehydrated in heat.",
+    "পরিষ্কার খাবার পানির ব্যবস্থা নেই; গরমে শ্রমিকরা পানিশূন্যতায় ভুগছেন।","reopened",12,null);
+  H5.timeline.push({at:new Date(Date.now()-11*86400000).toISOString(),actorId:off1.id,action:"resolved",note:""},
+    {at:new Date(Date.now()-2*86400000).toISOString(),actorId:w4.id,action:"reopened",note:""});
+  db.hazards.push(H5);
+  const H6=hz("site1",w1.id,"fire","minor",
+    "Fire extinguisher expired 2 months ago at ground floor.",
+    "নিচতলার অগ্নিনির্বাপক যন্ত্র ২ মাস আগেই মেয়াদ শেষ।","open",1,"fire");
+  db.hazards.push(H6);
+
+  /* complaints */
+  const cm=(workerId,siteId,cat,subEn,subBn,bodyEn,bodyBn,conf,status,ageDays,escalated,responses)=>{
+    const c={id:uid(),workerId,siteId,category:cat,subject:{en:subEn,bn:subBn},
+      description:{en:bodyEn,bn:bodyBn},confidential:conf,status,createdAt:new Date(Date.now()-ageDays*86400000).toISOString(),
+      escalated:!!escalated,escalatedAt:escalated?new Date(Date.now()-(ageDays-3)*86400000).toISOString():null,
+      responses:responses||[]};
+    db.complaints.push(c); return c };
+  cm(w1.id,"site1","wage","November pay ৳500 short",
+    "নভেম্বরের বেতনে ৳৫০০ কম",
+    "Calculated sheet says ৳19,875 but I received ৳18,000 in cash.",
+    "হিসাব অনুযায়ী ৳১৯,৮৭৫ পাওনা ছিল, নগদে ৳১৮,০০০ পেয়েছি।",false,"submitted",4,false,[]);
+  cm(w3.id,"site2","safety","No safety harness for height work",
+    "উচ্চতার কাজে নিরাপত্তা হার্নেস নেই",
+    "Asked supervisor thrice for harness; still working at 15m without it.",
+    "তিনবার সুপারভাইজারকে বলেছি; এখনো ১৫ মিটার উচ্চতায় হার্নেস ছাড়া কাজ।",false,"in_review",2,false,
+    [{at:new Date(Date.now()-1.5*86400000).toISOString(),byId:emp1.id,byRole:"employer",text:{en:"Looking into it with the safety officer today.",bn:"আজ নিরাপত্তা কর্মকর্তার সাথে দেখছি।"}}]);
+  cm(w2.id,"site1","harass","Supervisor shouted and pushed me",
+    "সুপারভাইজার চিৎকার করে ঠেলে দিয়েছে",
+    "When I asked for water break, the supervisor pushed me roughly.",
+    "জল খাওয়ার বিরতি চাইলে সুপারভাইজার ধাক্কা দিয়েছে।",true,"submitted",3,false,[]);
+  cm(w4.id,"site2","wage","OT payment missing for October",
+    "অক্টোবরের ওভারটাইম বেতন বাকি",
+    "12 OT hours were approved but not paid.",
+    "১২ ঘণ্টা অনুমোদিত ওভারটাইম এখনো পরিশোধ হয়নি।",false,"resolved",14,false,
+    [{at:new Date(Date.now()-11*86400000).toISOString(),byId:emp1.id,byRole:"employer",text:{en:"OT arrears paid with apology; process fixed.",bn:"ওভারটাইম বকেয়া ক্ষমার সাথে পরিশোধ করা হলো; প্রক্রিয়া সংশোধন করা হয়েছে।"}}]);
+  cm(w5.id,"site3","safety","Fire exit blocked with cartons",
+    "ফায়ার এক্সিট কার্টনে বন্ধ",
+    "Stairwell B fire exit is blocked with packed cartons.",
+    "বি সিঁড়ির ফায়ার এক্সিট কার্টনে বন্ধ রাখা হয়।",false,"in_review",5,true,[]); // SLA-breached → auto-escalates on load
+
+  /* inspections */
+  db.inspections.push({id:uid(),siteId:"site1",officerId:off1.id,
+    date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(1,today.getDate()-8))),
+    items:CHECKLIST.map((it,i)=>({key:it.key,ok:R()<0.85})),notes:"Overall tidy; PPE shelf needs restock.",
+    createdAt:new Date(Date.now()-8*86400000).toISOString()});
+  db.inspections.push({id:uid(),siteId:"site3",officerId:off2.id,
+    date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(1,today.getDate()-15))),
+    items:CHECKLIST.map((it,i)=>({key:it.key,ok:R()<0.8})),notes:"Fire drill overdue.",
+    createdAt:new Date(Date.now()-15*86400000).toISOString()});
+
+  /* notifications */
+  notify(w1.id,t("notifDiscFlagged"),"নভেম্বর ২০২৬ — "+money(875),"wages");
+  notify(w1.id,t("notifHazardUpdate"),"guard-rail hazard — "+t("in_progress"),"hazards");
+  notify(w2.id,t("notifOTApproved"),"","overtime");
+  notify(w4.id,t("notifComplaintResp"),t("complaints"),"complaints");
+  notify(emp1.id,t("notifComplaintNew"),""+t("ccat_wage"),"complaints");
+  notify(emp1.id,t("notifComplaintNew"),t("ccat_safety"),"complaints");
+  notify(off1.id,t("notifHazardAssigned"),"Gulshan Tower — "+t("prio_critical"),"hazards");
+  notify(w2.id,t("notifPayRecorded"),monthName(ymPrev),"wages");
+  db.notifications.forEach(n=>{ if(n.userId!==w1.id)n.read=true }); // keep some unread
+
+  /* activity */
+  ["login","payment_record","hazard_report","complaint_submit","agreement_create"].forEach((k,i)=>
+    db.activity.push({id:uid(),at:new Date(Date.now()-(i+1)*3600000).toISOString(),actorId:emp1.id,key:k,detail:""}));
+
+  saveDb();
+}
+function monthName(p){ return periodLabel(p) }
+
+/* simulated hazard photos (SVG placeholders — clearly labelled) */
+function simPhoto(cat){ const c={structural:"#b45309",electrical:"#b91c1c",fire:"#dc2626",machinery:"#7c3aed",ppe:"#0e7490"}[cat]||"#475569";
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='640' height='420'><rect width='640' height='420' fill='#e2e8f0'/>
+  <circle cx='320' cy='170' r='86' fill='${c}' opacity='.15'/><path d='M320 84l96 166H224z' fill='${c}'/>
+  <rect x='312' y='196' width='16' height='38' rx='6' fill='#fff'/><circle cx='320' cy='252' r='7' fill='#fff'/>
+  <text x='320' y='330' font-family='Arial' font-size='17' fill='#334155' text-anchor='middle' font-weight='bold'>SIMULATED PHOTO - ${cat}</text>
+  <text x='320' y='356' font-family='Arial' font-size='13' fill='#64748b' text-anchor='middle'>demo placeholder, not a real capture</text></svg>`;
+  return "data:image/svg+xml;base64,"+btoa(svg) }
+
+const CHECKLIST=[
+  {key:"fire_ext",en:"Fire extinguishers charged & accessible",bn:"অগ্নিনির্বাপক সক্রিয় ও সহজলভ্য"},
+  {key:"exit",en:"Emergency exits clear",bn:"ইমার্জেন্সি এক্সিট পরিষ্কার/অবাধ"},
+  {key:"first_aid",en:"First-aid box stocked",bn:"প্রথম চিকিৎসা বাক্স পূর্ণ"},
+  {key:"ppe",en:"Workers wearing required PPE",bn:"শ্রমিকরা PPE ব্যবহার করছেন"},
+  {key:"electrical",en:"Electrical wiring protected",bn:"বৈদ্যুতিক তার সুরক্ষিত"},
+  {key:"height",en:"Height-work harness/scaffold OK",bn:"উচ্চতা কাজের হার্নেস/স্কাফোল্ড ঠিক"},
+  {key:"machine",en:"Machine guards in place",bn:"যন্ত্রের গার্ড লাগানো"},
+  {key:"chem",en:"Chemicals labelled & stored",bn:"রাসায়নিক লেবেলসহ সংরক্ষিত"},
+  {key:"light",en:"Lighting & ventilation adequate",bn:"আলো ও বায়ুচলাচল যথেষ্ট"},
+  {key:"water",en:"Safe drinking water available",bn:"নিরাপদ খাবার পানি আছে"}
+];
+</script>
+<script>
+/* ============================================================
+   WorkShield BD — shell, charts, shared components, auth screens
+   ============================================================ */
+
+/* ---------- toasts & modal ---------- */
+function toast(msg,type){ const d=document.createElement("div"); d.className="toast "+(type||"");
+  d.textContent=msg; $("#toasts").appendChild(d); setTimeout(()=>d.remove(),3400) }
+function openModal(html,wide){ $("#modalRoot").innerHTML=
+  '<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal '+(wide?"wide":"")+'" role="dialog" aria-modal="true">'+html+'</div></div>';
+  document.body.style.overflow="hidden" }
+function closeModal(){ $("#modalRoot").innerHTML=""; document.body.style.overflow="" }
+function confirmBox(msg,okLabel,cb){ window._confirmCb=cb;
+  openModal('<h3>'+esc(t("confirm"))+'</h3><p class="mt-s">'+msg+'</p>'+
+  '<div class="mx"><button class="btn ghost" onclick="closeModal()">'+t("cancel")+'</button>'+
+  '<button class="btn danger" onclick="closeModal();window._confirmCb&&window._confirmCb()">'+esc(okLabel||t("confirm"))+'</button></div>') }
+
+/* ---------- charts (pure SVG, no libs) ---------- */
+function chBar(data,opts){ opts=opts||{};
+  const H=opts.h||170, PL=34, PR=8, PT=16, PB=24, W=Math.max(320,data.length*44+PL+PR);
+  const max=Math.max(1,...data.map(d=>d.value));
+  const bw=Math.min(30,(W-PL-PR)/data.length*0.62);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label||"")}">`;
+  for(let i=0;i<=3;i++){ const y=PT+(H-PT-PB)*i/3;
+    s+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>` }
+  data.forEach((d,i)=>{ const x=PL+(W-PL-PR)/data.length*(i+0.5);
+    const bh=(H-PT-PB)*(d.value/max), y=H-PB-bh;
+    s+=`<rect x="${(x-bw/2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${d.color||"#0e7490"}">`+
+       `<title>${esc(d.title||"")}: ${d.value}</title></rect>`;
+    if(d.value!==0||!opts.skipZero)s+=`<text class="val" x="${x.toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle">${d.disp!==undefined?d.disp:digitLocal(d.value)}</text>`;
+    if(d.label)s+=`<text class="axis" x="${x.toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(String(d.label).slice(0,7))}</text>` });
+  return '<div class="chart">'+s+'</svg>' }
+function chDonut(data,label){ const total=data.reduce((a,b)=>a+b.value,0)||1;
+  const sum=data.reduce((a,b)=>a+b.value,0);
+  const R=54,CX=70,CY=70; let a0=-Math.PI/2,s='';
+  s+=`<svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${esc(label||"")}">`;
+  if(sum===0){ s+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="#e2e8f0"/>` }
+  data.forEach(d=>{ if(d.value<=0)return;
+    if(d.value>=total){ s+=`<circle cx="${CX}" cy="${CY}" r="${R}" fill="${d.color}"><title>${esc(d.label)}: ${d.value}</title></circle>`; return }
+    const a1=a0+2*Math.PI*d.value/total;
+    const large=(a1-a0)>Math.PI?1:0;
+    const x0=CX+R*Math.cos(a0),y0=CY+R*Math.sin(a0),x1=CX+R*Math.cos(a1),y1=CY+R*Math.sin(a1);
+    s+=`<path d="M${CX} ${CY} L${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${d.color}"><title>${esc(d.label)}: ${d.value}</title></path>`;
+    a0=a1 });
+  s+=`<circle cx="${CX}" cy="${CY}" r="30" fill="#fff"/><text x="${CX}" y="${CY-2}" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">${digitLocal(sum)}</text><text x="${CX}" y="${CY+12}" text-anchor="middle" font-size="8.5" fill="#64748b">${esc(label||"")}</text></svg>`;
+  return '<div class="chart" style="display:flex;justify-content:center">'+s+'</div>'+
+    '<div class="legend">'+data.map(d=>`<span><i style="background:${d.color}"></i>${esc(d.label)} (${digitLocal(d.value)})</span>`).join("")+'</div>' }
+function chLine(data,opts){ opts=opts||{};
+  const H=opts.h||170, W=420, PL=40, PR=10, PT=14, PB=26;
+  const max=Math.max(1,...data.map(d=>d.value));
+  const X=i=>PL+(W-PL-PR)*(data.length<2?0:i/(data.length-1));
+  const Y=v=>PT+(H-PT-PB)*(1-v/max);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label||"")}">`;
+  for(let i=0;i<=3;i++){ const y=PT+(H-PT-PB)*i/3; s+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#e2e8f0"/>`;
+    s+=`<text class="axis" x="4" y="${y+3}">${digitLocal(Math.round(max*(1-i/3)))}</text>` }
+  s+=`<polyline points="${data.map((d,i)=>X(i).toFixed(1)+","+Y(d.value).toFixed(1)).join(" ")}" fill="none" stroke="#0e7490" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  data.forEach((d,i)=>{ s+=`<circle cx="${X(i).toFixed(1)}" cy="${Y(d.value).toFixed(1)}" r="3.4" fill="#fff" stroke="#0e7490" stroke-width="2"><title>${esc(d.label||"")}: ${d.value}</title></circle>`;
+    if(d.label)s+=`<text class="axis" x="${X(i).toFixed(1)}" y="${H-8}" text-anchor="middle">${esc(String(d.label).slice(0,8))}</text>` });
+  return '<div class="chart">'+s+'</svg>' }
+
+/* ---------- shell ---------- */
+const NAV={
+ worker:[["home","home"],["attendance","clock"],["overtime","clock"],["wages","money"],["hazards","warn"],["complaints","chat"],["agreements","doc"]],
+ employer:[["home","home"],["sites","site"],["workers","users"],["approvals","check"],["payroll","money"],["hazards","warn"],["complaints","chat"],["analytics","chart"]],
+ officer:[["home","home"],["hazards","warn"],["inspections","clip"],["sites","site"],["analytics","chart"]],
+ admin:[["home","home"],["users","users"],["orgs","site"],["hazards","warn"],["complaints","chat"],["analytics","chart"],["activity","doc"]]
+};
+function badgeCount(){ const u=state.user; if(!u)return 0;
+  return db.notifications.filter(n=>n.userId===u.id&&!n.read).length }
+function pendingApprovalCount(){ if(state.user.role!=="employer")return 0;
+  return db.attendance.filter(a=>a.status==="pending").length + db.ot.filter(o=>o.status==="pending").length +
+    db.agreements.filter(a=>a.status==="pending").length }
+
+function renderShell(content){
+  const u=state.user;
+  document.documentElement.lang=state.lang;
+  const nav=NAV[u.role]||NAV.worker;
+  const side=nav.map(([r,icn])=>{
+    let cnt="";
+    if(r==="approvals"){ const n=pendingApprovalCount(); if(n)cnt=`<span class="cnt">${digitLocal(n)}</span>` }
+    return `<a href="#/${r}" class="${state.route===r?"on":""}">${ic(icn)}<span>${t(r)}</span>${cnt}</a>` }).join("");
+  const unread=badgeCount();
+  const mainNav=nav.slice(0,5);
+  const bottom=mainNav.map(([r,icn])=>`<a href="#/${r}" class="${state.route===r?"on":""}">${ic(icn)}<span>${t(r)}</span></a>`).join("");
+  $("#app").innerHTML=`
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="main nav">
+      <div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 11l2 2 4-4" stroke="#34d399"/></svg>
+        <div><b>${t("appName")}</b><small>${t("appTag")}</small></div></div>
+      <nav class="nav">${side}</nav>
+      <div class="side-foot">${t("demoNoteFooter")}<br><b>${t("role_"+u.role)}</b> · <a href="docs.html" target="_blank" style="color:#38bdf8">${t("docs")}</a></div>
+    </aside>
+    <header class="topbar">
+      <button class="icon-btn menu-btn" onclick="$('#sidebar').classList.toggle('open')" aria-label="menu">${ic("menu")}</button>
+      <span class="crumb">${t(state.route)}</span>
+      <span class="grow"></span>
+      <button class="icon-btn" onclick="toggleLang()" title="${t("langToggle")}">${ic("lang")}</button>
+      <button class="icon-btn" onclick="toggleNotif()" aria-label="${t("notifications")}">${ic("bell")}${unread?`<span class="dot">${digitLocal(unread)}</span>`:""}</button>
+      <div class="who" onclick="location.hash='#/profile'">
+        <span class="avatar">${esc(initials(L(u.name)))}</span>
+        <span class="desktop-only"><span class="nm">${esc(L(u.name))}</span><br><span class="rl">${t("role_"+u.role)}</span></span>
+      </div>
+    </header>
+    <main class="main"><div class="page">${content}</div></main>
+  </div>
+  <nav class="bottomnav" aria-label="mobile nav">${bottom}<a href="#/profile" class="${state.route==="profile"?"on":""}">${ic("users")}<span>${t("profile")}</span></a></nav>
+  <div id="notifPop"></div>`;
+  if(state.notifOpen)renderNotifPop();
+}
+function toggleLang(){ state.lang=state.lang==="bn"?"en":"bn";
+  localStorage.setItem(LANG_KEY,state.lang); render() }
+function toggleNotif(){ state.notifOpen=!state.notifOpen;
+  if(state.notifOpen)renderNotifPop(); else $("#notifPop").innerHTML="" }
+function renderNotifPop(){ const list=db.notifications.filter(n=>n.userId===state.user.id).slice(0,30);
+  $("#notifPop").innerHTML=`<div class="notif-pop">
+   <div class="nh"><b>${t("notifications")}</b><button class="link-btn" onclick="markAllRead()">${t("markAllRead")}</button></div>
+   ${list.length?list.map(n=>`<div class="notif-item ${n.read?"":"unread"}" onclick="openNotif('${n.id}')">
+     <span class="ni" style="background:var(--brand-soft);color:var(--brand)">${ic("bell")}</span>
+     <div><div class="nt">${esc(n.title)}</div><div class="nb">${esc(n.body||"")}</div>
+     <div class="na">${ago(n.createdAt)}</div></div></div>`).join("")
+   :`<div class="empty"><div class="eic">${ic("bell")}</div><b>${t("noNotif")}</b></div>`}
+  </div>` }
+function openNotif(id){ const n=db.notifications.find(x=>x.id===id); if(!n)return;
+  n.read=true; saveDb(); state.notifOpen=false;
+  if(n.route)location.hash="#/"+n.route; render() }
+function markAllRead(){ db.notifications.forEach(n=>{if(n.userId===state.user.id)n.read=true}); saveDb(); renderNotifPop(); render() }
+
+/* ---------- login & registration ---------- */
+function renderLogin(msg){
+  document.documentElement.lang=state.lang;
+  const creds=[
+    {email:"worker@workshield.bd",label:t("role_worker")},
+    {email:"employer@workshield.bd",label:t("role_employer")},
+    {email:"safety@workshield.bd",label:t("role_officer")},
+    {email:"admin@workshield.bd",label:t("role_admin")}];
+  $("#app").innerHTML=`
+  <div class="auth-wrap">
+    <div class="auth-hero"><div class="glow"></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 11l2 2 4-4" stroke="#34d399"/></svg>
+        <div style="font-size:20px;font-weight:800;color:#fff">${t("appName")}</div>
+      </div>
+      <h1>${t("heroTitle")}</h1>
+      <p class="lead">${t("heroLead")}</p>
+      <div class="feat"><span>${t("calcWage")}</span><span>${t("hazards")}</span><span>${t("complaints")}</span><span>QR / সাইট-কোড ${t("attendance")}</span><span>বাংলা / English</span></div>
+      <p style="color:#94a3b8;font-size:12.5px;margin-top:26px">SDG 8 — ${state.lang==="bn"?"শালীন কাজ ও অর্থনৈতিক প্রবৃদ্ধি":"Decent Work & Economic Growth"} · Target 8.8</p>
+    </div>
+    <div class="auth-panel"><div class="auth-card">
+      <div class="card">
+        <div class="spread"><h2 style="font-size:19px">${t("loginHere")}</h2>
+          <button class="btn ghost sm" onclick="toggleLang()">${t("langToggle")}</button></div>
+        <p class="muted small" style="margin-bottom:10px">${t("loginSub")}</p>
+        ${msg?`<p class="form-err">${esc(msg)}</p>`:""}
+        <label class="fl">${t("email")}</label>
+        <input class="fl" id="liEmail" type="email" autocomplete="username" placeholder="you@workshield.bd">
+        <label class="fl">${t("password")}</label>
+        <input class="fl" id="liPw" type="password" autocomplete="current-password" placeholder="demo1234" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:18px">${t("login")}</button>
+        <div class="row" style="margin-top:12px;justify-content:space-between">
+          <span class="small muted">${t("haveAccount")} <a href="#" onclick="showRegister();return false">${t("workerReg")}</a></span>
+          <button class="link-btn small" onclick="resetDemoAsk()">${t("resetDemo")}</button>
+        </div>
+      </div>
+      <div class="demo-creds">
+        <div class="spread small muted"><b>${t("demoCreds")}</b><span class="tiny">${t("demoNote")}</span></div>
+        ${creds.map(c=>`<button class="chip" onclick="fillCred('${c.email}')">
+          <span style="color:var(--brand)">${ic("users")}</span>${c.label} — ${c.email}</button>`).join("")}
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <span class="tiny muted">${state.lang==="bn"?"সব অ্যাকাউন্টের পাসওয়ার্ড":"Password for all accounts"}: <b>demo1234</b></span>
+          <a class="small b" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
+        </div>
+      </div>
+    </div></div>
+  </div>`;
+}
+function fillCred(email){ $("#liEmail").value=email; $("#liPw").value=DEMO_PW; $("#liEmail").focus() }
+function doLogin(){
+  const email=$("#liEmail").value.trim().toLowerCase(), pw=$("#liPw").value;
+  const u=db.users.find(x=>x.email.toLowerCase()===email);
+  if(!u||u.passHash!==hashPw(pw,u.salt)){ renderLogin(t("invalidLogin")); return }
+  if(!u.active){ renderLogin(t("acctDisabled")); return }
+  u.lastLogin=nowISO(); logAct(u.id,"login",""); saveDb();
+  localStorage.setItem(SESSION_KEY,u.id);
+  state.user=u; state.route="home"; location.hash="#/home"; render();
+}
+function showRegister(){
+  const sites=db.sites.map(s=>`<option value="${s.id}">${esc(L(s.name))} — ${esc(L(findOrg(s.orgId).name))}</option>`).join("");
+  openModal(`<h3>${t("registerWorkerTitle")}</h3><p class="muted small">${t("regHint")}</p>
+   <label class="fl">${t("fullName")} *</label><input class="fl" id="rgName">
+   <label class="fl">${t("phone")} *</label><input class="fl" id="rgPhone" placeholder="01XXXXXXXXX">
+   <label class="fl">${t("email")} *</label><input class="fl" id="rgEmail" type="email">
+   <label class="fl">${t("password")} *</label><input class="fl" id="rgPw" type="password">
+   <label class="fl">${t("pwd2")} *</label><input class="fl" id="rgPw2" type="password">
+   <label class="fl">${t("selectOrgSite")} *</label><select class="fl" id="rgSite">${sites}</select>
+   <p class="form-err" id="rgErr" hidden></p>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="doRegister()">${t("register")}</button></div>`);
+}
+function doRegister(){
+  const name=$("#rgName").value.trim(), phone=$("#rgPhone").value.trim(),
+    email=$("#rgEmail").value.trim().toLowerCase(), pw=$("#rgPw").value,
+    pw2=$("#rgPw2").value, siteId=$("#rgSite").value;
+  const err=$("#rgErr");
+  const fail=m=>{err.textContent=m;err.hidden=false};
+  if(!name||!phone||!email||!pw)return fail(t("required"));
+  if(pw!==pw2)return fail(t("pwdMismatch"));
+  if(db.users.some(u=>u.email.toLowerCase()===email))return fail(t("emailTaken"));
+  const salt=uid();
+  const u={id:uid(),role:"worker",name:{en:name,bn:name},email,phone,designation:{en:"Worker",bn:"শ্রমিক"},
+    siteId,salt,passHash:hashPw(pw,salt),active:true,createdAt:nowISO(),lastLogin:nowISO()};
+  db.users.push(u); logAct(u.id,"register",""); saveDb();
+  localStorage.setItem(SESSION_KEY,u.id);
+  state.user=u; closeModal(); state.route="home"; location.hash="#/home"; render();
+  toast(t("savedOk"),"ok");
+}
+function resetDemoAsk(){ confirmBox(t("resetConfirm"),t("resetDemo"),()=>{ localStorage.removeItem(DB_KEY);
+  localStorage.removeItem(SESSION_KEY); boot(); }) }
+
+/* ---------- session ---------- */
+function restoreSession(){ const id=localStorage.getItem(SESSION_KEY);
+  if(!id)return false; const u=findU(id); if(!u||!u.active)return false; state.user=u; return true }
+</script>
+
+<script>
+/* ============================================================
+   WorkShield BD — WORKER pages
+   ============================================================ */
+
+/* ---------- shared helpers ---------- */
+function badge(txt,cls){ return `<span class="badge ${cls}">${esc(txt)}</span>` }
+const ST_BADGE={pending:["pending","warn"],approved:["approved","ok"],rejected:["rejected","danger"],
+ present:["present","ok"],absent:["absent","danger"],late:["late","warn"],
+ open:["open","danger"],in_progress:["in_progress","info"],resolved:["resolved","ok"],
+ verified:["verified","ok"],reopened:["reopened","danger"],submitted:["submitted","warn"],
+ in_review:["in_review","info"],recorded:["recorded","info"],acknowledged:["acknowledged","ok"]};
+function stBadge(st){ const m=ST_BADGE[st]||[st,"gray"]; return badge(t(m[0]),m[1]) }
+function prioPill(p){ return `<span class="prio ${p}">${t("prio_"+p)}</span>` }
+
+function photoFromFile(file,cb){
+  const rd=new FileReader();
+  rd.onload=e=>{ const img=new Image(); img.onload=()=>{
+    const mx=640,sc=Math.min(1,mx/Math.max(img.width,img.height));
+    const c=document.createElement("canvas");
+    c.width=Math.round(img.width*sc); c.height=Math.round(img.height*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    cb(c.toDataURL("image/jpeg",.72)) };
+    img.src=e.target.result };
+  rd.readAsDataURL(file) }
+
+function kpi(cls,icn,val,label){ return `<div class="kpi ${cls}"><span class="kic">${ic(icn)}</span>
+  <div><div class="kv">${val}</div><div class="kl">${esc(label)}</div></div></div>` }
+
+/* ---------- WORKER HOME ---------- */
+function pgWorkerHome(){
+  const u=state.user, ym=periodOf(todayStr());
+  const calc=calcWage(u.id,ym);
+  const site=userSite(u);
+  const todayAtt=db.attendance.find(a=>a.workerId===u.id&&a.date===todayStr());
+  const last14=[...Array(14)].map((_,i)=>{ const d=new Date(Date.now()-(13-i)*86400000),ds=dStr(d);
+    const rec=db.attendance.find(a=>a.workerId===u.id&&a.date===ds&&a.status==="approved");
+    return {label:ds.slice(8),value:rec?Math.round(rec.hours):0,color:"#0e7490",disp:rec?rec.hours.toFixed(1):"—"} });
+  const pendOT=db.ot.filter(o=>o.workerId===u.id&&o.status==="pending").length;
+  const unAck=db.payments.filter(p=>p.workerId===u.id&&!p.workerAckAt).length;
+  const openDisc=db.payments.filter(p=>p.workerId===u.id&&p.discrepancy&&p.discrepancy.status==="open").length;
+  const ag=activeAgreement(u.id); const pendAg=db.agreements.find(a=>a.workerId===u.id&&a.status==="pending");
+  const myHaz=db.hazards.filter(h=>h.reporterId===u.id&&["open","in_progress","reopened"].includes(h.status));
+  const siteCodeV=site?siteCode(site.id,todayStr()):"----";
+
+  const checkCard = !ag ? `<div class="card mb"><div class="empty">
+    <div class="eic">${ic("doc")}</div><b>${pendAg?t("agreementPending"):t("noAgreement")}</b>
+    <p class="small muted">${pendAg?`<a href="#/agreements">${t("agreements")} →</a>`:t("regHint")}</p></div></div>` : `
+  <div class="card mb">
+    <h3>${ic("clock")} ${t("attendanceToday")} <span class="muted small" style="font-weight:500">${site?esc(L(site.name)):""}</span></h3>
+    ${(todayAtt&&todayAtt.checkIn)?
+      (todayAtt.checkOut?
+        `<div class="spread"><span class="b">${t("present")} ✓</span>
+          <span class="muted">${t("checkinT")} ${fmtTime(todayAtt.checkIn)} · ${t("checkoutT")} ${fmtTime(todayAtt.checkOut)}</span>
+          <span class="badge ok">${t("hoursToday")}: ${digitLocal(todayAtt.hours.toFixed(1))}</span></div>` :
+        `<div class="spread"><div><span class="badge ok">${t("checkedInAt")} ${fmtTime(todayAtt.checkIn)}</span>
+          <span class="muted small" style="margin-left:8px">${t("notCheckedOut")}</span></div>
+          <button class="btn accent sm" onclick="workerCheck(false)">${t("checkOut")}</button></div>`)
+      :`<div class="grid g2">
+        <div><label class="fl">${t("siteCode")} <span class="tiny muted">(${t("simLabel")}: QR)</span></label>
+          <input class="fl" id="attCode" inputmode="numeric" placeholder="0000">
+          <button class="btn primary mt-s" onclick="workerCheck(true)">${t("checkIn")}</button></div>
+        <div class="muted small" style="align-self:end">
+          <p>${t("siteCodeHint")}</p>
+          <button class="link-btn small" onclick="revealCode('${siteCodeV}')">${t("showSiteCode")}</button>
+        </div></div>`}
+  </div>`;
+
+  return `<div class="grid g4 mb">${kpi("ok","check",digitLocal(calc.days),t("myDays"))}
+    ${kpi("brand","clock",digitLocal(calc.hours.toFixed(0)),t("myHours"))}
+    ${kpi("info","clock",digitLocal(calc.otHours.toFixed(0)),t("myOT"))}
+    ${kpi("purple","money",money(calc.total),t("runningWage"))}</div>
+  ${checkCard}
+  ${(pendAg||pendOT||unAck||openDisc)?`<div class="card mb" style="border-left:4px solid var(--accent)">
+    <h3>${ic("flag")} ${t("pendingItems")}</h3>
+    <ul class="small" style="margin-left:18px;line-height:2">
+    ${pendAg?`<li><a href="#/agreements">${t("agreementPending")}</a></li>`:""}
+    ${pendOT?`<li>${t("otPending",{n:digitLocal(pendOT)})} — <a href="#/overtime">${t("view")}</a></li>`:""}
+    ${unAck?`<li><a href="#/wages">${t("ackBtn")} — ${digitLocal(unAck)}</a></li>`:""}
+    ${openDisc?`<li><a href="#/wages" style="color:var(--danger);font-weight:700">${t("discDetected")} (${digitLocal(openDisc)})</a></li>`:""}
+    </ul></div>`:""}
+  <div class="grid g2">
+    <div class="card"><h3>${ic("chart")} ${t("days14")}</h3>${chBar(last14,{label:t("days14"),skipZero:true})}</div>
+    <div class="card"><h3>${ic("warn")} ${t("hazards")} — ${t("mine")}</h3>
+      ${myHaz.length?myHaz.map(h=>hazardRow(h)).join(""):`<div class="empty"><div class="eic">${ic("shield")}</div><b>${t("noHazards")}</b></div>`}
+    </div>
+  </div>`;
+}
+function revealCode(code){ toast("🔑 "+t("siteCode")+": "+digitLocal(code),"ok") }
+function workerCheck(isIn){
+  const u=state.user, site=userSite(u); if(!site)return;
+  const codeInput=$("#attCode");
+  if(codeInput){ const code=codeInput.value.trim();
+    if(code!==siteCode(site.id,todayStr())){ toast("ভুল সাইট কোড / wrong site code","err"); return } }
+  const now=new Date(); const tm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const ds=todayStr();
+  let rec=db.attendance.find(a=>a.workerId===u.id&&a.date===ds);
+  if(rec&&!rec.checkIn){ rec.checkIn=tm; rec.late=(tm>"09:15");
+    notifyEmployersOfSite(site.orgId,u);
+    logAct(u.id,"checkin",ds+" "+tm); saveDb(); render();
+    toast(t("checkIn")+" ✓ "+fmtTime(tm),"ok");
+  } else if(!rec){ rec={id:uid(),workerId:u.id,siteId:site.id,date:ds,checkIn:tm,checkOut:null,hours:0,
+    late:(tm>"09:15"),source:"pin",status:"pending",approvedBy:null,approvedAt:null};
+    db.attendance.push(rec);
+    notifyEmployersOfSite(site.orgId,u);
+    logAct(u.id,"checkin",ds+" "+tm); saveDb(); render();
+    toast(t("checkIn")+" ✓ "+fmtTime(tm),"ok");
+  } else if(!rec.checkOut){ rec.checkOut=tm;
+    rec.hours=+hoursBetween(rec.checkIn,rec.checkOut).toFixed(2); saveDb(); render();
+    toast(t("checkOut")+" ✓ "+digitLocal(rec.hours.toFixed(1))+"h","ok");
+  }
+}
+function notifyEmployersOfSite(orgId,u){ db.users.filter(e=>e.role==="employer"&&e.orgId===orgId)
+  .forEach(e=>notify(e.id,t("notifComplaintNew"),L(u.name)+" — "+t("attendance"),"approvals")) }
+
+/* ---------- attendance list ---------- */
+function pgWorkerAttendance(){
+  const u=state.user, ym=periodOf(todayStr());
+  const rows=db.attendance.filter(a=>a.workerId===u.id&&a.date.startsWith(ym))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="card"><div class="spread"><h3>${ic("clock")} ${t("attDetail")} — ${periodLabel(ym)}</h3>
+    <button class="btn ghost sm" onclick="exportAttCsv()">${t("exportCsv")}</button></div>
+    ${rows.length?`<div class="tblwrap mt-s"><table class="tbl">
+    <thead><tr><th>${t("date")}</th><th>${t("checkinT")}</th><th>${t("checkoutT")}</th><th>${t("hours")}</th><th>${t("status")}</th></tr></thead>
+    <tbody>${rows.map(a=>`<tr><td class="b">${fmtDate(a.date)}</td><td>${fmtTime(a.checkIn)}</td><td>${fmtTime(a.checkOut)}</td>
+      <td class="num">${digitLocal(a.hours?a.hours.toFixed(1):"—")}</td>
+      <td>${a.late&&a.status!=="rejected"?stBadge("late"):""} ${stBadge(a.status)}${a.status==="rejected"&&a.rejectReason?`<div class="tiny muted">${esc(L(a.rejectReason))}</div>`:""}</td></tr>`).join("")}
+    </tbody></table></div>`
+    :`<div class="empty"><div class="eic">${ic("clock")}</div><b>${t("noRecords")}</b></div>`}
+    <p class="tiny muted mt-s">${t("siteCodeHint")}</p></div>`;
+}
+function exportAttCsv(){
+  const u=state.user, rows=db.attendance.filter(a=>a.workerId===u.id).sort((a,b)=>a.date.localeCompare(b.date));
+  const csv="date,check_in,check_out,hours,status\n"+rows.map(a=>[a.date,a.checkIn||"",a.checkOut||"",a.hours||0,a.status].join(",")).join("\n");
+  downloadCsv(csv,"attendance.csv") }
+function downloadCsv(csv,name){ const b=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; a.click() }
+
+/* ---------- overtime ---------- */
+function pgWorkerOvertime(){
+  const u=state.user;
+  const rows=db.ot.filter(o=>o.workerId===u.id).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="grid g2">
+  <div class="card"><h3>${ic("plus")} ${t("otNew")}</h3>
+    <label class="fl">${t("date")} *</label><input class="fl" id="otDate" type="date" value="${todayStr()}">
+    <label class="fl">${t("otHours")} *</label><input class="fl" id="otHours" type="number" min="0.5" max="6" step="0.5" value="2">
+    <label class="fl">${t("reason")} *</label><textarea class="fl" id="otReason" rows="3"></textarea>
+    <button class="btn primary block mt" onclick="submitOT()">${t("submit")}</button></div>
+  <div class="card"><h3>${ic("clock")} ${t("otReqTitle")}</h3>
+    ${rows.length?`<div class="tblwrap"><table class="tbl"><thead>
+      <tr><th>${t("date")}</th><th>${t("hours")}</th><th>${t("reason")}</th><th>${t("status")}</th></tr></thead>
+      <tbody>${rows.map(o=>`<tr><td class="b">${fmtDate(o.date)}</td><td class="num">${digitLocal(o.hours)}</td>
+      <td class="t7">${esc(L(o.reason))}</td><td>${stBadge(o.status)}</td></tr>`).join("")}</tbody></table></div>`
+    :`<div class="empty"><div class="eic">${ic("clock")}</div><b>${t("noRecords")}</b></div>`}</div></div>`;
+}
+function submitOT(){
+  const u=state.user, d=$("#otDate").value, h=parseFloat($("#otHours").value), r=$("#otReason").value.trim();
+  if(!d||!(h>0)||!r){ toast(t("required"),"err"); return }
+  db.ot.push({id:uid(),workerId:u.id,date:d,hours:h,reason:{en:r,bn:r},status:"pending",createdAt:nowISO()});
+  const emp=db.users.filter(e=>e.role==="employer"&&e.orgId===(userSite(u)||{}).orgId);
+  emp.forEach(e=>notify(e.id,t("otNew"),L(u.name)+" — "+h+"h","approvals"));
+  logAct(u.id,"ot_request",""); saveDb(); render(); toast(t("savedOk"),"ok");
+}
+
+/* ---------- wages ---------- */
+function pgWorkerWages(){
+  const u=state.user, ym=periodOf(todayStr());
+  const calc=calcWage(u.id,ym), ag=activeAgreement(u.id);
+  const pays=db.payments.filter(p=>p.workerId===u.id).sort((a,b)=>b.period.localeCompare(a.period));
+  return `<div class="card mb">
+    <div class="spread"><h3>${ic("money")} ${t("calcWage")} — ${periodLabel(ym)}</h3>
+      ${badge(t("approved"),"brand")}</div>
+    ${ag?`<div class="row mt-s small muted">
+      ${badge(L(ag.wageType==="daily"?t("dailyRate"):ag.wageType==="hourly"?t("hourlyRate"):t("monthlyRate")),"brand")}
+      <span>${money(ag.rate)}${ag.wageType==="daily"?" /"+t("date"):""} · OT ${digitLocal(ag.otMultiplier)}x</span></div>`
+      :`<p class="muted small mt-s">${t("noAgreement")}</p>`}
+    <div class="grid g3 mt">
+      <div class="card pad-s center"><b style="font-size:19px">${money(calc.base)}</b><div class="tiny muted">${t("basePay")}</div>
+        <div class="tiny muted">${digitLocal(calc.days)} ${t("days")} · ${digitLocal(calc.hours.toFixed(0))}h</div></div>
+      <div class="card pad-s center"><b style="font-size:19px">${money(calc.otPay)}</b><div class="tiny muted">${t("otPay")}</div>
+        <div class="tiny muted">${digitLocal(calc.otHours)}h OT</div></div>
+      <div class="card pad-s center" style="border:2px solid var(--brand)"><b style="font-size:19px;color:var(--brand)">${money(calc.total)}</b>
+        <div class="tiny muted">${t("total")}</div></div>
+    </div></div>
+  <div class="card"><h3>${ic("doc")} ${t("payHistory")}</h3>
+    ${pays.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
+      <th>${t("period")}</th><th>${t("calcWage")}</th><th>${t("amount")} (${t("paid")})</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
+      <tbody>${pays.map(p=>{
+        const disc=p.discrepancy&&p.discrepancy.status==="open";
+        return `<tr><td class="b">${periodLabel(p.period)}</td>
+        <td class="num">${money(p.calcTotal)}</td>
+        <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(p.actualAmount)}</td>
+        <td>${stBadge(p.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
+        <td><div class="row" style="gap:6px">
+          <button class="btn ghost sm" onclick="printSlip('${p.id}')">${ic("print")} ${t("slip")}</button>
+          ${!p.workerAckAt?`<button class="btn ok sm" onclick="ackPay('${p.id}')">${t("ackBtn")}</button>`:""}
+          ${disc?`<button class="btn danger sm" onclick="discToComplaint('${p.id}')">${t("reportComplaint")}</button>`:""}
+        </div></td></tr>`}).join("")}</tbody></table></div>`
+    :`<div class="empty"><div class="eic">${ic("money")}</div><b>${t("noRecords")}</b></div>`}
+    <p class="tiny muted mt-s">${t("pdfHint")}</p></div>`;
+}
+function ackPay(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
+  p.workerAckAt=nowISO(); p.status="acknowledged";
+  const emp=findU(p.employerId); if(emp)notify(emp.id,t("notifPayAck"),L(findU(p.workerId).name)+", "+periodLabel(p.period),"payroll");
+  saveDb(); render(); toast(t("savedOk"),"ok") }
+function discToComplaint(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
+  const w=findU(p.workerId);
+  openModal(`<h3>${t("reportComplaint")}</h3>
+   <p class="small muted">${t("discDetected")} — ${t("discAmount")}: <b style="color:var(--danger)">${money(Math.abs(p.discrepancy.diff))}</b> (${digitLocal(Math.abs(p.discrepancy.percent))}%)</p>
+   <label class="fl">${t("subject")} *</label><input class="fl" id="dcSub" value="${esc(periodLabel(p.period)+" "+t("ccat_wage"))}">
+   <label class="fl">${t("description")} *</label><textarea class="fl" id="dcBody" rows="4">${esc(t("discFlagged")+" — "+periodLabel(p.period)+": calc "+money(p.calcTotal)+", paid "+money(p.actualAmount))}</textarea>
+   <label class="chk"><input type="checkbox" id="dcConf" checked> ${t("confidential")}</label>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn danger" onclick="submitComplaintModal('wage','${p.period}')">${t("submit")}</button></div>`);
+  window._dcPay=id;
+}
+function submitComplaintModal(cat,payRef){
+  const u=state.user, sub=$("#dcSub").value.trim(), body=$("#dcBody").value.trim(),
+    conf=$("#dcConf")?$("#dcConf").checked:false;
+  if(!sub||!body){ toast(t("required"),"err"); return }
+  db.complaints.push({id:uid(),workerId:u.id,siteId:u.siteId||"site1",category:cat,subject:{en:sub,bn:sub},
+    description:{en:body,bn:body},confidential:conf,status:"submitted",createdAt:nowISO(),escalated:false,responses:[]});
+  const admin=db.users.find(x=>x.role==="admin"); if(admin&&conf)notify(admin.id,t("notifComplaintNew"),sub,"complaints");
+  logAct(u.id,"complaint_submit",sub); saveDb(); closeModal();
+  if(location.hash!=="#/complaints")location.hash="#/complaints"; else render();
+  toast(t("savedOk"),"ok");
+}
+
+/* ---------- salary slip (print → PDF) ---------- */
+function printSlip(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
+  const w=findU(p.workerId), ag={}; const site=userSite(w);
+  $("#printArea").innerHTML=`<div class="slip">
+   <h2>${t("appName")} — ${t("slip")}</h2>
+   <div class="sub">${t("payHistory")} · ${periodLabel(p.period)}</div>
+   <table><tr><td>${t("name")}</td><td><b>${esc(L(w.name))}</b></td><td>${t("worksite")}</td><td>${esc(site?L(site.name):"—")}</td></tr>
+   <tr><td>${t("phone")}</td><td>${esc(w.phone)}</td><td>${t("method")}</td><td>${t(p.method)}</td></tr></table>
+   <table>
+   <tr><td>${t("basePay")}</td><td class="num">${money(p.calcBase)}</td></tr>
+   <tr><td>${t("otPay")}</td><td class="num">${money(p.calcOt)}</td></tr>
+   <tr class="tot"><td>${t("calcWage")} (${t("total")})</td><td class="num">${money(p.calcTotal)}</td></tr>
+   <tr><td>${t("actualAmount")}</td><td class="num">${money(p.actualAmount)}</td></tr>
+   ${p.discrepancy?`<tr><td style="color:#b91c1c"><b>${t("discAmount")}</b></td><td class="num" style="color:#b91c1c"><b>${money(p.discrepancy.diff)}</b></td></tr>`:""}
+   </table>
+   <p class="ft">${t("hdrNotes")} · ${t("appName")} · ${digitLocal(dStr(new Date()))}</p></div>`;
+  window.print();
+}
+
+/* ---------- hazards ---------- */
+function hazardRow(h){ const rep=findU(h.reporterId), site=findSite(h.siteId);
+  return `<div class="card pad-s mb-s" style="border-left:4px solid var(--${h.priority==="critical"?"danger":h.priority==="high"?"danger":h.priority==="medium"?"warn":"ok"})">
+   <div class="spread"><div><b>${esc(L(site?site.name:{}))}</b> · ${esc(t("cat_"+h.category))}
+     <div class="tiny muted">${esc(L(h.description)).slice(0,90)}…</div></div>
+   <div class="row" style="gap:6px">${prioPill(h.priority)} ${stBadge(h.status)}</div></div>
+   <div class="row mt-s" style="justify-content:flex-end"><button class="btn soft sm" onclick="hazardDetail('${h.id}')">${t("details")}</button></div></div>` }
+
+function pgWorkerHazards(){
+  const u=state.user;
+  const mine=db.hazards.filter(h=>h.reporterId===u.id||h.siteId===u.siteId).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  return `<div class="card mb"><div class="spread"><h3>${ic("warn")} ${t("hazards")}</h3>
+    <button class="btn accent" onclick="hazardNew()">${ic("plus")} ${t("hazardNew")}</button></div>
+    <p class="tiny muted">${t("hazardRuleHint")} · ${t("hdrNotes")}</p></div>
+    ${mine.length?mine.map(hazardRow).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("shield")}</div><b>${t("noHazards")}</b><p class="small">${t("noHazardsSub")}</p></div></div>`}`;
+}
+function hazardNew(preset){
+  const u=state.user; const sites=mySites();
+  const sOpts=(state.user.role==="worker"?
+    [userSite(u)].filter(Boolean):(sites.length?sites:db.sites))
+    .map(s=>`<option value="${s.id}">${esc(L(s.name))}</option>`).join("");
+  openModal(`<h3>${ic("warn")} ${t("hazardNew")}</h3>
+   <label class="fl">${t("worksite")} *</label><select class="fl" id="hzSite">${sOpts}</select>
+   <label class="fl">${t("category")} *</label><select class="fl" id="hzCat">${CATS.map(c=>`<option value="${c}" ${preset&&preset.cat===c?"selected":""}>${t("cat_"+c)}</option>`).join("")}</select>
+   <label class="fl">${t("severity")} *</label><select class="fl" id="hzSev">
+     ${["minor","serious","imminent"].map(s=>`<option value="${s}" ${preset&&preset.sev===s?"selected":""}>${t("sev_"+s)}</option>`).join("")}</select>
+   <div class="card pad-s mt-s" style="background:var(--bg)"><b class="small" id="hzPrioOut">—</b></div>
+   <label class="fl">${t("description")} *</label><textarea class="fl" id="hzDesc" rows="3">${preset?esc(preset.desc):""}</textarea>
+   <label class="fl">${t("photo")} <span class="tiny muted">(${t("photoOptional")})</span></label>
+   <input class="fl" type="file" id="hzPhoto" accept="image/*" capture="environment" onchange="hazardPhotoPick(this)">
+   <div id="hzPrev" class="mt-s"></div>
+   <p class="form-err" id="hzErr" hidden></p>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="submitHazard()">${t("submit")}</button></div>`);
+  window._hzPhoto=null;
+  $("#hzCat").onchange=$("#hzSev").onchange=hazardPreviewUpd; hazardPreviewUpd();
+}
+function hazardPreviewUpd(){ const cat=$("#hzCat").value, sev=$("#hzSev").value, cl=classifyHazard(cat,sev);
+  $("#hzPrioOut").innerHTML=prioPill(cl.priority)+" <span class='tiny muted'>"+esc(cl.reason)+"</span>" }
+function hazardPhotoPick(inp){ if(!inp.files||!inp.files[0])return;
+  photoFromFile(inp.files[0],d=>{ window._hzPhoto=d;
+    $("#hzPrev").innerHTML=`<div class="photo"><img src="${d}" alt="hazard photo preview"></div>` }) }
+function submitHazard(){
+  const u=state.user, siteId=$("#hzSite").value, cat=$("#hzCat").value, sev=$("#hzSev").value, desc=$("#hzDesc").value.trim();
+  if(!desc){ const e=$("#hzErr"); e.textContent=t("required"); e.hidden=false; return }
+  const cl=classifyHazard(cat,sev);
+  const h={id:uid(),siteId,reporterId:u.id,category:cat,severity:sev,description:{en:desc,bn:desc},
+    photo:window._hzPhoto||null,priority:cl.priority,
+    autoReason:{en:"Rule-based auto-classification: "+cat+" + "+sev+" → "+cl.priority,bn:cl.reason},
+    status:"open",createdAt:nowISO(),timeline:[{at:nowISO(),actorId:u.id,action:"reported",note:""}]};
+  db.hazards.push(h);
+  const site=findSite(siteId);
+  if(site&&site.officerId)notify(site.officerId,t("notifHazardAssigned"),L(site.name)+" — "+t("prio_"+cl.priority),"hazards");
+  db.users.filter(x=>x.role==="admin").forEach(a=>notify(a.id,t("notifHazardAssigned"),L(site?site.name:{}),"hazards"));
+  logAct(u.id,"hazard_report",cat+"/"+sev); saveDb(); closeModal(); render(); toast(t("savedOk")+" — "+t("prio_"+cl.priority),"ok");
+}
+function hazardDetail(id){
+  const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  const rep=findU(h.reporterId), site=findSite(h.siteId), off=site?findU(site.officerId):null;
+  const TL={reported:["reported","warn"],in_progress:["in_progress","info"],resolved:["resolved","ok"],
+    verified:["verified","ok"],reopened:["reopened","danger"]};
+  const isWorkerOwner=state.user.role==="worker"&&h.reporterId===state.user.id;
+  const canResolve=["officer","admin"].includes(state.user.role);
+  const isWorkerAny=state.user.role==="worker";
+  const actBtns=[];
+  if(canResolve&&h.status==="open")actBtns.push(`<button class="btn primary sm" onclick="hazardTake('${h.id}')">${t("take")}</button>`);
+  if(canResolve&&(h.status==="open"||h.status==="in_progress"||h.status==="reopened"))
+    actBtns.push(`<button class="btn ok sm" onclick="hazardResolveForm('${h.id}')">${t("resolve")}</button>`);
+  if(isWorkerOwner&&(h.status==="resolved"))
+    actBtns.push(`<button class="btn ok sm" onclick="hazardVerify('${h.id}',true)">${t("verify")}</button>`,
+      `<button class="btn danger sm" onclick="hazardVerify('${h.id}',false)">${t("reopen")}</button>`);
+  openModal(`<h3>${ic("warn")} ${esc(t("cat_"+h.category))} — ${esc(site?L(site.name):"")}</h3>
+   <div class="row mb-s">${prioPill(h.priority)} ${stBadge(h.status)} ${badge(t("sev_"+h.severity),"gray")}
+   ${h.photo?badge(t("photo"),"info"):""}</div>
+   <p class="small" style="line-height:1.7">${esc(L(h.description))}</p>
+   <p class="tiny muted">${t("autoClassified",{}).split(":")[0]}: ${esc(h.autoReason[state.lang]||"")}</p>
+   ${h.photo?`<div class="photo mt-s"><img src="${h.photo}" alt="hazard evidence"></div>`:""}
+   ${off?`<p class="tiny muted mt-s">${t("assignedTo")}: ${esc(L(off.name))}</p>`:""}
+   <hr class="soft"><b class="small">${t("timeline")}</b>
+   <ul class="timeline">${h.timeline.map(e=>{ const a=findU(e.actorId);
+     return `<li><div class="tt">${t(TL[e.action]?TL[e.action][0]:e.action)} <span class="tiny muted">${t("by")} ${esc(a?L(a.name):"—")}</span></div>
+     ${e.note?`<div class="small muted">${esc(L(e.note))}</div>`:""}<div class="tm">${fmtDT(e.at)}</div></li>` }).join("")}
+   </ul>
+   ${actBtns.length?`<div class="mx">${actBtns.join("")}</div>`:
+     (h.status==="verified"?`<div class="mx"><span class="badge ok">${t("verified")}</span></div>`:"")}`,true);
+}
+function hazardTake(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  h.status="in_progress"; h.assigneeId=state.user.id;
+  h.timeline.push({at:nowISO(),actorId:state.user.id,action:"in_progress",note:""});
+  notify(h.reporterId,t("notifHazardUpdate"),t("in_progress"),"hazards"); saveDb(); closeModal(); render() }
+function hazardResolveForm(id){ openModal(`<h3>${t("correctiveAction")}</h3>
+   <label class="fl">${t("actionNote")} *</label><textarea class="fl" id="hrNote" rows="3"></textarea>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn ok" onclick="hazardResolve('${id}')">${t("resolve")}</button></div>`);
+  window._hrId=id }
+function hazardResolve(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  const note=$("#hrNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  h.status="resolved";
+  h.timeline.push({at:nowISO(),actorId:state.user.id,action:"resolved",note:{en:note,bn:note}});
+  notify(h.reporterId,t("notifHazardUpdate"),t("resolve")+" ✓","hazards"); logAct(state.user.id,"hazard_resolve",id);
+  saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
+function hazardVerify(id,ok){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  if(ok){ h.status="verified";
+    h.timeline.push({at:nowISO(),actorId:state.user.id,action:"verified",note:""});
+    toast(t("savedOk"),"ok");
+  } else { openModal(`<h3>${t("reopen")}</h3>
+    <label class="fl">${t("reopenReason")} *</label><textarea class="fl" id="hroNote" rows="3"></textarea>
+    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+    <button class="btn danger" onclick="hazardReopen('${id}')">${t("reopen")}</button></div>`);
+    return }
+  saveDb(); closeModal(); render() }
+function hazardReopen(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
+  const note=$("#hroNote").value.trim(); if(!note){ toast(t("required"),"err"); return }
+  h.status="reopened";
+  h.timeline.push({at:nowISO(),actorId:state.user.id,action:"reopened",note:{en:note,bn:note}});
+  const site=findSite(h.siteId); if(site&&site.officerId)notify(site.officerId,t("notifHazardUpdate"),t("reopened"),"hazards");
+  saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
+
+/* ---------- complaints ---------- */
+function pgWorkerComplaints(){
+  const u=state.user;
+  const rows=db.complaints.filter(c=>c.workerId===u.id).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  return `<div class="card mb"><div class="spread"><h3>${ic("chat")} ${t("complaints")}</h3>
+    <button class="btn primary" onclick="complaintNew()">${ic("plus")} ${t("complaintNew")}</button></div>
+    <p class="tiny muted">${t("slaNote")}</p></div>
+    ${rows.length?rows.map(c=>complaintRow(c)).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("chat")}</div><b>${t("noRecords")}</b></div></div>`}`;
+}
+function complaintRow(c){ const w=findU(c.workerId), site=findSite(c.siteId);
+  return `<div class="card pad-s mb-s" style="border-left:4px solid ${c.escalated?"var(--danger)":"var(--brand)"}">
+   <div class="spread"><div><b>${esc(L(c.subject))}</b> <span class="tiny muted">· ${t("ccat_"+c.category)}</span>
+     <div class="tiny muted">${site?esc(L(site.name)):""} · ${ago(c.createdAt)}</div></div>
+   <div class="row" style="gap:6px">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""}</div></div>
+   <div class="row mt-s" style="justify-content:flex-end"><button class="btn soft sm" onclick="complaintDetail('${c.id}')">${t("details")}</button></div></div>` }
+function complaintNew(preset){
+  const u=state.user;
+  openModal(`<h3>${t("complaintNew")}</h3>
+   <label class="fl">${t("complaintCat")} *</label><select class="fl" id="cmCat">
+     ${["wage","safety","harass","other"].map(c=>`<option value="${c}" ${preset&&preset.cat===c?"selected":""}>${t("ccat_"+c)}</option>`).join("")}</select>
+   <label class="fl">${t("subject")} *</label><input class="fl" id="cmSub" value="${preset?esc(preset.sub||""):""}">
+   <label class="fl">${t("description")} *</label><textarea class="fl" id="cmBody" rows="4">${preset?esc(preset.body||""):""}</textarea>
+   <label class="chk"><input type="checkbox" id="cmConf"> ${t("confidential")}</label>
+   <p class="tiny muted">${t("slaNote")}</p>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="submitComplaint()">${t("submit")}</button></div>`);
+}
+function submitComplaint(){
+  const u=state.user, cat=$("#cmCat").value, sub=$("#cmSub").value.trim(), body=$("#cmBody").value.trim(),
+    conf=$("#cmConf").checked;
+  if(!sub||!body){ toast(t("required"),"err"); return }
+  const c={id:uid(),workerId:u.id,siteId:u.siteId||((userSite(u)||{}).id)||"site1",category:cat,
+    subject:{en:sub,bn:sub},description:{en:body,bn:body},confidential:conf,status:"submitted",
+    createdAt:nowISO(),escalated:false,responses:[]};
+  db.complaints.push(c);
+  const admins=db.users.filter(x=>x.role==="admin");
+  if(conf){ admins.forEach(a=>notify(a.id,t("notifComplaintNew"),sub,"complaints")) }
+  else{ const site=findSite(c.siteId);
+    db.users.filter(x=>x.role==="employer"&&x.orgId===(site?site.orgId:null))
+      .forEach(e=>notify(e.id,t("notifComplaintNew"),sub,"complaints"));
+    admins.forEach(a=>notify(a.id,t("notifComplaintNew"),sub,"complaints")) }
+  logAct(u.id,"complaint_submit",sub); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function complaintDetail(id){
+  const c=db.complaints.find(x=>x.id===id); if(!c)return;
+  const w=findU(c.workerId), site=findSite(c.siteId);
+  const canRespond=["employer","admin","officer"].includes(state.user.role);
+  const isOwner=state.user.id===c.workerId;
+  const respHtml=c.responses.map(r=>{ const a=findU(r.byId);
+    return `<div class="card pad-s mb-s" style="background:var(--bg)">
+     <b class="small">${esc(a?L(a.name):"—")} <span class="tiny muted">(${t("role_"+r.byRole)})</span></b>
+     <p class="small">${esc(L(r.text))}</p><div class="tiny muted">${fmtDT(r.at)}</div></div>`}).join("");
+  const closable=["employer","admin"].includes(state.user.role)&&["submitted","in_review","reopened"].includes(c.status);
+  openModal(`<h3>${ic("chat")} ${esc(L(c.subject))}</h3>
+   <div class="row mb-s">${stBadge(c.status)} ${c.escalated?badge(t("escalated"),"danger"):""} ${c.confidential?badge(t("confidentialBadge"),"purple"):""} ${badge(t("ccat_"+c.category),"gray")}</div>
+   <p class="small" style="line-height:1.7">${esc(L(c.description))}</p>
+   <p class="tiny muted mt-s">${t("reportedBy")}: ${esc(w?L(w.name):"—")} · ${site?esc(L(site.name)):""} · ${fmtDT(c.createdAt)}</p>
+   ${c.escalated?`<p class="small" style="color:var(--danger);font-weight:700">${ic("flag")} ${t("slaBreached")}</p>`:""}
+   <hr class="soft"><b class="small">${t("responses")}</b>
+   ${respHtml||`<p class="muted small">${t("noRecords")}</p>`}
+   ${canRespond?`<label class="fl">${t("respond")}</label><textarea class="fl" id="crText" rows="3"></textarea>
+     <div class="mx">${closable?`<button class="btn ok" onclick="complaintRespond('${c.id}',true)">${t("resolve")}</button>`:""}
+     <button class="btn primary" onclick="complaintRespond('${c.id}',false)">${t("respond")}</button></div>`:""}
+   ${isOwner&&c.status==="resolved"?`<div class="mx"><button class="btn danger" onclick="complaintReopen('${c.id}')">${t("reopen")}</button></div>`:""}`,true);
+}
+function complaintRespond(id,alsoResolve){
+  const c=db.complaints.find(x=>x.id===id); if(!c)return;
+  const txt=$("#crText").value.trim(); if(!txt){ toast(t("required"),"err"); return }
+  c.responses.push({at:nowISO(),byId:state.user.id,byRole:state.user.role,text:{en:txt,bn:txt}});
+  if(alsoResolve)c.status="resolved";
+  else if(c.status==="submitted")c.status="in_review";
+  notify(c.workerId,alsoResolve?t("notifComplaintResp")+" ✓":t("notifComplaintResp"),L(c.subject),"complaints");
+  logAct(state.user.id,"complaint_respond",L(c.subject)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function complaintReopen(id){ const c=db.complaints.find(x=>x.id===id); if(!c)return;
+  c.status="reopened"; saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
+
+/* ---------- profile (all roles) ---------- */
+function pgProfile(){
+  const u=state.user, site=userSite(u);
+  const ag=u.role==="worker"?activeAgreement(u.id):null;
+  return `<div class="grid g2">
+  <div class="card"><h3>${ic("users")} ${t("profile")}</h3>
+    <div class="row" style="gap:14px"><span class="avatar" style="width:56px;height:56px;font-size:20px">${esc(initials(L(u.name)))}</span>
+    <div><b style="font-size:17px">${esc(L(u.name))}</b><div class="muted small">${t("role_"+u.role)}</div>
+    <div class="tiny muted">${esc(u.designation?L(u.designation):"")}</div></div></div>
+    <hr class="soft">
+    <div class="small"><b>${t("email")}:</b> ${esc(u.email)}</div>
+    <div class="small mt-s"><b>${t("phone")}:</b> ${esc(u.phone)}</div>
+    ${site?`<div class="small mt-s"><b>${t("worksite")}:</b> ${esc(L(site.name))}</div>`:""}
+    ${u.orgId?`<div class="small mt-s"><b>${t("org")}:</b> ${esc(L(findOrg(u.orgId).name))}</div>`:""}
+    <div class="small mt-s"><b>${t("lastLogin")}:</b> ${u.lastLogin?fmtDT(u.lastLogin):t("never")}</div>
+    <div class="mt"><button class="btn ghost" onclick="toggleLang()">${ic("lang")} ${t("langToggle")}</button>
+    <button class="btn danger" onclick="doLogout()">${ic("logout")} ${t("logout")}</button></div></div>
+  ${u.role==="worker"?`<div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>
+    ${ag?`<p class="small">${t("activeAgreement")} · ${t("wagesetup")}: ${money(ag.rate)} ${ag.wageType==="daily"?"/ "+t("date"):"/"+t("hours")} · OT ${digitLocal(ag.otMultiplier)}x</p>
+    <p class="tiny muted">${esc(L(ag.terms))}</p>`:`<p class="muted small">${t("noAgreement")}</p>`}
+    <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`:
+  `<div class="card"><h3>${ic("shield")} ${t("appName")}</h3>
+    <p class="small muted">${t("demoNoteFooter")}</p>
+    <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`}
+  </div>`;
+}
+function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
+  state.user=null; localStorage.removeItem(SESSION_KEY); location.hash="#/"; renderLogin() }
+</script>
+<script>
+/* ============================================================
+   WorkShield BD — EMPLOYER pages (+ shared org-wide views)
+   ============================================================ */
+
+/* ---------- employer home ---------- */
+function pgEmployerHome(){
+  const u=state.user, sites=orgSites(u.orgId), ym=periodOf(todayStr());
+  const workers=db.users.filter(w=>w.role==="worker"&&w.siteId&&sites.some(s=>s.id===w.siteId));
+  const siteIds=sites.map(s=>s.id);
+  const todays=db.attendance.filter(a=>a.date===todayStr()&&siteIds.includes(a.siteId));
+  const pendAtt=db.attendance.filter(a=>siteIds.includes(a.siteId)&&a.status==="pending").length;
+  const pendOT=db.ot.filter(o=>workers.some(w=>w.id===o.workerId)&&o.status==="pending").length;
+  const pendAg=db.agreements.filter(a=>a.status==="pending"&&workers.some(w=>w.id===a.workerId)).length;
+  const openHaz=db.hazards.filter(h=>siteIds.includes(h.siteId)&&["open","in_progress","reopened"].includes(h.status));
+  const openComp=db.complaints.filter(c=>siteIds.includes(c.siteId)&&!c.confidential&&["submitted","in_review","reopened"].includes(c.status));
+  let payrollEst=0; workers.forEach(w=>{ payrollEst+=calcWage(w.id,ym).total });
+  const attToday=workers.map(w=>{
+    const rec=db.attendance.find(a=>a.workerId===w.id&&a.date===todayStr());
+    return {label:L(w.name).split(" ")[0],value:rec?(rec.hours||0.5):0,color:rec?"#0e7490":"#e2e8f0",disp:rec?t(rec.late?"late":"present").slice(0,4):"—"} });
+  return `<div class="grid g4 mb">
+    ${kpi("brand","users",digitLocal(workers.length),t("myWorkers"))}
+    ${kpi("ok","check",digitLocal(todays.length),t("presentToday"))}
+    ${kpi("warn","flag",digitLocal(pendAtt+pendOT+pendAg),t("pendingApprovals"))}
+    ${kpi("purple","money",money(payrollEst),t("payrollEst"))}</div>
+  <div class="grid g2 mb">
+    <div class="card"><h3>${ic("chart")} ${t("attendanceToday")} (${t("hours")})</h3>${chBar(attToday,{label:t("attendanceToday"),skipZero:true})}</div>
+    <div class="card"><h3>${ic("warn")} ${t("hazardsByPrio")}</h3>${hazPrioDonut(siteIds)}</div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>${ic("flag")} ${t("pendingApprovals")}</h3>
+      <ul class="small" style="margin-left:18px;line-height:2.2">
+      ${pendAtt?`<li><a href="#/approvals">${t("attApproveTitle")}</a> — ${digitLocal(pendAtt)}</li>`:""}
+      ${pendOT?`<li><a href="#/approvals">${t("otApproveTitle")}</a> — ${digitLocal(pendOT)}</li>`:""}
+      ${pendAg?`<li><a href="#/approvals">${t("agreements")}</a> — ${digitLocal(pendAg)}</li>`:""}
+      ${!pendAtt&&!pendOT&&!pendAg?`<li class="muted">${t("noPending")}</li>`:""}
+      </ul></div>
+    <div class="card"><h3>${ic("chat")} ${t("complaintsOpen")} <span class="badge warn">${digitLocal(openComp.length)}</span></h3>
+      ${openComp.length?openComp.slice(0,3).map(complaintRow).join("")+`<div class="row" style="justify-content:flex-end"><a class="btn ghost sm" href="#/complaints">${t("viewAll")}</a></div>`
+      :`<p class="muted small">${t("noPending")}</p>`}
+      ${openHaz.length?`<hr class="soft"><b class="small">${t("openHazards")}</b><p class="small muted">${digitLocal(openHaz.length)} — <a href="#/hazards">${t("view")}</a></p>`:""}
+    </div>
+  </div>`;
+}
+function hazPrioDonut(siteIds){
+  const hs=db.hazards.filter(h=>siteIds.includes(h.siteId));
+  const cnt=p=>hs.filter(h=>h.priority===p).length;
+  return chDonut([{label:t("prio_critical"),value:cnt("critical"),color:"#7f1d1d"},
+    {label:t("prio_high"),value:cnt("high"),color:"#dc2626"},
+    {label:t("prio_medium"),value:cnt("medium"),color:"#f59e0b"},
+    {label:t("prio_low"),value:cnt("low"),color:"#16a34a"}],t("hazards")) }
+
+/* ---------- worksites ---------- */
+function pgEmployerSites(){
+  const u=state.user, sites=orgSites(u.orgId);
+  return `<div class="card mb"><div class="spread"><h3>${ic("site")} ${t("sites")}</h3>
+    <button class="btn primary" onclick="siteNew()">${ic("plus")} ${t("addSite")}</button></div></div>
+  <div class="grid g3">${sites.map(s=>{
+    const ws=siteWorkers(s.id);
+    return `<div class="card">
+     <div class="spread"><b>${esc(L(s.name))}</b>${s.active?badge(t("activeSites"),"ok"):badge(t("inactiveU"),"gray")}</div>
+     <p class="tiny muted">${ic("pin")} ${esc(L(s.location))} · ${t("type_"+s.type)}</p>
+     <p class="small mt-s">${t("workersCount")}: <b>${digitLocal(ws.length)}</b> · ${t("openHazards")}: <b>${digitLocal(db.hazards.filter(h=>h.siteId===s.id&&["open","in_progress","reopened"].includes(h.status)).length)}</b></p>
+     <div class="row mt-s" style="justify-content:space-between">
+     <span class="chip" onclick="toast('${t("siteCode")} '+siteCode('${s.id}','${todayStr()}'))">${ic("clock")} ${t("siteCode")}: ${digitLocal(siteCode(s.id,todayStr()))}</span>
+     <button class="btn ghost sm" onclick="siteEdit('${s.id}')">${t("details")}</button></div>
+     <p class="tiny muted mt-s">(${t("simLabel")}: QR — ${state.lang==="bn"?"নিয়োগকর্তা প্রান্তে QR দেখানো হয়, ডেমোতে সাইট কোড":"QR shown at employer end in production; site code in this demo"})</p>
+    </div>`}).join("")}</div>`;
+}
+function siteNew(){ openModal(`<h3>${t("addSite")}</h3>
+  <label class="fl">${t("siteName")} *</label><input class="fl" id="stName">
+  <label class="fl">${t("location")} *</label><input class="fl" id="stLoc">
+  <label class="fl">${t("siteType")}</label><select class="fl" id="stType">
+    ${["construction","factory","warehouse","other"].map(x=>`<option value="${x}">${t("type_"+x)}</option>`).join("")}</select>
+  ${db.users.filter(x=>x.role==="officer").length?`<label class="fl">${t("assignedTo")}</label><select class="fl" id="stOff">
+  ${db.users.filter(x=>x.role==="officer").map(o=>`<option value="${o.id}">${esc(L(o.name))}</option>`).join("")}</select>`:""}
+  <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+  <button class="btn primary" onclick="siteSave(null)">${t("save")}</button></div>`);
+}
+function siteSave(id){
+  const name=$("#stName").value.trim(), loc=$("#stLoc").value.trim(), type=$("#stType").value;
+  if(!name||!loc){ toast(t("required"),"err"); return }
+  const stOff=$("#stOff")?$("#stOff").value:null;
+  if(id){ const s=findSite(id); s.name={en:name,bn:name}; s.location={en:loc,bn:loc}; s.type=type;
+    if(stOff)s.officerId=stOff; }
+  else db.sites.push({id:uid(),orgId:state.user.orgId,name:{en:name,bn:name},location:{en:loc,bn:loc},
+    type,officerId:stOff||db.users.find(x=>x.role==="officer")?.id,active:true,createdAt:nowISO()});
+  logAct(state.user.id,"site_save",name); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function siteEdit(id){ const s=findSite(id); if(!s)return;
+  openModal(`<h3>${esc(L(s.name))}</h3>
+   <label class="fl">${t("siteName")} *</label><input class="fl" id="stName" value="${esc(L(s.name))}">
+   <label class="fl">${t("location")} *</label><input class="fl" id="stLoc" value="${esc(L(s.location))}">
+   <label class="fl">${t("siteType")}</label><select class="fl" id="stType">
+    ${["construction","factory","warehouse","other"].map(x=>`<option value="${x}" ${s.type===x?"selected":""}>${t("type_"+x)}</option>`).join("")}</select>
+   <label class="fl">${t("assignedTo")}</label><select class="fl" id="stOff">
+    ${db.users.filter(x=>x.role==="officer").map(o=>`<option value="${o.id}" ${s.officerId===o.id?"selected":""}>${esc(L(o.name))}</option>`).join("")}</select>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="siteSave('${id}')">${t("save")}</button></div>`);
+  const ws=siteWorkers(s.id), mx=$(".modal .mx");
+  if(ws.length&&mx)mx.insertAdjacentHTML("beforebegin",
+    `<div class="card pad-s mt-s" style="background:var(--bg)"><b class="small">${t("workersCount")}: ${digitLocal(ws.length)}</b>
+     <div class="tiny muted">${ws.map(w=>esc(L(w.name))).join(" · ")}</div></div>`) }
+
+/* ---------- workers & agreements ---------- */
+function pgEmployerWorkers(){
+  const u=state.user, sites=orgSites(u.orgId);
+  const workers=db.users.filter(w=>w.role==="worker"&&w.siteId&&sites.some(s=>s.id===w.siteId));
+  return `<div class="card mb"><div class="spread"><h3>${ic("users")} ${t("workers")} (${digitLocal(workers.length)})</h3>
+    <div class="row">
+    <button class="btn primary" onclick="workerNew()">${ic("plus")} ${t("addWorker")}</button>
+    <button class="btn ghost" onclick="agreementNew()">${ic("doc")} ${t("newAgreement")}</button></div></div></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr>
+    <th>${t("name")}</th><th>${t("phone")}</th><th>${t("worksite")}</th><th>${t("agreements")}</th><th>${t("actions")}</th></tr></thead>
+    <tbody>${workers.map(w=>{ const ag=activeAgreement(w.id), pend=db.agreements.find(a=>a.workerId===w.id&&a.status==="pending");
+      return `<tr><td><b>${esc(L(w.name))}</b><div class="tiny muted">${esc(w.designation?L(w.designation):"")}</div></td>
+      <td class="t7">${esc(w.phone)}</td><td class="t7">${esc(L(findSite(w.siteId).name))}</td>
+      <td>${ag?badge(t("activeAgreement")+" · "+money(ag.rate),"ok"):pend?badge(t("agreementPending"),"warn"):badge(t("noAgreement"),"gray")}</td>
+      <td>${ag?`<button class="btn ghost sm" onclick="agDetail('${ag.id}')">${t("details")}</button>`:
+        `<button class="btn soft sm" onclick="agreementNew('${w.id}')">${t("newAgreement")}</button>`}</td></tr>`}).join("")}
+    </tbody></table></div>`;
+}
+function agreementNew(workerId){
+  const u=state.user, sites=orgSites(u.orgId);
+  const workers=db.users.filter(w=>w.role==="worker"&&w.siteId&&sites.some(s=>s.id===w.siteId));
+  openModal(`<h3>${t("newAgreement")}</h3>
+   <label class="fl">${t("selectWorker")} *</label><select class="fl" id="agW">
+    ${workers.map(w=>`<option value="${w.id}" ${w.id===workerId?"selected":""}>${esc(L(w.name))}</option>`).join("")}</select>
+   <label class="fl">${t("selectSite")} *</label><select class="fl" id="agSite">${sites.map(s=>`<option value="${s.id}">${esc(L(s.name))}</option>`).join("")}</select>
+   <div class="grid g2"><div>
+   <label class="fl">${t("wagesetup")} *</label><select class="fl" id="agType">
+     <option value="daily">${t("dailyRate")}</option><option value="hourly">${t("hourlyRate")}</option><option value="monthly">${t("monthlyRate")}</option></select></div>
+   <div><label class="fl">${t("amount")} (৳) *</label><input class="fl" id="agRate" type="number" value="850" min="1"></div></div>
+   <div class="grid g2"><div>
+   <label class="fl">${t("hoursPerDay")}</label><input class="fl" id="agHrs" type="number" value="8" min="1" max="12"></div>
+   <div><label class="fl">${t("otMultiplier")}</label><input class="fl" id="agMult" type="number" value="1.5" step="0.5" min="1"></div></div>
+   <label class="fl">${t("startDate")} *</label><input class="fl" id="agStart" type="date" value="${todayStr()}">
+   <label class="fl">${t("terms")} *</label><textarea class="fl" id="agTerms" rows="3"></textarea>
+   <p class="tiny muted">${t("agreementPending")} → ${t("agreeAccept")}</p>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="agreementSave()">${t("save")}</button></div>`);
+}
+function agreementSave(){
+  const wId=$("#agW").value, siteId=$("#agSite").value, type=$("#agType").value,
+    rate=parseFloat($("#agRate").value), hrs=parseFloat($("#agHrs").value)||8,
+    mult=parseFloat($("#agMult").value)||1.5, start=$("#agStart").value, terms=$("#agTerms").value.trim();
+  if(!wId||!siteId||!(rate>0)||!start||!terms){ toast(t("required"),"err"); return }
+  const w=findU(wId); if(w)w.siteId=siteId;
+  db.agreements.push({id:uid(),workerId:wId,siteId,startDate:start,wageType:type,rate,
+    hoursPerDay:hrs,otMultiplier:mult,terms:{en:terms,bn:terms},
+    employerAcceptedAt:nowISO(),workerAcceptedAt:null,status:"pending"});
+  notify(wId,t("agreementPending"),"","agreements");
+  logAct(state.user.id,"agreement_create",w?L(w.name):wId); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function agDetail(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
+  const w=findU(a.workerId);
+  openModal(`<h3>${t("agreements")} — ${esc(w?L(w.name):"")}</h3>
+   <p class="small">${t("startDate")}: <b>${fmtDate(a.startDate)}</b> · ${t("status")}: ${a.status==="active"?badge(t("approved"),"ok"):badge(t("pending"),"warn")}</p>
+   <div class="tblwrap mt-s"><table class="tbl"><tbody>
+    <tr><td>${t("wagesetup")}</td><td>${t(a.wageType==="daily"?"dailyRate":a.wageType==="hourly"?"hourlyRate":"monthlyRate")}</td></tr>
+    <tr><td>${t("amount")}</td><td class="num"><b>${money(a.rate)}</b></td></tr>
+    <tr><td>${t("hoursPerDay")}</td><td class="num">${digitLocal(a.hoursPerDay)}</td></tr>
+    <tr><td>${t("otMultiplier")}</td><td class="num">${digitLocal(a.otMultiplier)}x</td></tr>
+   </tbody></table></div>
+   <p class="small mt-s">${esc(L(a.terms))}</p>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("close")}</button></div>`) }
+function workerNew(){
+  openModal(`<h3>${t("addWorker")}</h3>
+   <label class="fl">${t("fullName")} *</label><input class="fl" id="nwName">
+   <label class="fl">${t("phone")} *</label><input class="fl" id="nwPhone" placeholder="01XXXXXXXXX">
+   <label class="fl">${t("designation")}</label><input class="fl" id="nwDesig" value="Helper">
+   <label class="fl">${t("email")} *</label><input class="fl" id="nwEmail" type="email">
+   <label class="fl">${t("selectSite")} *</label><select class="fl" id="nwSite">
+    ${orgSites(state.user.orgId).map(s=>`<option value="${s.id}">${esc(L(s.name))}</option>`).join("")}</select>
+   <p class="tiny muted">${state.lang==="bn"?"পাসওয়ার্ড প্রাথমিকভাবে demo1234 (ডেমো)":"Initial password: demo1234 (demo)"}</p>
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="workerSave()">${t("save")}</button></div>`);
+}
+function workerSave(){
+  const name=$("#nwName").value.trim(), phone=$("#nwPhone").value.trim(),
+    desig=$("#nwDesig").value.trim()||"Worker", email=$("#nwEmail").value.trim().toLowerCase(), siteId=$("#nwSite").value;
+  if(!name||!phone||!email){ toast(t("required"),"err"); return }
+  if(db.users.some(x=>x.email.toLowerCase()===email)){ toast(t("emailTaken"),"err"); return }
+  const salt=uid();
+  db.users.push({id:uid(),role:"worker",name:{en:name,bn:name},email,phone,designation:{en:desig,bn:desig},
+    siteId,salt,passHash:hashPw(DEMO_PW,salt),active:true,createdAt:nowISO(),lastLogin:null});
+  logAct(state.user.id,"worker_add",name); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function pgWorkerAgreements(){
+  const u=state.user;
+  const rows=db.agreements.filter(a=>a.workerId===u.id).sort((a,b)=>b.startDate.localeCompare(a.startDate));
+  return `<div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>
+   ${rows.length?rows.map(a=>{ const s=findSite(a.siteId);
+    return `<div class="card pad-s mb-s" style="border-left:4px solid var(--${a.status==="active"?"ok":a.status==="pending"?"warn":"line-2"})">
+     <div class="spread"><div><b>${esc(s?L(s.name):"")}</b> · ${fmtDate(a.startDate)}
+      <div class="small muted">${money(a.rate)} ${t(a.wageType==="daily"?"dailyRate":a.wageType==="hourly"?"hourlyRate":"monthlyRate")} · OT ${digitLocal(a.otMultiplier)}x</div></div>
+     <div>${a.status==="active"?badge(t("approved"),"ok"):badge(t("agreementPending"),"warn")}</div></div>
+     <p class="tiny muted mt-s">${esc(L(a.terms))}</p>
+     ${a.status==="pending"?`<div class="row mt-s" style="justify-content:flex-end">
+      <button class="btn ok sm" onclick="agAccept('${a.id}')">${t("agreeAccept")}</button></div>`:""}
+    </div>`}).join(""):`<div class="empty"><div class="eic">${ic("doc")}</div><b>${t("noAgreement")}</b></div>`}</div>`;
+}
+function agAccept(id){ const a=db.agreements.find(x=>x.id===id); if(!a)return;
+  a.workerAcceptedAt=nowISO(); a.status="active";
+  const u=findU(a.workerId); if(u)u.siteId=a.siteId;
+  notify(a.workerId,t("workerAcceptOk"),"","wages"); logAct(u?u.id:null,"agreement_accept","");
+  saveDb(); render(); toast(t("workerAcceptOk"),"ok") }
+
+/* ---------- approvals (attendance + OT + agreements) ---------- */
+function pgEmployerApprovals(){
+  const u=state.user, sites=orgSites(u.orgId), siteIds=sites.map(s=>s.id);
+  const pendAtt=db.attendance.filter(a=>siteIds.includes(a.siteId)&&a.status==="pending").sort((a,b)=>a.date.localeCompare(b.date));
+  const pendOT=db.ot.filter(o=>o.status==="pending"&&db.users.some(w=>w.role==="worker"&&w.id===o.workerId&&siteIds.includes(w.siteId))).sort((a,b)=>a.date.localeCompare(b.date));
+  const pendAg=db.agreements.filter(a=>a.status==="pending"&&siteIds.includes(a.siteId));
+  const attTbl=pendAtt.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
+    <th>${t("workerName")}</th><th>${t("date")}</th><th>${t("hours")}</th><th>${t("actions")}</th></tr></thead>
+    <tbody>${pendAtt.map(a=>{ const w=findU(a.workerId);
+    return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${fmtDate(a.date)}</td>
+    <td>${fmtTime(a.checkIn)}–${fmtTime(a.checkOut)} (${digitLocal(a.hours.toFixed(1))}h${a.late?" · "+t("late"):""})</td>
+    <td><div class="row" style="gap:6px"><button class="btn ok sm" onclick="attDecide('${a.id}','approved')">${t("approve")}</button>
+    <button class="btn danger sm" onclick="attDecide('${a.id}','rejected')">${t("reject")}</button></div></td></tr>`}).join("")}
+    </tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
+  const otTbl=pendOT.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
+    <th>${t("workerName")}</th><th>${t("date")}</th><th>${t("otHours")}</th><th>${t("reason")}</th><th>${t("actions")}</th></tr></thead>
+    <tbody>${pendOT.map(o=>{ const w=findU(o.workerId);
+    return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${fmtDate(o.date)}</td><td>${digitLocal(o.hours)}</td>
+    <td class="t7">${esc(L(o.reason))}</td>
+    <td><div class="row" style="gap:6px"><button class="btn ok sm" onclick="otDecide('${o.id}','approved')">${t("approve")}</button>
+    <button class="btn danger sm" onclick="otDecide('${o.id}','rejected')">${t("reject")}</button></div></td></tr>`}).join("")}
+    </tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
+  const agTbl=pendAg.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
+    <th>${t("workerName")}</th><th>${t("amount")}</th><th>${t("status")}</th></tr></thead>
+    <tbody>${pendAg.map(a=>{ const w=findU(a.workerId);
+    return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td>${money(a.rate)} / ${t(a.wageType==="daily"?"date":a.wageType==="hourly"?"hours":"month")}</td>
+    <td>${badge(t("agreementPending"),"warn")}</td></tr>`}).join("")}</tbody></table></div>`:`<p class="muted small">${t("noPending")}</p>`;
+  return `<div class="card mb"><h3>${ic("check")} ${t("attApproveTitle")}</h3>${attTbl}</div>
+   <div class="card mb"><h3>${ic("clock")} ${t("otApproveTitle")}</h3>${otTbl}</div>
+   <div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>${agTbl}</div>`;
+}
+function attDecide(id,st){ const a=db.attendance.find(x=>x.id===id); if(!a)return;
+  a.status=st; a.approvedBy=state.user.id; a.approvedAt=nowISO();
+  if(st==="rejected")a.rejectReason={en:"Attendance flagged by employer, please contact supervisor.",bn:"নিয়োগকর্তা হাজিরা প্রত্যাখ্যান করেছেন, সুপারভাইজারের সাথে যোগাযোগ করুন।"};
+  notify(a.workerId,st==="approved"?t("approved"):t("rejected"),fmtDate(a.date),"attendance");
+  logAct(state.user.id,"attendance_"+st,a.date); saveDb(); render();
+}
+function otDecide(id,st){ const o=db.ot.find(x=>x.id===id); if(!o)return;
+  o.status=st; o.decidedBy=state.user.id; o.decidedAt=nowISO();
+  notify(o.workerId,st==="approved"?t("notifOTApproved"):t("notifOTRejected"),fmtDate(o.date)+" · "+o.hours+"h","overtime");
+  logAct(state.user.id,"ot_"+st,o.date); saveDb(); render();
+}
+
+/* ---------- payroll ---------- */
+function pgEmployerPayroll(){
+  const u=state.user, sites=orgSites(u.orgId), siteIds=sites.map(s=>s.id);
+  const workers=db.users.filter(w=>w.role==="worker"&&w.siteId&&siteIds.includes(w.siteId));
+  const yms=[...new Set([
+    periodOf(todayStr()),
+    ...db.attendance.filter(a=>siteIds.includes(a.siteId)).map(a=>periodOf(a.date)),
+    ...db.payments.filter(p=>workers.some(w=>w.id===p.workerId)).map(p=>p.period)
+  ])].sort().reverse();
+  const selP=window._payP||periodOf(todayStr());
+  window._payP=selP;
+  const rows=workers.map(w=>({w,calc:calcWage(w.id,selP)}));
+  let tot=0; rows.forEach(r=>tot+=r.calc.total);
+  return `<div class="card mb"><div class="spread"><h3>${ic("money")} ${t("payroll")} — ${periodLabel(selP)}</h3>
+   <div class="row"><select class="fl" style="width:auto" onchange="window._payP=this.value;render()">
+    ${yms.map(p=>`<option value="${p}" ${p===selP?"selected":""}>${periodLabel(p)}</option>`).join("")}</select>
+   <span class="badge brand">${digitLocal(rows.length)} ${t("workers")}</span></div></div>
+   <p class="small muted">${t("calcWage")} · ${t("hdrNotes")}</p></div>
+  <div class="tblwrap mb"><table class="tbl"><thead><tr>
+   <th>${t("workerName")}</th><th>${t("present")} (${t("days")})</th><th>${t("hours")}</th>
+   <th>OT</th><th>${t("basePay")}</th><th>${t("otPay")}</th><th>${t("total")}</th><th>${t("actions")}</th></tr></thead>
+   <tbody>${rows.map(({w,calc})=>`<tr>
+    <td><b>${esc(L(w.name))}</b></td><td class="num">${digitLocal(calc.days)}</td>
+    <td class="num">${digitLocal(calc.hours.toFixed(0))}</td><td class="num">${digitLocal(calc.otHours)}h</td>
+    <td class="num">${money(calc.base)}</td><td class="num">${money(calc.otPay)}</td>
+    <td class="num"><b>${money(calc.total)}</b></td>
+    <td>${calc.hasAg?`<button class="btn primary sm" onclick="payForm('${w.id}','${selP}')">${t("confirmPayment")}</button>`:badge(t("noAgreement"),"gray")}</td></tr>`).join("")}
+   </tbody><tfoot><tr style="background:#f8fafc"><td colspan="6" class="b">${t("total")} (${t("payrollEst")})</td>
+   <td class="num b" style="color:var(--brand)">${money(tot)}</td><td></td></tr></tfoot></table></div>
+  <div class="card"><h3>${ic("doc")} ${t("payHistory")} — ${periodLabel(selP)}</h3>
+   ${payTableFor(siteIds,selP)}</div>`;
+}
+function payTableFor(siteIds,p){
+  const pays=db.payments.filter(x=>x.period===p)
+    .filter(x=>{ const w=findU(x.workerId); return w&&w.siteId&&siteIds.includes(w.siteId) });
+  return pays.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
+    <th>${t("workerName")}</th><th>${t("calcWage")}</th><th>${t("actualAmount")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
+    <tbody>${pays.map(x=>{ const w=findU(x.workerId);
+     const disc=x.discrepancy&&x.discrepancy.status==="open";
+     return `<tr><td><b>${esc(w?L(w.name):"—")}</b></td><td class="num">${money(x.calcTotal)}</td>
+     <td class="num" style="color:${disc?"var(--danger)":"inherit"};font-weight:700">${money(x.actualAmount)}</td>
+     <td>${stBadge(x.status)}${disc?`<br>${badge(t("discOpen"),"danger")}`:""}</td>
+     <td><div class="row" style="gap:6px">
+     ${disc?`<button class="btn ghost sm" onclick="discResolve('${x.id}')">${t("markResolvedDisc")}</button>`:""}
+     <button class="btn ghost sm" onclick="payForm('${x.workerId}','${x.period}',true)">${t("details")}</button></div></td></tr>`}).join("")}
+    </tbody></table></div>`:`<p class="muted small">${t("noRecords")}</p>`;
+}
+function payForm(workerId,p,viewOnly){
+  const w=findU(workerId), calc=calcWage(workerId,p);
+  const old=db.payments.find(x=>x.workerId===workerId&&x.period===p);
+  openModal(`<h3>${t("confirmPayTitle")} — ${esc(L(w.name))}</h3>
+   <div class="grid g3 mb-s">
+    <div class="card pad-s center"><b>${money(calc.base)}</b><div class="tiny muted">${t("basePay")}</div></div>
+    <div class="card pad-s center"><b>${money(calc.otPay)}</b><div class="tiny muted">${t("otPay")}</div></div>
+    <div class="card pad-s center" style="border:2px solid var(--brand)"><b style="color:var(--brand)">${money(calc.total)}</b><div class="tiny muted">${t("calcWage")}</div></div></div>
+   ${viewOnly&&old?`<p class="small">${t("actualAmount")}: <b>${money(old.actualAmount)}</b> · ${t("paidOn")}: ${fmtDate(old.paidAt.slice(0,10))} · ${stBadge(old.status)}
+    ${old.discrepancy?`<br>${badge(t("discAmount")+": "+money(Math.abs(old.discrepancy.diff))+" ("+digitLocal(Math.abs(old.discrepancy.percent))+"%)", old.discrepancy.status==="open"?"danger":"ok")}`:""}</p>
+    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("close")}</button></div>`
+   :`<label class="fl">${t("actualAmount")} (৳) *</label>
+    <input class="fl" id="payAmt" type="number" value="${calc.total.toFixed(0)}" min="0">
+    <p class="hint">${t("actualHint")}</p>
+    <label class="fl">${t("method")}</label><select class="fl" id="payMethod">
+     <option value="cash">${t("cash")}</option><option value="bkash">${t("bkash")}</option><option value="bank">${t("bank")}</option></select>
+    <label class="fl">${t("paidOn")}</label><input class="fl" id="payDate" type="date" value="${todayStr()}">
+    <label class="fl">${t("note")}</label><input class="fl" id="payNote">
+    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+    <button class="btn primary" onclick="paySave('${workerId}','${p}')">${t("confirmPayment")}</button></div>`}`);
+}
+function paySave(workerId,p){
+  const amt=parseFloat($("#payAmt").value), method=$("#payMethod").value,
+    pd=$("#payDate").value||todayStr(), note=$("#payNote").value.trim();
+  if(!(amt>=0)){ toast(t("required"),"err"); return }
+  const calc=calcWage(workerId,p);
+  let pay=db.payments.find(x=>x.workerId===workerId&&x.period===p);
+  if(!pay){ pay={id:uid(),workerId,period:p,calcBase:calc.base,calcOt:calc.otPay,calcTotal:calc.total,
+    actualAmount:amt,paidAt:new Date(pd).toISOString(),method,note,employerId:state.user.id,
+    workerAckAt:null,status:"recorded",discrepancy:null};
+    db.payments.push(pay) }
+  else { pay.actualAmount=amt; pay.method=method; pay.paidAt=new Date(pd).toISOString(); pay.note=note; pay.employerId=state.user.id }
+  const diff=+(amt-calc.total).toFixed(2);
+  if(Math.abs(diff)>=1){ pay.discrepancy={diff,percent:+(100*diff/calc.total).toFixed(1),status:"open"};
+    notify(workerId,t("notifDiscFlagged"),periodLabel(p)+": "+money(diff),"wages");
+    logAct(state.user.id,"payment_record",L(findU(workerId).name)+" "+periodLabel(p)+" ⚠"); }
+  else { pay.discrepancy=null; logAct(state.user.id,"payment_record",L(findU(workerId).name)+" "+periodLabel(p)) }
+  notify(workerId,t("notifPayRecorded"),periodLabel(p)+" · "+money(amt),"wages");
+  saveDb(); closeModal(); render();
+  toast(Math.abs(diff)>=1?t("discDetected"):t("savedOk"), Math.abs(diff)>=1?"err":"ok");
+}
+function discResolve(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
+  p.discrepancy.status="resolved"; notify(p.workerId,t("discResolved"),periodLabel(p.period),"wages");
+  saveDb(); render(); toast(t("savedOk"),"ok") }
+</script>
+<script>
+/* ============================================================
+   WorkShield BD — SAFETY OFFICER, ADMIN, ANALYTICS, router
+   ============================================================ */
+
+/* ---------- safety officer ---------- */
+function pgOfficerHome(){
+  const u=state.user, sites=mySites(), siteIds=sites.map(s=>s.id);
+  const open=db.hazards.filter(h=>siteIds.includes(h.siteId)&&["open","in_progress","reopened"].includes(h.status));
+  const crit=open.filter(h=>h.priority==="critical"||h.priority==="high");
+  const aged=open.filter(h=>(Date.now()-new Date(h.createdAt))>48*3600000);
+  const resolvedAll=db.hazards.filter(h=>siteIds.includes(h.siteId)&&["resolved","verified"].includes(h.status));
+  const avgRes=resolvedAll.length?(resolvedAll.reduce((s,h)=>{
+    const r=h.timeline.find(e=>e.action==="resolved"); return s+((r?new Date(r.at):new Date())-new Date(h.createdAt))/3600000 },0)/resolvedAll.length):0;
+  const inspections=db.inspections.filter(i=>siteIds.includes(i.siteId));
+  return `<div class="grid g4 mb">
+    ${kpi("danger","warn",digitLocal(open.length),t("openHazards"))}
+    ${kpi("warn","flag",digitLocal(crit.length),t("criticalHazards"))}
+    ${kpi("brand","clip",digitLocal(inspections.length),t("inspections"))}
+    ${kpi("ok","check",digitLocal(avgRes.toFixed(0))+"h",t("resolutionHrs"))}</div>
+  <div class="grid g2 mb">
+    <div class="card"><h3>${ic("chart")} ${t("hazardsByPrio")}</h3>${hazPrioDonut(siteIds)}</div>
+    <div class="card"><h3>${ic("flag")} ${t("agedOpen")} <span class="badge danger">${digitLocal(aged.length)}</span></h3>
+      ${aged.length?aged.map(hazardRow).join(""):`<p class="muted small">${t("noPending")}</p>`}</div>
+  </div>
+  <div class="card"><div class="spread"><h3>${ic("warn")} ${t("openHazards")} — ${t("view")}</h3>
+    <a class="btn primary sm" href="#/hazards">${t("viewAll")}</a></div>
+    ${open.slice(0,4).map(hazardRow).join("")||`<p class="muted small">${t("noHazards")}</p>`}</div>`;
+}
+function pgOfficerHazards(){
+  const u=state.user, sites=mySites(), siteIds=sites.map(s=>s.id);
+  const f=window._hzFilter||"all"; window._hzFilter=f;
+  let hs=db.hazards.filter(h=>siteIds.includes(h.siteId)).sort((a,b)=>{
+    const ord={critical:0,high:1,medium:2,low:3}; return (ord[a.priority]-ord[b.priority])||b.createdAt.localeCompare(a.createdAt) });
+  if(f!=="all")hs=hs.filter(h=>h.status===f);
+  const chips=[["all",t("all")],["open",t("open")],["in_progress",t("in_progress")],["resolved",t("resolved")],["reopened",t("reopened")]]
+    .map(([v,l])=>`<button class="chip ${f===v?"sel":""}" onclick="window._hzFilter='${v}';render()">${l}</button>`).join("");
+  return `<div class="card mb"><div class="spread"><h3>${ic("warn")} ${t("hazards")}</h3>
+    <button class="btn accent" onclick="hazardNew()">${ic("plus")} ${t("hazardNew")}</button></div>
+    <div class="row mt-s">${chips}</div>
+    <p class="tiny muted mt-s">${t("hazardRuleHint")} · ${t("hdrNotes")}</p></div>
+    ${hs.length?hs.map(hazardRow).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("shield")}</div><b>${t("noHazards")}</b></div></div>`}`;
+}
+function pgOfficerInspections(){
+  const u=state.user, sites=mySites();
+  const rows=db.inspections.filter(i=>sites.some(s=>s.id===i.siteId)).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="card mb"><div class="spread"><h3>${ic("clip")} ${t("inspections")}</h3>
+    <button class="btn primary" onclick="inspNew()">${ic("plus")} ${t("inspectionNew")}</button></div></div>
+  ${rows.length?rows.map(i=>{ const s=findSite(i.siteId), of=findU(i.officerId);
+    const ok=i.items.filter(x=>x.ok).length;
+    return `<div class="card pad-s mb-s"><div class="spread">
+     <div><b>${esc(L(s?s.name:{}))}</b> · ${fmtDate(i.date)}
+      <div class="tiny muted">${esc(of?L(of.name):"")} · ${t("checklist")}: ${digitLocal(ok)}/${digitLocal(i.items.length)} ${t("passed")}</div>
+      ${i.notes?`<div class="tiny muted">${esc(i.notes)}</div>`:""}</div>
+     <div class="row"><span class="badge ${ok===i.items.length?"ok":ok>=i.items.length*0.7?"warn":"danger"}">${digitLocal(Math.round(100*ok/i.items.length))}%</span>
+     <button class="btn ghost sm" onclick="inspDetail('${i.id}')">${t("details")}</button></div></div></div>`}).join("")
+   :`<div class="card"><div class="empty"><div class="eic">${ic("clip")}</div><b>${t("noRecords")}</b></div></div>`}`;
+}
+function inspNew(){
+  const sites=mySites();
+  openModal(`<h3>${t("inspectionNew")}</h3>
+   <label class="fl">${t("selectSite")} *</label><select class="fl" id="inSite">${sites.map(s=>`<option value="${s.id}">${esc(L(s.name))}</option>`).join("")}</select>
+   <label class="fl">${t("date")} *</label><input class="fl" id="inDate" type="date" value="${todayStr()}">
+   <hr class="soft"><b class="small">${t("checklist")}</b>
+   ${CHECKLIST.map(it=>`<label class="chk"><input type="checkbox" class="inspChk" data-key="${it.key}" checked>
+     <span>${esc(L(it))}</span></label>`).join("")}
+   <label class="fl">${t("note")}</label><input class="fl" id="inNote">
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="inspSave()">${t("save")}</button></div>`,true);
+}
+function inspSave(){
+  const siteId=$("#inSite").value, date=$("#inDate").value, notes=$("#inNote").value.trim();
+  if(!siteId||!date){ toast(t("required"),"err"); return }
+  const items=$$(".inspChk").map(c=>({key:c.dataset.key,ok:c.checked}));
+  db.inspections.push({id:uid(),siteId,officerId:state.user.id,date,items,notes,createdAt:nowISO()});
+  logAct(state.user.id,"inspection_save",date); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
+}
+function inspDetail(id){
+  const i=db.inspections.find(x=>x.id===id); if(!i)return;
+  const s=findSite(i.siteId), of=findU(i.officerId);
+  const ok=i.items.filter(x=>x.ok).length;
+  const failed=i.items.filter(x=>!x.ok);
+  const MAPPING={fire_ext:"fire",exit:"fire",first_aid:"workplace",ppe:"ppe",electrical:"electrical",
+    height:"structural",machine:"machinery",chem:"chemical",light:"workplace",water:"workplace"};
+  openModal(`<h3>${esc(L(s?s.name:{}))} — ${fmtDate(i.date)}</h3>
+   <p class="small muted">${esc(of?L(of.name):"")} · ${t("score")}: <b>${digitLocal(Math.round(100*ok/i.items.length))}%</b></p>
+   <div class="tblwrap mt-s"><table class="tbl"><tbody>
+   ${i.items.map(x=>{ const it=CHECKLIST.find(c=>c.key===x.key)||{en:x.key,bn:x.key};
+     return `<tr><td>${esc(L(it))}</td><td style="text-align:right">${x.ok?badge(t("passed"),"ok"):badge(t("issueFound"),"danger")}</td></tr>`}).join("")}
+   </tbody></table></div>
+   ${i.notes?`<p class="small mt-s">${esc(i.notes)}</p>`:""}
+   ${failed.length?`<div class="mx"><button class="btn accent" onclick="inspToHazard('${id}')">${ic("warn")} ${t("createHazardFrom")} (${digitLocal(failed.length)} ${t("issueFound")})</button></div>`
+    :`<div class="mx"><span class="badge ok">${t("passed")} ✓</span></div>`}`,true);
+}
+function inspToHazard(id){
+  const i=db.inspections.find(x=>x.id===id); if(!i)return;
+  const failed=i.items.filter(x=>!x.ok);
+  const MAPPING={fire_ext:"fire",exit:"fire",first_aid:"workplace",ppe:"ppe",electrical:"electrical",
+    height:"structural",machine:"machinery",chem:"chemical",light:"workplace",water:"workplace"};
+  const first=failed[0], cat=MAPPING[first.key]||"other";
+  const it=CHECKLIST.find(c=>c.key===first.key);
+  closeModal();
+  hazardNew({cat,sev:"serious",desc:L(it||{en:first.key,bn:first.key})});
+}
+
+/* ---------- ADMIN ---------- */
+function pgAdminHome(){
+  const roleCnt=r=>db.users.filter(u=>u.role===r).length;
+  const openComp=db.complaints.filter(c=>["submitted","in_review","reopened"].includes(c.status));
+  const esc1=db.complaints.filter(c=>c.escalated).length;
+  const openHaz=db.hazards.filter(h=>["open","in_progress","reopened"].includes(h.status)).length;
+  return `<div class="grid g4 mb">
+    ${kpi("brand","users",digitLocal(db.users.length),t("users"))}
+    ${kpi("info","site",digitLocal(db.sites.length)+" / "+digitLocal(db.orgs.length),t("sites")+" / "+t("orgs"))}
+    ${kpi("danger","chat",digitLocal(openComp.length),t("complaintsOpen"))}
+    ${kpi("warn","flag",digitLocal(esc1),t("escalated"))}</div>
+  <div class="grid g2 mb">
+    <div class="card"><h3>${ic("users")} ${t("usersByRole")}</h3>
+      ${chDonut([{label:t("role_worker"),value:roleCnt("worker"),color:"#0e7490"},
+      {label:t("role_employer"),value:roleCnt("employer"),color:"#f59e0b"},
+      {label:t("role_officer"),value:roleCnt("officer"),color:"#7c3aed"},
+      {label:t("role_admin"),value:roleCnt("admin"),color:"#64748b"}],t("users"))}</div>
+    <div class="card"><h3>${ic("chat")} ${t("complaintsByStatus")}</h3>
+      ${chDonut([{label:t("submitted"),value:db.complaints.filter(c=>c.status==="submitted").length,color:"#d97706"},
+      {label:t("in_review"),value:db.complaints.filter(c=>c.status==="in_review").length,color:"#2563eb"},
+      {label:t("resolved"),value:db.complaints.filter(c=>c.status==="resolved").length,color:"#16a34a"},
+      {label:t("reopened"),value:db.complaints.filter(c=>c.status==="reopened").length,color:"#dc2626"}],t("complaints"))}</div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>${ic("doc")} ${t("activity")}</h3>
+      ${db.activity.slice(0,6).map(a=>{ const u=findU(a.actorId);
+        return `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)">
+        <span class="badge brand">${esc(u?L(u.name):"—")}</span><span class="muted">${esc(a.key)}</span>
+        <span class="tiny muted" style="margin-left:auto">${ago(a.at)}</span></div>`}).join("")}
+      <div class="row mt-s" style="justify-content:flex-end"><a class="btn ghost sm" href="#/activity">${t("viewAll")}</a></div></div>
+    <div class="card"><h3>${ic("shield")} ${t("sysHealth")}</h3>
+      <div class="small" style="line-height:2.1">
+      ${t("openHazards")}: <b>${digitLocal(openHaz)}</b> · ${t("escalated")}: <b style="color:var(--danger)">${digitLocal(esc1)}</b><br>
+      ${t("payments")}: <b>${digitLocal(db.payments.length)}</b> · ${t("inspections")}: <b>${digitLocal(db.inspections.length)}</b><br>
+      ${t("storageUse")}: <b>${digitLocal(Math.round((JSON.stringify(db).length)/1024))} KB</b> (localStorage)<br>
+      ${t("records")}: ${digitLocal(db.attendance.length)} ${t("attendance")} · ${digitLocal(db.ot.length)} OT</div></div>
+  </div>`;
+}
+function pgAdminUsers(){
+  const f=window._uFilter||"all"; window._uFilter=f;
+  let users=db.users.slice().sort((a,b)=>a.role.localeCompare(b.role)||L(a.name).localeCompare(L(b.name)));
+  if(f!=="all")users=users.filter(u=>u.role===f);
+  const chips=[["all",t("all")],["worker",t("role_worker")],["employer",t("role_employer")],["officer",t("role_officer")],["admin",t("role_admin")]]
+    .map(([v,l])=>`<button class="chip ${f===v?"sel":""}" onclick="window._uFilter='${v}';render()">${l}</button>`).join("");
+  return `<div class="card mb"><h3>${ic("users")} ${t("access")} — ${t("users")} (${digitLocal(db.users.length)})</h3>
+   <div class="row mt-s">${chips}</div></div>
+  <div class="tblwrap"><table class="tbl"><thead><tr>
+   <th>${t("name")}</th><th>${t("role")}</th><th>${t("org")}/${t("worksite")}</th><th>${t("lastLogin")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
+   <tbody>${users.map(u=>{ const s=userSite(u), o=u.orgId?findOrg(u.orgId):null;
+    return `<tr><td><b>${esc(L(u.name))}</b><div class="tiny muted">${esc(u.email)}</div></td>
+    <td>${badge(t("role_"+u.role),"brand")}</td>
+    <td class="t7">${esc(o?L(o.name):(s?L(s.name):"—"))}</td>
+    <td class="t7">${u.lastLogin?fmtDT(u.lastLogin):t("never")}</td>
+    <td>${u.active?badge(t("activeU"),"ok"):badge(t("inactiveU"),"danger")}</td>
+    <td>${u.id!==state.user.id?`<div class="row" style="gap:6px">
+      ${u.active?`<button class="btn ghost sm" onclick="uToggle('${u.id}',false)">${t("deactivate")}</button>`
+      :`<button class="btn ok sm" onclick="uToggle('${u.id}',true)">${t("activate")}</button>`}
+      <button class="btn ghost sm" onclick="uReset('${u.id}')">${t("resetPwd")}</button></div>`:badge(t("role_admin"),"dark")}</td></tr>`}).join("")}
+   </tbody></table></div>`;
+}
+function uToggle(id,on){ const u=findU(id); if(!u)return;
+  u.active=on; logAct(state.user.id,"user_"+(on?"activate":"deactivate"),L(u.name)); saveDb(); render(); toast(t("savedOk"),"ok") }
+function uReset(id){ const u=findU(id); if(!u)return;
+  u.salt=uid(); u.passHash=hashPw(DEMO_PW,u.salt);
+  logAct(state.user.id,"user_pwreset",L(u.name)); saveDb(); render();
+  toast(t("resetPwd")+": demo1234","ok") }
+function pgAdminOrgs(){
+  return `<div class="grid g2">
+   <div class="card"><h3>${ic("site")} ${t("orgs")}</h3>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>${t("orgName")}</th><th>${t("siteCount")}</th><th>${t("workers")}</th></tr></thead>
+    <tbody>${db.orgs.map(o=>{ const cnt=orgSites(o.id).length;
+      return `<tr><td><b>${esc(L(o.name))}</b><div class="tiny muted">${esc(L(o.about))}</div></td>
+      <td class="num">${digitLocal(cnt)}</td>
+      <td class="num">${digitLocal(db.users.filter(u=>u.role==="worker"&&orgSites(o.id).some(s=>s.id===u.siteId)).length)}</td></tr>`}).join("")}
+    </tbody></table></div></div>
+   <div class="card"><h3>${ic("pin")} ${t("sites")}</h3>
+    <div class="tblwrap"><table class="tbl"><thead><tr><th>${t("site")}</th><th>${t("org")}</th><th>${t("workersCount")}</th><th>${t("assignedTo")}</th></tr></thead>
+    <tbody>${db.sites.map(s=>{ const o=findOrg(s.orgId), of=findU(s.officerId);
+      return `<tr><td><b>${esc(L(s.name))}</b><div class="tiny muted">${esc(L(s.location))}</div></td>
+      <td class="t7">${esc(o?L(o.name):"—")}</td><td class="num">${digitLocal(siteWorkers(s.id).length)}</td>
+      <td class="t7">${esc(of?L(of.name):"—")}</td></tr>`}).join("")}</tbody></table></div></div>
+  </div>`;
+}
+function pgActivity(){
+  return `<div class="card"><h3>${ic("doc")} ${t("activity")} (${t("monitoring")})</h3>
+   <div class="tblwrap mt-s"><table class="tbl"><thead><tr>
+   <th>${t("time")}</th><th>${t("actor")}</th><th>${t("action")}</th><th>${t("details")}</th></tr></thead>
+   <tbody>${db.activity.slice(0,80).map(a=>{ const u=findU(a.actorId);
+   return `<tr><td class="t7">${fmtDT(a.at)}</td><td><b>${esc(u?L(u.name):"—")}</b> <span class="tiny muted">${u?t("role_"+u.role):""}</span></td>
+   <td><span class="badge gray">${esc(a.key)}</span></td><td class="t7">${esc(a.detail||"")}</td></tr>`}).join("")}
+   </tbody></table></div></div>`;
+}
+
+/* ---------- complaints (employer/admin/org-wide) ---------- */
+function pgComplaintsAll(){
+  const u=state.user;
+  const scope=u.role==="admin"?null:(u.role==="employer"?orgSites(u.orgId).map(s=>s.id):mySites().map(s=>s.id));
+  let rows=db.complaints.filter(c=>!scope||scope.includes(c.siteId))
+    .filter(c=>u.role==="admin"||!c.confidential) // confidential → admin only
+    .sort((a,b)=>(b.escalated?1:0)-(a.escalated?1:0)||b.createdAt.localeCompare(a.createdAt));
+  return `<div class="card mb"><div class="spread"><h3>${ic("chat")} ${t("complaints")}</h3>
+    <span class="badge purple">${digitLocal(db.complaints.filter(c=>c.confidential).length)} ${t("confidentialBadge")}</span></div>
+    <p class="tiny muted">${t("slaNote")}</p></div>
+    ${rows.length?rows.map(complaintRow).join(""):`<div class="card"><div class="empty"><div class="eic">${ic("chat")}</div><b>${t("noRecords")}</b></div></div>`}`;
+}
+
+/* ---------- analytics (employer/officer/admin) ---------- */
+function pgAnalytics(){
+  const u=state.user;
+  const sites=u.role==="employer"?orgSites(u.orgId):mySites();
+  const siteIds=sites.map(s=>s.id);
+  const ym=periodOf(todayStr());
+  /* attendance rate by site */
+  const attRate=sites.map(s=>{ const ws=siteWorkers(s.id);
+    const days=[...new Set(db.attendance.filter(a=>a.siteId===s.id&&periodOf(a.date)===ym).map(a=>a.date))].length||1;
+    const pres=db.attendance.filter(a=>a.siteId===s.id&&periodOf(a.date)===ym&&a.status==="approved").length;
+    const pct=Math.min(100,Math.round(100*pres/(ws.length*Math.max(1,days))));
+    return {label:L(s.name).split(" ")[0],value:pct,color:"#0e7490",disp:digitLocal(pct)+"%"} });
+  /* wage totals by site */
+  const wageBySite=sites.map(s=>{ let tot=0;
+    siteWorkers(s.id).forEach(w=>tot+=calcWage(w.id,ym).total);
+    return {label:L(s.name).split(" ")[0],value:Math.round(tot/1000),color:"#7c3aed",disp:money(tot)} });
+  /* hazards per week (last 6 weeks) */
+  const haz6=[...Array(6)].map((_,i)=>{ const end=Date.now()-(5-i)*7*86400000;
+    const cnt=db.hazards.filter(h=>{ const ts=new Date(h.createdAt).getTime();
+      return ts>=end-7*86400000&&ts<end }).length;
+    return {label:"W"+digitLocal(i+1),value:cnt,color:"#dc2626"} });
+  /* complaints by category */
+  const ccat=["wage","safety","harass","other"].map(c=>({label:t("ccat_"+c),
+    value:db.complaints.filter(x=>x.category===c).length,color:{wage:"#f59e0b",safety:"#dc2626",harass:"#7c3aed",other:"#64748b"}[c]}));
+  return `<div class="grid g2">
+   <div class="card"><h3>${ic("chart")} ${t("attendanceRate")} — ${periodLabel(ym)}</h3>${chBar(attRate,{label:t("attendanceRate")})}</div>
+   <div class="card"><h3>${ic("money")} ${t("payrollEst")} — ${t("sites")}</h3>${chBar(wageBySite,{label:t("payrollEst")})}</div>
+   <div class="card"><h3>${ic("warn")} ${t("hazards")} — 6 ${state.lang==="bn"?"সপ্তাহ":"weeks"}</h3>${chLine(haz6,{label:t("hazards")})}</div>
+   <div class="card"><h3>${ic("chat")} ${t("complaintCat")}</h3>${chDonut(ccat,t("complaints"))}</div>
+  </div>`;
+}
+
+/* ---------- router & boot ---------- */
+const ROUTES={
+ worker:{home:pgWorkerHome,attendance:pgWorkerAttendance,overtime:pgWorkerOvertime,
+   wages:pgWorkerWages,hazards:pgWorkerHazards,complaints:pgWorkerComplaints,agreements:pgWorkerAgreements,profile:pgProfile},
+ employer:{home:pgEmployerHome,sites:pgEmployerSites,workers:pgEmployerWorkers,approvals:pgEmployerApprovals,
+   payroll:pgEmployerPayroll,hazards:pgOfficerHazards,complaints:pgComplaintsAll,analytics:pgAnalytics,profile:pgProfile},
+ officer:{home:pgOfficerHome,hazards:pgOfficerHazards,inspections:pgOfficerInspections,
+   sites:pgEmployerSites,analytics:pgAnalytics,profile:pgProfile},
+ admin:{home:pgAdminHome,users:pgAdminUsers,orgs:pgAdminOrgs,hazards:pgOfficerHazards,
+   complaints:pgComplaintsAll,activity:pgActivity,analytics:pgAnalytics,profile:pgProfile}
+};
+function render(){
+  if(!state.user){ renderLogin(); return }
+  const role=state.user.role;
+  const routes=ROUTES[role]||ROUTES.worker;
+  const fn=routes[state.route]||routes.home;
+  renderShell(fn());
+}
+function onHash(){ if(!location.hash||location.hash==="#/"){ if(state.user)location.hash="#/home"; return }
+  const r=location.hash.replace(/^#\//,"").split("?")[0];
+  if(!state.user)return;
+  state.route=r; render();
+}
+function boot(){
+  loadDb();
+  if(!db||!db.users){ seed() }
+  document.documentElement.lang=state.lang;
+  if(restoreSession()){ runEscalations() }
+  if(!location.hash||location.hash==="#/")location.hash=state.user?"#/home":"#/";
+  else onHash();
+  render();
+}
+window.addEventListener("hashchange",onHash);
+boot();
+</script>
+</body>
+</html>

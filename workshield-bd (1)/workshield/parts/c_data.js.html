@@ -1,0 +1,300 @@
+<script>
+/* ============================================================
+   WorkShield BD — data layer, seed, domain logic
+   ============================================================ */
+const DB_KEY="wsbd_db_v1", SESSION_KEY="wsbd_session_v1", LANG_KEY="wsbd_lang";
+const DEMO_PW="demo1234";
+const state={ lang: localStorage.getItem(LANG_KEY)||"bn", user:null, route:"home", notifOpen:false };
+var db=null;
+
+function saveDb(){ localStorage.setItem(DB_KEY,JSON.stringify(db)) }
+function loadDb(){ try{ db=JSON.parse(localStorage.getItem(DB_KEY)) }catch(e){ db=null } }
+
+const findU=id=>db.users.find(u=>u.id===id);
+const findSite=id=>db.sites.find(s=>s.id===id);
+const findOrg=id=>db.orgs.find(o=>o.id===id);
+const findWorker=id=>findU(id);
+const activeAgreement=wId=>db.agreements.find(a=>a.workerId===wId&&a.status==="active");
+const userSite=u=>u&&u.siteId?findSite(u.siteId):null;
+const siteWorkers=siteId=>db.users.filter(u=>u.role==="worker"&&u.siteId===siteId);
+const orgSites=orgId=>db.sites.filter(s=>s.orgId===orgId);
+const mySites=()=>{ const u=state.user; if(!u)return[];
+  if(u.role==="employer")return orgSites(u.orgId);
+  if(u.role==="officer")return db.sites.filter(s=>s.officerId===u.id);
+  if(u.role==="admin")return db.sites; return [] };
+
+/* ---------- site code (QR substitute, deterministic per day) ---------- */
+function siteCode(siteId,ds){ const n=djb2(siteId+"#"+ds); return String(1000+(parseInt(n,36)%9000)) }
+
+/* ---------- hazard priority classification (rule-based, transparent) ---------- */
+const CATS=["structural","electrical","fire","chemical","machinery","ppe","workplace","other"];
+const PRIOMAP={
+ imminent:{fire:"critical",structural:"critical",electrical:"critical",chemical:"critical",machinery:"critical",ppe:"high",workplace:"critical",other:"critical"},
+ serious:{fire:"critical",structural:"high",electrical:"high",chemical:"high",machinery:"high",ppe:"medium",workplace:"medium",other:"medium"},
+ minor:{fire:"medium",structural:"low",electrical:"medium",chemical:"medium",machinery:"low",ppe:"low",workplace:"low",other:"low"}
+};
+function classifyHazard(cat,sev){ const p=PRIOMAP[sev][cat]||"medium";
+  return {priority:p, reason:t("autoClassified",{c:t("cat_"+cat),s:t("sev_"+sev),p:t("prio_"+p)})} }
+
+/* ---------- wage calculation ---------- */
+function calcWage(workerId,period){
+  const ag=activeAgreement(workerId);
+  const rows=db.attendance.filter(a=>a.workerId===workerId&&a.date.startsWith(period)&&a.status==="approved");
+  const days=rows.length, hours=rows.reduce((s,a)=>s+a.hours,0);
+  const ots=db.ot.filter(o=>o.workerId===workerId&&o.date.startsWith(period)&&o.status==="approved");
+  const otHours=ots.reduce((s,o)=>s+o.hours,0);
+  let base=0,otPay=0;
+  if(ag){
+    if(ag.wageType==="daily"){ base=days*ag.rate; otPay=otHours*(ag.rate/ag.hoursPerDay)*ag.otMultiplier }
+    else if(ag.wageType==="hourly"){ base=hours*ag.rate; otPay=otHours*ag.rate*ag.otMultiplier }
+    else { base=ag.rate*(days/26); otPay=otHours*(ag.rate/(26*ag.hoursPerDay))*ag.otMultiplier }
+  }
+  return {days,hours,otHours,base,otPay,total:base+otPay,hasAg:!!ag,
+    rate:ag?ag.rate:0,wageType:ag?ag.wageType:null};
+}
+
+/* ---------- notifications & activity ---------- */
+function notify(userId,title,body,route){ db.notifications.unshift({id:uid(),userId,title,body,route:route||null,read:false,createdAt:nowISO()}) }
+function logAct(actorId,key,detail){ db.activity.unshift({id:uid(),at:nowISO(),actorId,key,detail:detail||""}) }
+
+/* ---------- complaint SLA auto-escalation (Phase 2) ---------- */
+const SLA_HOURS=48;
+function runEscalations(){
+  let changed=false;
+  for(const c of db.complaints){
+    if((c.status==="submitted"||c.status==="in_review") && !c.escalated){
+      const hrs=(Date.now()-new Date(c.createdAt))/3600000;
+      const hasEmployerResp=c.responses.some(r=>r.byRole==="employer"||r.byRole==="admin"||r.byRole==="officer");
+      if(hrs>SLA_HOURS && !hasEmployerResp){
+        c.escalated=true; c.escalatedAt=nowISO(); changed=true;
+        const admin=db.users.find(u=>u.role==="admin");
+        if(admin)notify(admin.id,t("notifEscalated"),L(c.subject)+t("slaNote"),"complaints");
+        notify(c.workerId,t("notifEscalated"),L(c.subject),"complaints");
+        logAct(null,"escalation",L(c.subject));
+      }
+    }
+  }
+  if(changed)saveDb();
+  return changed;
+}
+
+/* ============================================================
+   SEED — deterministic, synthetic, date-relative demo data
+   All names/numbers are fictional. No real personal data.
+   ============================================================ */
+function seed(){
+  const R=mulberry32(20261230);
+  const pick=a=>a[Math.floor(R()*a.length)];
+  const today=new Date(); const td=dStr(today);
+  const ym=periodOf(td); // current month
+  const prevD=new Date(today.getFullYear(),today.getMonth()-1,1);
+  const ymPrev=periodOf(dStr(prevD));
+
+  db={v:1,createdAt:nowISO(),
+    orgs:[
+      {id:"org1",name:{en:"Dhaka Metro Construction Ltd.",bn:"ঢাকা মেট্রো কনস্ট্রাকশন লিমিটেড"},about:{en:"Civil construction firm",bn:"অবকাঠামো নির্মাণ প্রতিষ্ঠান"}},
+      {id:"org2",name:{en:"Sonali Textiles Ltd.",bn:"সোনালী টেক্সটাইল লিমিটেড"},about:{en:"Garment & textiles",bn:"বস্ত্র ও পোশাক শিল্প"}}
+    ],
+    sites:[],
+    users:[],agreements:[],attendance:[],ot:[],payments:[],hazards:[],complaints:[],inspections:[],notifications:[],activity:[]
+  };
+
+  const mkUser=(o)=>{ const salt=uid(); const u=Object.assign({id:uid(),salt,passHash:hashPw(DEMO_PW,salt),
+    active:true,createdAt:nowISO(),lastLogin:null},o); db.users.push(u); return u };
+
+  const admin=mkUser({role:"admin",name:{en:"Shirin Akter",bn:"শিরিন আক্তার"},email:"admin@workshield.bd",phone:"017XX-000001",designation:{en:"Platform Admin",bn:"প্ল্যাটফর্ম প্রশাসক"}});
+  const emp1=mkUser({role:"employer",name:{en:"Rafiqul Islam",bn:"রফিকুল ইসলাম"},email:"employer@workshield.bd",orgId:"org1",phone:"017XX-000002",designation:{en:"HR Manager, DMC",bn:"প্রতিষ্ঠান ব্যবস্থাপক"}});
+  const emp2=mkUser({role:"employer",name:{en:"Nasrin Sultana",bn:"নাসরিন সুলতানা"},email:"employer2@workshield.bd",orgId:"org2",phone:"017XX-000003",designation:{en:"Compliance Officer",bn:"কমপ্লায়েন্স কর্মকর্তা"}});
+  const off1=mkUser({role:"officer",name:{en:"Kamal Hossain",bn:"কামাল হোসেন"},email:"safety@workshield.bd",phone:"017XX-000004",designation:{en:"Safety Officer",bn:"নিরাপত্তা কর্মকর্তা"}});
+  const off2=mkUser({role:"officer",name:{en:"Salma Begum",bn:"সালমা বেগম"},email:"safety2@workshield.bd",phone:"017XX-000005",designation:{en:"Safety Officer",bn:"নিরাপত্তা কর্মকর্তা"}});
+
+  db.sites.push(
+    {id:"site1",orgId:"org1",name:{en:"Gulshan Tower Project",bn:"গুলশান টাওয়ার প্রকল্প"},location:{en:"Gulshan-1, Dhaka",bn:"গুলশান-১, ঢাকা"},type:"construction",officerId:off1.id,active:true,createdAt:nowISO()},
+    {id:"site2",orgId:"org1",name:{en:"Mirpur Bridge Site",bn:"মিরপুর ব্রিজ সাইট"},location:{en:"Mirpur-10, Dhaka",bn:"মিরপুর-১০, ঢাকা"},type:"construction",officerId:off1.id,active:true,createdAt:nowISO()},
+    {id:"site3",orgId:"org2",name:{en:"Tejgaon Factory Unit-2",bn:"তেজগাঁও ফ্যাক্টরি ইউনিট-২"},location:{en:"Tejgaon I/A, Dhaka",bn:"তেজগাঁও শিল্পাঞ্চল, ঢাকা"},type:"factory",officerId:off2.id,active:true,createdAt:nowISO()}
+  );
+
+  const W=(nameEn,nameBn,email,siteId,desigEn,desigBn)=>mkUser({role:"worker",name:{en:nameEn,bn:nameBn},
+    email,phone:"017XX-0000"+(10+db.users.length),siteId,designation:{en:desigEn,bn:desigBn}});
+  const w1=W("Karim Mia","করিম মিয়া","worker@workshield.bd","site1","Rod helper","রড সহায়ক");
+  const w2=W("Rahima Begum","রহিমা বেগম","rahima@workshield.bd","site1","Mason","রাজমিস্ত্রি");
+  const w3=W("Jamal Sheikh","জামাল শেখ","jamal@workshield.bd","site2","Steel fixer","স্টিল ফিক্সার");
+  const w4=W("Sabina Khatun","সাবিনা খাতুন","sabina@workshield.bd","site2","Site cleaner","সাইট পরিষ্কারক");
+  const w5=W("Mostafa Kamal","মোস্তফা কামাল","mostafa@workshield.bd","site3","Machine operator","মেশিন অপারেটর");
+  const w6=W("Anwara Begum","আনোয়ারা বেগম","anwara@workshield.bd","site3","Finishing worker","ফিনিশিং কর্মী");
+
+  const mkAg=(w,siteId,rate,type)=>db.agreements.push({id:uid(),workerId:w.id,siteId,
+    startDate:dStr(new Date(today.getFullYear(),today.getMonth(),1)),wageType:type,rate,
+    hoursPerDay:8,otMultiplier:1.5,terms:{en:"Standard daily/hourly rated engagement per Bangladesh Labour Act 2006 baseline; overtime at "+(type==="daily"?1.5:1.5)+"x; wages paid by the 7th of the following month.",
+    bn:"বাংলাদেশ শ্রম আইন ২০০৬-এর ভিত্তি অনুসারে দৈনিক/ঘণ্টা ভিত্তিক নিয়োগ; ওভারটাইম ১.৫ গুণ; পরের মাসের ৭ তারিখের মধ্যে বেতন পরিশোধ।"},
+    employerAcceptedAt:nowISO(),workerAcceptedAt:nowISO(),status:"active"});
+  mkAg(w1,"site1",850,"daily"); mkAg(w2,"site1",900,"daily"); mkAg(w3,"site2",950,"daily");
+  mkAg(w5,"site3",12500,"monthly");
+  db.agreements.push({id:uid(),workerId:w4.id,siteId:"site2",startDate:dStr(new Date(today.getFullYear(),today.getMonth(),1)),
+    wageType:"daily",rate:700,hoursPerDay:8,otMultiplier:1.5,
+    terms:{en:"Daily-rated engagement; OT 1.5x.",bn:"দৈনিক মজুরি ভিত্তিক নিয়োগ; ওভারটাইম ১.৫ গুণ।"},
+    employerAcceptedAt:nowISO(),workerAcceptedAt:null,status:"pending"});
+  // w6: no agreement yet (independent-mode demo)
+
+  /* attendance: current month, day 1 .. today-1, Fridays off */
+  const attSeed=(w)=>{
+    const d1=new Date(today.getFullYear(),today.getMonth(),1);
+    for(let d=new Date(d1); d<today; d.setDate(d.getDate()+1)){
+      const ds=dStr(d); if(d.getDay()===5)continue; // Friday off
+      if(R()<0.07)continue; // occasional no-record day (absent/unreported)
+      const late=R()<0.18;
+      const ci=(late?"09:3":"09:0")+ (Math.floor(R()*5));
+      let [h,m]=ci.split(":").map(Number); const ciS=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0");
+      const outMin=(h*60+m)+480+Math.floor(R()*90);
+      const coS=String(Math.floor(outMin/60)).padStart(2,"0")+":"+String(outMin%60).padStart(2,"0");
+      db.attendance.push({id:uid(),workerId:w.id,siteId:w.siteId,date:ds,checkIn:ciS,checkOut:coS,
+        hours:+hoursBetween(ciS,coS).toFixed(2),late,source:"pin",
+        status:"approved",approvedBy:(w.siteId==="site3"?emp2.id:emp1.id),approvedAt:nowISO()});
+    }
+  };
+  [w1,w2,w3,w5].forEach(attSeed);
+
+  /* overtime: a few approved in current month + 1 pending */
+  db.ot.push({id:uid(),workerId:w1.id,date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(2,today.getDate()-6))),
+    hours:2,reason:{en:"Concrete casting night shift",bn:"কংক্রিট ঢালাই রাতের শিফট"},status:"approved",decidedBy:emp1.id,decidedAt:nowISO(),createdAt:nowISO()});
+  db.ot.push({id:uid(),workerId:w3.id,date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(2,today.getDate()-4))),
+    hours:3,reason:{en:"Steel shipment unloading",bn:"স্টিল শিপমেন্ট আনলোডিং"},status:"approved",decidedBy:emp1.id,decidedAt:nowISO(),createdAt:nowISO()});
+  db.ot.push({id:uid(),workerId:w2.id,date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(2,today.getDate()-1))),
+    hours:2,reason:{en:"Wall finishing urgent",bn:"জরুরি ওয়াল ফিনিশিং"},status:"pending",createdAt:nowISO()});
+
+  /* payments for previous month: w1 underpayment discrepancy, others ok */
+  const pay=(w,base,ot,actual,ack,disc)=>{ const p={id:uid(),workerId:w.id,period:ymPrev,calcBase:base,calcOt:ot,
+    calcTotal:base+ot,actualAmount:actual,paidAt:new Date(today.getFullYear(),today.getMonth(),3).toISOString(),
+    method:pick(["cash","bkash","bank"]),note:"",employerId:(w.siteId==="site3"?emp2.id:emp1.id),
+    workerAckAt:ack?nowISO():null,status:ack?"acknowledged":"recorded",
+    discrepancy:disc?{diff:+(actual-(base+ot)).toFixed(2),percent:+(100*(actual-(base+ot))/(base+ot)).toFixed(1),status:"open"}:null};
+    db.payments.push(p); return p };
+  pay(w1,850*22,2*(850/8)*1.5,18000,true,true);   // paid less than calculated → open discrepancy
+  pay(w2,900*22,0,19800,true,false);
+  pay(w3,950*21,3*(950/8)*1.5,19837.5,true,false);
+  pay(w5,12500,4*(12500/(26*8))*1.5,12500,true,false);
+
+  /* hazards */
+  const hz=(siteId,reporterId,cat,sev,descEn,descBn,status,ageDays,photoCat)=>{
+    const cl=classifyHazard(cat,sev);
+    const created=new Date(Date.now()-ageDays*86400000).toISOString();
+    const h={id:uid(),siteId,reporterId,category:cat,severity:sev,
+      description:{en:descEn,bn:descBn},photo:photoCat?simPhoto(photoCat):null,
+      priority:cl.priority,autoReason:{en:cl.reason,bn:null},status,createdAt:created,
+      timeline:[{at:created,actorId:reporterId,action:"reported",note:""}]};
+    h.autoReason={en:"Rule-based auto-classification: "+cat+" + "+sev+" → "+cl.priority,
+      bn:t("autoClassified",{c:t("cat_"+cat),s:t("sev_"+sev),p:t("prio_"+cl.priority)})};
+    return h };
+  const H1=hz("site1",w1.id,"structural","serious",
+    "Scaffolding on 4th floor has no guard rails; planks are loose.",
+    "৪র্থ তলার স্কাফোল্ডিং-এ কোনো গার্ড রেল নেই; পাটাতন ঝুলে আছে।","open",2,"structural");
+  db.hazards.push(H1);
+  const H2=hz("site2",w3.id,"electrical","serious",
+    "Exposed wiring near the mixing machine, spark risk.",
+    "মিক্সিং মেশিনের পাশে খোলা তার, স্পার্কের ঝুঁকি।","in_progress",3,"electrical");
+  H2.timeline.push({at:new Date(Date.now()-2.5*86400000).toISOString(),actorId:off1.id,action:"in_progress",note:""});
+  H2.assigneeId=off1.id; db.hazards.push(H2);
+  const H3=hz("site1",w2.id,"ppe","minor",
+    "Not enough helmets for new workers this week.",
+    "এই সপ্তাহে নতুন শ্রমিকদের জন্য হেলমেট যথেষ্ট নেই।","resolved",6,"ppe");
+  H3.timeline.push({at:new Date(Date.now()-5*86400000).toISOString(),actorId:off1.id,action:"resolved",note:""},
+    {at:new Date(Date.now()-4*86400000).toISOString(),actorId:w2.id,action:"verified",note:""});
+  db.hazards.push(H3);
+  const H4=hz("site3",w5.id,"machinery","imminent",
+    "Boiler pressure valve leaking — can burst any time.",
+    "বয়লারের প্রেশার ভালভ লিক করছে — যেকোনো সময় ফেটে যেতে পারে।","verified",9,"machinery");
+  H4.timeline.push({at:new Date(Date.now()-8*86400000).toISOString(),actorId:off2.id,action:"resolved",note:""},
+    {at:new Date(Date.now()-7*86400000).toISOString(),actorId:w5.id,action:"verified",note:""});
+  db.hazards.push(H4);
+  const H5=hz("site2",w4.id,"workplace","serious",
+    "No clean drinking water storage; workers dehydrated in heat.",
+    "পরিষ্কার খাবার পানির ব্যবস্থা নেই; গরমে শ্রমিকরা পানিশূন্যতায় ভুগছেন।","reopened",12,null);
+  H5.timeline.push({at:new Date(Date.now()-11*86400000).toISOString(),actorId:off1.id,action:"resolved",note:""},
+    {at:new Date(Date.now()-2*86400000).toISOString(),actorId:w4.id,action:"reopened",note:""});
+  db.hazards.push(H5);
+  const H6=hz("site1",w1.id,"fire","minor",
+    "Fire extinguisher expired 2 months ago at ground floor.",
+    "নিচতলার অগ্নিনির্বাপক যন্ত্র ২ মাস আগেই মেয়াদ শেষ।","open",1,"fire");
+  db.hazards.push(H6);
+
+  /* complaints */
+  const cm=(workerId,siteId,cat,subEn,subBn,bodyEn,bodyBn,conf,status,ageDays,escalated,responses)=>{
+    const c={id:uid(),workerId,siteId,category:cat,subject:{en:subEn,bn:subBn},
+      description:{en:bodyEn,bn:bodyBn},confidential:conf,status,createdAt:new Date(Date.now()-ageDays*86400000).toISOString(),
+      escalated:!!escalated,escalatedAt:escalated?new Date(Date.now()-(ageDays-3)*86400000).toISOString():null,
+      responses:responses||[]};
+    db.complaints.push(c); return c };
+  cm(w1.id,"site1","wage","November pay ৳500 short",
+    "নভেম্বরের বেতনে ৳৫০০ কম",
+    "Calculated sheet says ৳19,875 but I received ৳18,000 in cash.",
+    "হিসাব অনুযায়ী ৳১৯,৮৭৫ পাওনা ছিল, নগদে ৳১৮,০০০ পেয়েছি।",false,"submitted",4,false,[]);
+  cm(w3.id,"site2","safety","No safety harness for height work",
+    "উচ্চতার কাজে নিরাপত্তা হার্নেস নেই",
+    "Asked supervisor thrice for harness; still working at 15m without it.",
+    "তিনবার সুপারভাইজারকে বলেছি; এখনো ১৫ মিটার উচ্চতায় হার্নেস ছাড়া কাজ।",false,"in_review",2,false,
+    [{at:new Date(Date.now()-1.5*86400000).toISOString(),byId:emp1.id,byRole:"employer",text:{en:"Looking into it with the safety officer today.",bn:"আজ নিরাপত্তা কর্মকর্তার সাথে দেখছি।"}}]);
+  cm(w2.id,"site1","harass","Supervisor shouted and pushed me",
+    "সুপারভাইজার চিৎকার করে ঠেলে দিয়েছে",
+    "When I asked for water break, the supervisor pushed me roughly.",
+    "জল খাওয়ার বিরতি চাইলে সুপারভাইজার ধাক্কা দিয়েছে।",true,"submitted",3,false,[]);
+  cm(w4.id,"site2","wage","OT payment missing for October",
+    "অক্টোবরের ওভারটাইম বেতন বাকি",
+    "12 OT hours were approved but not paid.",
+    "১২ ঘণ্টা অনুমোদিত ওভারটাইম এখনো পরিশোধ হয়নি।",false,"resolved",14,false,
+    [{at:new Date(Date.now()-11*86400000).toISOString(),byId:emp1.id,byRole:"employer",text:{en:"OT arrears paid with apology; process fixed.",bn:"ওভারটাইম বকেয়া ক্ষমার সাথে পরিশোধ করা হলো; প্রক্রিয়া সংশোধন করা হয়েছে।"}}]);
+  cm(w5.id,"site3","safety","Fire exit blocked with cartons",
+    "ফায়ার এক্সিট কার্টনে বন্ধ",
+    "Stairwell B fire exit is blocked with packed cartons.",
+    "বি সিঁড়ির ফায়ার এক্সিট কার্টনে বন্ধ রাখা হয়।",false,"in_review",5,true,[]); // SLA-breached → auto-escalates on load
+
+  /* inspections */
+  db.inspections.push({id:uid(),siteId:"site1",officerId:off1.id,
+    date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(1,today.getDate()-8))),
+    items:CHECKLIST.map((it,i)=>({key:it.key,ok:R()<0.85})),notes:"Overall tidy; PPE shelf needs restock.",
+    createdAt:new Date(Date.now()-8*86400000).toISOString()});
+  db.inspections.push({id:uid(),siteId:"site3",officerId:off2.id,
+    date:dStr(new Date(today.getFullYear(),today.getMonth(),Math.max(1,today.getDate()-15))),
+    items:CHECKLIST.map((it,i)=>({key:it.key,ok:R()<0.8})),notes:"Fire drill overdue.",
+    createdAt:new Date(Date.now()-15*86400000).toISOString()});
+
+  /* notifications */
+  notify(w1.id,t("notifDiscFlagged"),"নভেম্বর ২০২৬ — "+money(875),"wages");
+  notify(w1.id,t("notifHazardUpdate"),"guard-rail hazard — "+t("in_progress"),"hazards");
+  notify(w2.id,t("notifOTApproved"),"","overtime");
+  notify(w4.id,t("notifComplaintResp"),t("complaints"),"complaints");
+  notify(emp1.id,t("notifComplaintNew"),""+t("ccat_wage"),"complaints");
+  notify(emp1.id,t("notifComplaintNew"),t("ccat_safety"),"complaints");
+  notify(off1.id,t("notifHazardAssigned"),"Gulshan Tower — "+t("prio_critical"),"hazards");
+  notify(w2.id,t("notifPayRecorded"),monthName(ymPrev),"wages");
+  db.notifications.forEach(n=>{ if(n.userId!==w1.id)n.read=true }); // keep some unread
+
+  /* activity */
+  ["login","payment_record","hazard_report","complaint_submit","agreement_create"].forEach((k,i)=>
+    db.activity.push({id:uid(),at:new Date(Date.now()-(i+1)*3600000).toISOString(),actorId:emp1.id,key:k,detail:""}));
+
+  saveDb();
+}
+function monthName(p){ return periodLabel(p) }
+
+/* simulated hazard photos (SVG placeholders — clearly labelled) */
+function simPhoto(cat){ const c={structural:"#b45309",electrical:"#b91c1c",fire:"#dc2626",machinery:"#7c3aed",ppe:"#0e7490"}[cat]||"#475569";
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='640' height='420'><rect width='640' height='420' fill='#e2e8f0'/>
+  <circle cx='320' cy='170' r='86' fill='${c}' opacity='.15'/><path d='M320 84l96 166H224z' fill='${c}'/>
+  <rect x='312' y='196' width='16' height='38' rx='6' fill='#fff'/><circle cx='320' cy='252' r='7' fill='#fff'/>
+  <text x='320' y='330' font-family='Arial' font-size='17' fill='#334155' text-anchor='middle' font-weight='bold'>SIMULATED PHOTO - ${cat}</text>
+  <text x='320' y='356' font-family='Arial' font-size='13' fill='#64748b' text-anchor='middle'>demo placeholder, not a real capture</text></svg>`;
+  return "data:image/svg+xml;base64,"+btoa(svg) }
+
+const CHECKLIST=[
+  {key:"fire_ext",en:"Fire extinguishers charged & accessible",bn:"অগ্নিনির্বাপক সক্রিয় ও সহজলভ্য"},
+  {key:"exit",en:"Emergency exits clear",bn:"ইমার্জেন্সি এক্সিট পরিষ্কার/অবাধ"},
+  {key:"first_aid",en:"First-aid box stocked",bn:"প্রথম চিকিৎসা বাক্স পূর্ণ"},
+  {key:"ppe",en:"Workers wearing required PPE",bn:"শ্রমিকরা PPE ব্যবহার করছেন"},
+  {key:"electrical",en:"Electrical wiring protected",bn:"বৈদ্যুতিক তার সুরক্ষিত"},
+  {key:"height",en:"Height-work harness/scaffold OK",bn:"উচ্চতা কাজের হার্নেস/স্কাফোল্ড ঠিক"},
+  {key:"machine",en:"Machine guards in place",bn:"যন্ত্রের গার্ড লাগানো"},
+  {key:"chem",en:"Chemicals labelled & stored",bn:"রাসায়নিক লেবেলসহ সংরক্ষিত"},
+  {key:"light",en:"Lighting & ventilation adequate",bn:"আলো ও বায়ুচলাচল যথেষ্ট"},
+  {key:"water",en:"Safe drinking water available",bn:"নিরাপদ খাবার পানি আছে"}
+];
+</script>
