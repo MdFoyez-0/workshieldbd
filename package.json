@@ -1,0 +1,16 @@
+{
+  "name": "workshield-bd",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "WorkShield BD — Workforce safety and rights management platform for informal and construction-sector workers of Bangladesh (static SPA demo).",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node \"workshield-bd (1)/workshield/scripts/test_core.mjs\"",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
