@@ -134,10 +134,35 @@ function renderLanding(){
   $("#app").innerHTML=`
   <div class="land">
     <nav class="land-nav"><div class="land-nav-in">
-      <a class="land-brand" href="#/" onclick="goLanding();return false">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 11l2 2 4-4" stroke="#34d399"/></svg>
-        <span>${t("appName")}</span>
-      </a>
+      <a class="land-brand" href="#/"
+   onclick="goLanding();return false">
+
+  <svg width="38" height="38"
+       viewBox="0 0 40 40"
+       fill="none"
+       aria-hidden="true">
+
+    <rect width="40" height="40"
+          rx="12"
+          fill="#059669"/>
+
+    <path
+      d="M20 7L31 11V19C31 26 26 31 20 34
+         C14 31 9 26 9 19V11L20 7Z"
+      fill="white"/>
+
+    <path
+      d="M15 20L18.5 23.5L25.5 16"
+      stroke="#059669"
+      stroke-width="2.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"/>
+
+  </svg>
+
+  <span>${t("appName")}</span>
+
+</a>
       <div class="land-links">
         <a href="#problems" onclick="scrollSec('problems');return false">${t("navProblems")}</a>
         <a href="#features" onclick="scrollSec('features');return false">${t("navFeatures")}</a>
@@ -153,35 +178,255 @@ function renderLanding(){
       </div>
     </div></nav>
 
-    <section class="land-hero"><div class="land-hero-in">
-      <div>
-        <span class="land-tag">${ic16("shield")} ${t("sdgBadge")}</span>
-        <h1>${t("heroTitle")}</h1>
-        <p class="lead">${t("heroLead")}</p>
-        <div class="land-cta">
-          <button class="btn accent" onclick="goLogin()">${t("getStarted")} ${ic16("arrowR")}</button>
-          <button class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);color:#fff" onclick="goLogin()">${t("tryDemo")}</button>
-          <a class="btn ghost" style="background:transparent;border-color:rgba(255,255,255,.2);color:#e2e8f0" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
-        </div>
-      </div>
-      <div class="land-stat-grid">
-        <div class="land-stat"><b>4</b><span>${state.lang==="bn"?"ভূমিকা-ভিত্তিক ড্যাশবোর্ড":"Role-based dashboards"}</span></div>
-        <div class="land-stat"><b>48h</b><span>${state.lang==="bn"?"SLA অভিযোগ এসকেলেশন":"SLA complaint escalation"}</span></div>
-        <div class="land-stat"><b>BN/EN</b><span>${state.lang==="bn"?"পূর্ণ বাংলা ও ইংরেজি ইন্টারফেস":"Full bilingual interface"}</span></div>
-        <div class="land-stat"><b>Cloud</b><span>${state.lang==="bn"?"Firebase Firestore সিঙ্ক":"Firebase Firestore sync"}</span></div>
-      </div>
-    </div></section>
+    <section class="land-hero">
 
-    <section class="land-sec" id="problems">
-      <h2>${t("problemsTitle")}</h2>
-      <p class="sub">${t("problemsSub")}</p>
-      <div class="grid g4">
-        <div class="card"><h3>${ic("doc")} ${t("prob1")}</h3><p class="small muted">${t("prob1d")}</p></div>
-        <div class="card"><h3>${ic("clock")} ${t("prob2")}</h3><p class="small muted">${t("prob2d")}</p></div>
-        <div class="card"><h3>${ic("money")} ${t("prob3")}</h3><p class="small muted">${t("prob3d")}</p></div>
-        <div class="card"><h3>${ic("warn")} ${t("prob4")}</h3><p class="small muted">${t("prob4d")}</p></div>
+  <div class="land-hero-in">
+
+    <!-- Left content -->
+    <div class="hero-content">
+
+      <span class="land-tag">
+        ${ic16("shield")}
+        ${t("sdgBadge")}
+      </span>
+
+      <h1>${t("heroTitle")}</h1>
+
+      <p class="lead">
+        ${t("heroLead")}
+      </p>
+
+      <div class="land-cta">
+
+        <button
+          class="btn accent"
+          onclick="goLogin()">
+
+          ${t("getStarted")}
+          ${ic16("arrowR")}
+
+        </button>
+
+        <button
+          class="btn ghost"
+          onclick="goLogin()">
+
+          ${t("tryDemo")}
+
+        </button>
+
       </div>
-    </section>
+
+    </div>
+
+    <!-- Right content -->
+    <div class="hero-panel">
+
+      <div class="hero-panel-header">
+
+        <span class="hero-panel-icon icon-shield">
+  ${ic("shield")}
+</span>
+
+        <h2>
+          ${state.lang === "bn"
+            ? "এক প্ল্যাটফর্মে সব সুবিধা"
+            : "Everything in one place"}
+        </h2>
+
+      </div>
+
+      <div class="hero-feature">
+
+        <div class="hero-feature-icon icon-clock">
+  ${ic("clock")}
+</div>
+
+        <div>
+          <strong>
+            ${state.lang === "bn"
+              ? "ডিজিটাল হাজিরা"
+              : "Digital Attendance"}
+          </strong>
+
+          <p>
+            ${state.lang === "bn"
+              ? "প্রতিদিনের কাজের সময় রেকর্ড করুন"
+              : "Keep track of daily working hours"}
+          </p>
+        </div>
+
+      </div>
+
+      <div class="hero-feature">
+
+        <div class="hero-feature-icon icon-money">
+  ${ic("money")}
+</div>
+
+        <div>
+          <strong>
+            ${state.lang === "bn"
+              ? "স্বচ্ছ মজুরি হিসাব"
+              : "Transparent Wages"}
+          </strong>
+
+          <p>
+            ${state.lang === "bn"
+              ? "মজুরি ও বকেয়ার হিসাব রাখুন"
+              : "Track earnings and pending payments"}
+          </p>
+        </div>
+
+      </div>
+
+      <div class="hero-feature">
+
+        <div class="hero-feature-icon icon-warn">
+  ${ic("warn")}
+</div>
+
+        <div>
+          <strong>
+            ${state.lang === "bn"
+              ? "কর্মক্ষেত্রে নিরাপত্তা"
+              : "Workplace Safety"}
+          </strong>
+
+          <p>
+            ${state.lang === "bn"
+              ? "কর্মক্ষেত্রের ঝুঁকি রিপোর্ট করুন"
+              : "Report workplace hazards"}
+          </p>
+        </div>
+
+      </div>
+
+      <div class="hero-feature">
+
+        <div class="hero-feature-icon icon-doc">
+  ${ic("doc")}
+</div>
+
+        <div>
+          <strong>
+            ${state.lang === "bn"
+              ? "অভিযোগ ব্যবস্থাপনা"
+              : "Complaint Management"}
+          </strong>
+
+          <p>
+            ${state.lang === "bn"
+              ? "অভিযোগ জানান এবং অগ্রগতি দেখুন"
+              : "Submit complaints and track progress"}
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<section class="land-sec" id="problems">
+
+  <h2>${t("problemsTitle")}</h2>
+
+  <p class="sub">
+    ${t("problemsSub")}
+  </p>
+
+  <div class="grid g4 problem-grid">
+
+    <!-- Problem 1 -->
+    <div class="card problem-card">
+
+      <div class="problem-image">
+        <img
+          src="./assets/images/1.jpeg"
+          alt="${t("prob1")}"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="problem-content">
+        <h3>${t("prob1")}</h3>
+
+        <p class="small muted">
+          ${t("prob1d")}
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Problem 2 -->
+    <div class="card problem-card">
+
+      <div class="problem-image">
+        <img
+          src="./assets/images/2.jpeg"
+          alt="${t("prob2")}"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="problem-content">
+        <h3>${t("prob2")}</h3>
+
+        <p class="small muted">
+          ${t("prob2d")}
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Problem 3 -->
+    <div class="card problem-card">
+
+      <div class="problem-image">
+        <img
+          src="./assets/images/3.jpeg"
+          alt="${t("prob3")}"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="problem-content">
+        <h3>${t("prob3")}</h3>
+
+        <p class="small muted">
+          ${t("prob3d")}
+        </p>
+      </div>
+
+    </div>
+
+    <!-- Problem 4 -->
+    <div class="card problem-card">
+
+      <div class="problem-image">
+        <img
+          src="./assets/images/4.jpeg"
+          alt="${t("prob4")}"
+          loading="lazy"
+        />
+      </div>
+
+      <div class="problem-content">
+        <h3>${t("prob4")}</h3>
+
+        <p class="small muted">
+          ${t("prob4d")}
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
 
     <section class="land-sec" id="features" style="background:var(--surface);max-width:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
       <div style="max-width:1160px;margin:0 auto">
@@ -209,30 +454,408 @@ function renderLanding(){
       </div>
     </section>
 
-    <section class="land-sec" id="benefits">
-      <h2>${t("benefitsTitle")}</h2>
-      <div class="grid g2 mt">
-        <div class="card" style="border-top:4px solid var(--brand)"><h3>${ic("users")} ${t("workerBenefits")}</h3>
-          <ul class="small" style="margin-left:18px;line-height:2.1"><li>${t("wb1")}</li><li>${t("wb2")}</li><li>${t("wb3")}</li><li>${t("wb4")}</li></ul></div>
-        <div class="card" style="border-top:4px solid var(--accent)"><h3>${ic("site")} ${t("employerBenefits")}</h3>
-          <ul class="small" style="margin-left:18px;line-height:2.1"><li>${t("eb1")}</li><li>${t("eb2")}</li><li>${t("eb3")}</li><li>${t("eb4")}</li></ul></div>
-      </div>
-    </section>
+<section class="land-sec" id="benefits">
 
-    <section class="land-sec" id="about">
-      <div class="land-sdg">
-        <div style="max-width:640px">
-          <span class="land-tag">${t("sdgBadge")}</span>
-          <h2 style="text-align:left;color:#fff;margin-top:12px">${t("sdgTitle")}</h2>
-          <p style="color:#cbd5e1;margin-top:8px">${t("sdgDesc")}</p>
-          <p style="color:#94a3b8;font-size:13.5px;margin-top:10px"><b>${t("aboutTitle")}:</b> ${t("aboutDesc")}</p>
+  <h2>${t("benefitsTitle")}</h2>
+
+  <div class="benefits-grid">
+
+    <!-- Worker Benefits -->
+
+    <div class="benefit-card worker-benefit">
+
+      <div class="benefit-image">
+
+        <img
+          src="./assets/images/5.jpeg"
+          alt="${t("workerBenefits")}"
+          loading="lazy"
+        />
+
+        <div class="benefit-badge">
+          ${ic("users")}
+          ${t("workerBenefits")}
         </div>
-        <div class="row">
-          <button class="btn accent" onclick="goLogin()">${t("loginHere")} ${ic16("arrowR")}</button>
-          <a class="btn ghost" style="background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff" href="docs.html" target="_blank">${t("docs")}</a>
-        </div>
+
       </div>
-    </section>
+
+      <div class="benefit-content">
+
+        <ul class="benefit-list">
+
+          <li>
+            <span class="benefit-check">✓</span>
+            ${t("wb1")}
+          </li>
+
+          <li>
+            <span class="benefit-check">✓</span>
+            ${t("wb2")}
+          </li>
+
+          <li>
+            <span class="benefit-check">✓</span>
+            ${t("wb3")}
+          </li>
+
+          <li>
+            <span class="benefit-check">✓</span>
+            ${t("wb4")}
+          </li>
+
+        </ul>
+
+        <button
+          class="benefit-btn"
+          onclick="goLogin();setTimeout(()=>showRegister('worker'),80)">
+
+          ${state.lang === "bn"
+            ? "শ্রমিক হিসেবে নিবন্ধন করুন"
+            : "Register as a Worker"}
+
+          ${ic16("arrowR")}
+
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Employer Benefits -->
+
+    <div class="benefit-card employer-benefit">
+
+      <div class="benefit-image">
+
+        <img
+          src="./assets/images/6.jpeg"
+          alt="${t("employerBenefits")}"
+          loading="lazy"
+        />
+
+        <div class="benefit-badge">
+          ${ic("site")}
+          ${t("employerBenefits")}
+        </div>
+
+      </div>
+
+      <div class="benefit-content">
+
+        <ul class="benefit-list">
+
+          <li>
+            <span class="benefit-check">✓</span>
+            ${t("eb1")}
+          </li>
+
+          <li>
+            <span class="benefit-check">✓</span>
+            ${t("eb2")}
+          </li>
+
+          <li>
+            <span class="benefit-check">✓</span>
+            ${t("eb3")}
+          </li>
+
+          <li>
+            <span class="benefit-check">✓</span>
+            ${t("eb4")}
+          </li>
+
+        </ul>
+
+        <button
+          class="benefit-btn"
+          onclick="goLogin();setTimeout(()=>showRegister('employer'),80)">
+
+          ${state.lang === "bn"
+            ? "নিয়োগকর্তা হিসেবে নিবন্ধন করুন"
+            : "Register as an Employer"}
+
+          ${ic16("arrowR")}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- =====================================
+     ABOUT WORKSHIELD BD
+     ===================================== -->
+
+<section class="land-sec" id="about">
+
+  <div class="ws-about-grid">
+
+    <!-- Left Image -->
+
+    <div class="ws-about-image">
+
+      <img
+        src="./assets/images/7.jpeg"
+        alt="${state.lang === 'bn'
+          ? 'শ্রমিক ও নিয়োগকর্তার পারস্পরিক সহযোগিতা'
+          : 'Workers and employers collaborating'}"
+        loading="lazy"
+        decoding="async"
+      />
+
+    </div>
+
+    <!-- Right Content -->
+
+    <div class="ws-about-content">
+
+      <span class="ws-section-label">
+
+        ${ic16("users")}
+
+        ${state.lang === "bn"
+          ? "আমাদের সম্পর্কে"
+          : "About Us"}
+
+      </span>
+
+      <h2>
+
+        ${state.lang === "bn"
+          ? "নিরাপদ কর্মপরিবেশ,"
+          : "Safer Workplaces,"}
+
+        <span>
+
+          ${state.lang === "bn"
+            ? " ন্যায্য অধিকার"
+            : " Fair Rights"}
+
+        </span>
+
+      </h2>
+
+      <p class="ws-about-description">
+
+        ${state.lang === "bn"
+          ? "WorkShield BD বাংলাদেশের শ্রমিক ও নিয়োগকর্তাদের জন্য একটি সমন্বিত ডিজিটাল প্ল্যাটফর্ম। আমাদের লক্ষ্য প্রযুক্তির মাধ্যমে শ্রমিকের অধিকার সুরক্ষা, মজুরিতে স্বচ্ছতা এবং কর্মক্ষেত্রে নিরাপত্তা ব্যবস্থাপনা সহজ করা।"
+          : "WorkShield BD is a digital platform for workers and employers in Bangladesh. We aim to protect labour rights, improve wage transparency and simplify workplace safety management through technology."}
+
+      </p>
+
+      <div class="ws-about-features">
+
+        <!-- Fair Wages -->
+
+        <div class="ws-about-item">
+
+          <div class="ws-about-icon ws-green">
+            ${ic("money")}
+          </div>
+
+          <div>
+
+            <h3>
+
+              ${state.lang === "bn"
+                ? "ন্যায্য মজুরি"
+                : "Fair Wages"}
+
+            </h3>
+
+            <p>
+
+              ${state.lang === "bn"
+                ? "কাজের সময়, মজুরি ও বকেয়ার স্বচ্ছ হিসাব।"
+                : "Transparent records of working hours, wages and outstanding payments."}
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- Digital Transparency -->
+
+        <div class="ws-about-item">
+
+          <div class="ws-about-icon ws-blue">
+            ${ic("doc")}
+          </div>
+
+          <div>
+
+            <h3>
+
+              ${state.lang === "bn"
+                ? "ডিজিটাল স্বচ্ছতা"
+                : "Digital Transparency"}
+
+            </h3>
+
+            <p>
+
+              ${state.lang === "bn"
+                ? "চুক্তি, হাজিরা ও কর্মসংস্থানের ডিজিটাল রেকর্ড।"
+                : "Digital records of agreements, attendance and employment."}
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- Workplace Safety -->
+
+        <div class="ws-about-item">
+
+          <div class="ws-about-icon ws-orange">
+            ${ic("shield")}
+          </div>
+
+          <div>
+
+            <h3>
+
+              ${state.lang === "bn"
+                ? "কর্মক্ষেত্রে নিরাপত্তা"
+                : "Workplace Safety"}
+
+            </h3>
+
+            <p>
+
+              ${state.lang === "bn"
+                ? "ঝুঁকি রিপোর্ট, অভিযোগ ও সমাধানের অগ্রগতি পর্যবেক্ষণ।"
+                : "Report hazards, submit complaints and track their resolution."}
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =====================================
+     SDG 8.8 ALIGNMENT
+     ===================================== -->
+
+<section class="land-sec" id="sdg">
+
+  <div class="ws-sdg-banner">
+
+    <!-- SDG Content -->
+
+    <div class="ws-sdg-content">
+
+      <span class="ws-sdg-label">
+
+        ${ic16("shield")}
+
+        ${state.lang === "bn"
+          ? "জাতিসংঘের টেকসই উন্নয়ন লক্ষ্যমাত্রা"
+          : "UN Sustainable Development Goals"}
+
+      </span>
+
+      <h2>
+
+        ${state.lang === "bn"
+          ? "শোভন কাজ ও অর্থনৈতিক প্রবৃদ্ধি"
+          : "Decent Work and Economic Growth"}
+
+      </h2>
+
+      <div class="ws-sdg-target">
+
+        <span class="ws-sdg-number">
+
+          ${state.lang === "bn"
+            ? "লক্ষ্যমাত্রা ৮.৮"
+            : "Target 8.8"}
+
+        </span>
+
+        <span class="ws-sdg-line"></span>
+
+        <span class="ws-sdg-goal">
+          SDG 8
+        </span>
+
+      </div>
+
+      <p>
+
+        ${state.lang === "bn"
+          ? "সকল শ্রমিকের শ্রম অধিকার রক্ষা এবং নিরাপদ ও সুরক্ষিত কর্মপরিবেশ গড়ে তোলার লক্ষ্যে WorkShield BD কাজ করে। ডিজিটাল নথি, স্বচ্ছ মজুরি ব্যবস্থাপনা ও নিরাপত্তা ঝুঁকি রিপোর্টের মাধ্যমে আমরা এই লক্ষ্যে অবদান রাখতে চাই।"
+          : "WorkShield BD aims to support labour rights and safer working environments for all workers through digital employment records, transparent wage management and workplace hazard reporting."}
+
+      </p>
+
+      <!-- Action Buttons -->
+
+      <div class="ws-sdg-actions">
+
+        <button
+          class="ws-start-btn"
+          onclick="goLogin()">
+
+          ${state.lang === "bn"
+            ? "এখনই শুরু করুন"
+            : "Get Started"}
+
+          ${ic16("arrowR")}
+
+        </button>
+
+        <a
+          class="ws-learn-btn"
+          href="https://sdgs.un.org/goals/goal8"
+          target="_blank"
+          rel="noopener noreferrer">
+
+          ${state.lang === "bn"
+            ? "SDG ৮ সম্পর্কে জানুন"
+            : "Explore SDG 8"}
+
+          <span aria-hidden="true">↗</span>
+
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- SDG Illustration -->
+
+    <div class="ws-sdg-image">
+
+      <img
+        src="./assets/images/8.png"
+        alt="${state.lang === 'bn'
+          ? 'শ্রম অধিকার ও কর্মক্ষেত্রের নিরাপত্তার প্রতীক'
+          : 'Labour rights and workplace safety illustration'}"
+        loading="lazy"
+        decoding="async"
+      />
+
+    </div>
+
+  </div>
+
+</section>
 
     <footer class="land-foot"><div class="land-foot-in">
       <span><b>${t("appName")}</b> — ${t("hdrNotes")} · SEU CS Spark 2026</span>
