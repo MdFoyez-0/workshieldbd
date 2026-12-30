@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "WorkShield BD — Workforce safety and rights management platform for informal and construction-sector workers of Bangladesh (static SPA demo).",
+  "description": "WorkShield BD — Workforce safety and labour rights management platform for informal and construction-sector workers of Bangladesh.",
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
@@ -11,6 +11,7 @@
     "lint": "node --check server.js"
   },
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "express": "^5.3.0"
   },
   "devDependencies": {

@@ -1,4 +1,5 @@
 {
   "name": "WorkShield BD",
-  "description": "Bangla-first workforce safety and labour rights platform for informal and construction-sector workers of Bangladesh (SDG 8.8 demo)."
+  "description": "Bangla-first workforce safety and labour rights platform for informal and construction-sector workers of Bangladesh (SDG 8.8 demo).",
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

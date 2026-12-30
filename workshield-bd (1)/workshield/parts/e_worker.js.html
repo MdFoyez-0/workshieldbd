@@ -542,11 +542,9 @@ function pgProfile(){
     <button class="btn danger" onclick="doLogout()">${ic("logout")} ${t("logout")}</button></div></div>
   ${u.role==="worker"?`<div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>
     ${ag?`<p class="small">${t("activeAgreement")} · ${t("wagesetup")}: ${money(ag.rate)} ${ag.wageType==="daily"?"/ "+t("date"):"/"+t("hours")} · OT ${digitLocal(ag.otMultiplier)}x</p>
-    <p class="tiny muted">${esc(L(ag.terms))}</p>`:`<p class="muted small">${t("noAgreement")}</p>`}
-    <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`:
+    <p class="tiny muted">${esc(L(ag.terms))}</p>`:`<p class="muted small">${t("noAgreement")}</p>`}</div>`:
   `<div class="card"><h3>${ic("shield")} ${t("appName")}</h3>
-    <p class="small muted">${t("demoNoteFooter")}</p>
-    <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`}
+    <p class="small muted">${t("aboutDesc")}</p></div>`}
   </div>`;
 }
 async function doLogout(){ logAct(state.user.id,"logout",""); saveDb();

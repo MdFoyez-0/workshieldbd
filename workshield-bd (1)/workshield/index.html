@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="WorkShield BD — শ্রমিক নিরাপত্তা ও অধিকার ব্যবস্থাপনা প্ল্যাটফর্ম | Workforce Safety & Rights Management Platform (Demo)">
+<meta name="description" content="WorkShield BD — শ্রমিক নিরাপত্তা ও অধিকার ব্যবস্থাপনা প্ল্যাটফর্ম | Workforce Safety & Rights Management Platform">
 <title>WorkShield BD — ওয়ার্কশিল্ড বিডি</title>
 <style>
 /* ============================================================
@@ -205,7 +205,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
 .empty b{display:block;color:var(--text);margin-bottom:4px;font-size:15px}
 
 /* Toasts */
-#toasts{position:fixed;bottom:20px;right:20px;z-index:100;display:flex;flex-direction:column;gap:10px}
+#toasts{position:fixed;bottom:82px;right:20px;z-index:100;display:flex;flex-direction:column;gap:10px}
 .toast{background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;
   font-weight:600;box-shadow:var(--shadow-lg);display:flex;gap:10px;align-items:center;
   animation:slideIn .25s ease;max-width:340px}
@@ -1861,7 +1861,7 @@ bn: {
   loginHere:"লগইন করুন", noAccount:"অ্যাকাউন্ট নেই?", haveAccount:"অ্যাকাউন্ট আছে?",
   workerReg:"শ্রমিক হিসেবে নিবন্ধন করুন", loginSub:"আপনার ভূমিকা অনুযায়ী ড্যাশবোর্ডে প্রবেশ করুন",
   invalidLogin:"ভুল ইমেইল বা পাসওয়ার্ড", acctDisabled:"অ্যাকাউন্টটি নিষ্ক্রিয় করা হয়েছে — প্রশাসকের সাথে যোগাযোগ করুন",
-  demoCreds:"ডেমো লগইন (এক ক্লিকে)", demoNote:"প্রতিযোগিতার বিচারকদের জন্য পূর্ব-তৈরি অ্যাকাউন্ট",
+  demoCreds:"অ্যাকাউন্ট লগইন", demoNote:"আপনার ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন",
   heroTitle:"কাজের প্রতিটি দিন, নথিভুক্ত ও নিরাপদ",
   heroLead:"বাংলাদেশের অনানুষ্ঠানিক ও নির্মাণ খাতের শ্রমিকদের জন্য মজুরি হিসাব, হাজিরা, নিরাপত্তা ঝুঁকি রিপোর্ট ও অভিযোগ ব্যবস্থাপনার একীভূত ডিজিটাল প্ল্যাটফর্ম।",
   dash:"ড্যাশবোর্ড", home:"হোম", attendance:"হাজিরা", overtime:"ওভারটাইম", wages:"মজুরি ও বেতন",
@@ -1934,7 +1934,7 @@ bn: {
   confirm:"নিশ্চিত করুন", yes:"হ্যাঁ", no:"না", optional:"ঐচ্ছিক", required:"আবশ্যক",
   savedOk:"সংরক্ষিত হয়েছে", error:"সমস্যা হয়েছে — আবার চেষ্টা করুন",
   resetDemo:"ডেমো ডাটা রিসেট", resetConfirm:"সব পরিবর্তন মুছে যাবে এবং প্রাথমিক ডেমো ডাটা ফিরে আসবে। নিশ্চিত?",
-  demoNoteFooter:"ডেমো বিল্ড — ডাটা এই ব্রাউজারেই (localStorage) সংরক্ষিত থাকে",
+  demoNoteFooter:"WorkShield BD — শ্রমিক নিরাপত্তা ও অধিকার প্ল্যাটফর্ম",
   langToggle:"EN", welcome:"স্বাগতম", quickActions:"দ্রুত কাজ",
   pendingApprovals:"অনুমোদনের অপেক্ষায়", pendingItems:"অপেক্ষমাণ আইটেম",
   presentToday:"আজ উপস্থিত", absentToday:"আজ অনুপস্থিত", lateToday:"বিলম্বিত",
@@ -1963,15 +1963,15 @@ bn: {
   notifEscalated:"অভিযোগ এসকেলেটেড", notifHazardAssigned:"নতুন ঝুঁকি আপনার এলাকায়",
   notifPayAck:"শ্রমিক পেমেন্ট স্বীকার করেছেন", notifComplaintNew:"নতুন অভিযোগ এসেছে",
   registerWorkerTitle:"শ্রমিক নিবন্ধন (স্বাধীন মোড)", regHint:"নিবন্ধনের পর নিয়োগকর্তা চুক্তি তৈরি করলে হাজিরা ও মজুরি সক্রিয় হবে",
-  selectOrgSite:"সংস্থা ও কর্মস্থল নির্বাচন করুন", pwdMismatch:"পাসওয়ার্ড মিলছে না",
+  selectOrgSite:"সংস্থা ও কর্মস্থল নির্বাচন করুন", pwdMismatch:"পাসওয়ার্ড মিলছে না", pwdTooShort:"পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে",
   pwd2:"পাসওয়ার্ড আবার লিখুন", emailTaken:"এই ইমেইল ব্যবহৃত হয়েছে",
-  slaDemoHrs:"৪৮", simLabel:"সিমুলেটেড",
+  slaDemoHrs:"৪৮", simLabel:"সাইট কোড",
   mine:"আমার", days:"দিন", justNow:"এখনই", reported:"রিপোর্ট করা হয়েছে",
   payments:"পেমেন্ট",
-  month:"মাস", docs:"ডকুমেন্টেশন (/docs)",
+  month:"মাস", docs:"সহায়তা",
   hazardRuleHint:"বিভাগ × তীব্রতা অনুযায়ী নিয়মভিত্তিক স্বয়ংক্রিয় অগ্রাধিকার",
   navProblems:"সমস্যা", navFeatures:"বৈশিষ্ট্য", navHow:"কীভাবে কাজ করে", navBenefits:"সুবিধা", navAbout:"আমাদের সম্পর্কে",
-  getStarted:"শুরু করুন", tryDemo:"ডেমো দেখুন", sdgBadge:"জাতিসংঘ SDG 8 · লক্ষ্য 8.8",
+  getStarted:"শুরু করুন", tryDemo:"অ্যাকাউন্টে প্রবেশ", sdgBadge:"জাতিসংঘ SDG 8 · লক্ষ্য 8.8",
   problemsTitle:"যে বাস্তব সমস্যাগুলো আমরা সমাধান করি",
   problemsSub:"বাংলাদেশের নির্মাণ ও অনানুষ্ঠানিক খাতের শ্রমিকদের দৈনন্দিন চ্যালেঞ্জগুলো একীভূত ডিজিটাল প্রমাণের মাধ্যমে সমাধান।",
   prob1:"অস্পষ্ট চুক্তি ও শর্ত", prob1d:"লিখিত চুক্তি না থাকায় মজুরি ও ওভারটাইমের হার নিয়ে বিভ্রান্তি।",
@@ -1992,13 +1992,13 @@ bn: {
   eb1:"নির্ভুল ডিজিটাল হাজিরা ও পেরোল", eb2:"কেন্দ্রীয় কর্মস্থল ও দল ব্যবস্থাপনা",
   eb3:"কমপ্লায়েন্স ও ঝুঁকি দ্রুত নিরসন", eb4:"নথিভুক্ত অডিট লগ ও বিশ্লেষণ চার্ট",
   aboutTitle:"WorkShield BD সম্পর্কে",
-  aboutDesc:"SEU CS Spark 2026 প্রিলিমিনারি রাউন্ডের জন্য নির্মিত একটি বাংলা-প্রথম প্ল্যাটফর্ম। এর লক্ষ্য বাংলাদেশের শ্রমিকদের ন্যায্য মজুরি, স্বচ্ছ নথি এবং নিরাপদ কর্মপরিবেশ নিশ্চিত করা।",
+  aboutDesc:"বাংলাদেশের নির্মাণ ও অনানুষ্ঠানিক খাতের শ্রমিকদের ন্যায্য মজুরি, স্বচ্ছ ডিজিটাল নথি এবং নিরাপদ কর্মপরিবেশ নিশ্চিত করতে নির্মিত একটি বাংলা-প্রথম প্ল্যাটফর্ম।",
   sdgTitle:"জাতিসংঘ SDG 8.8-এর সাথে সামঞ্জস্যপূর্ণ",
   sdgDesc:"সকল শ্রমিকের শ্রম অধিকার রক্ষা এবং নিরাপদ ও সুরক্ষিত কর্মপরিবেশ নিশ্চিত করা।",
-  cloudSignIn:"Google দিয়ে লগইন (Cloud Sync)", cloudMode:"ক্লাউড সিঙ্ক", localMode:"ডেমো স্যান্ডবক্স",
-  cloudDesc:"আপনার আসল ডাটা Firebase Firestore-এ সংরক্ষণ ও সব ডিভাইসে সিঙ্ক করুন",
-  seedCloud:"ক্লাউডে নমুনা ডাটা যোগ করুন", cloudRoleLabel:"নতুন ক্লাউড অ্যাকাউন্টের ভূমিকা",
-  orDemo:"অথবা দ্রুত বিচারক/ডেমো স্যান্ডবক্স ব্যবহার করুন",
+  cloudSignIn:"Google দিয়ে চালিয়ে যান", cloudMode:"ক্লাউড সিঙ্ক", localMode:"ওয়ার্কস্পেস",
+  cloudDesc:"আপনার তথ্য Firebase Firestore-এ সংরক্ষণ ও সব ডিভাইসে সিঙ্ক করুন",
+  seedCloud:"ডাটা প্রস্তুত করুন", cloudRoleLabel:"নতুন অ্যাকাউন্টের ভূমিকা",
+  orDemo:"অথবা ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন",
   regWorkerTab:"শ্রমিক নিবন্ধন", regEmployerTab:"নিয়োগকর্তা নিবন্ধন",
   registerEmployerTitle:"নিয়োগকর্তা নিবন্ধন (সংস্থা ও কর্মস্থল তৈরি)",
   indepMode:"স্বাধীন শ্রমিক মোড (পরে চুক্তি যুক্ত হবে)", joinSiteMode:"কর্মস্থলে যুক্ত হন",
@@ -2022,7 +2022,7 @@ en: {
   loginHere:"Log in", noAccount:"No account?", haveAccount:"Have an account?",
   workerReg:"Register as a worker", loginSub:"Enter your role-based dashboard",
   invalidLogin:"Wrong email or password", acctDisabled:"This account is deactivated — contact the administrator",
-  demoCreds:"Demo logins (one click)", demoNote:"Pre-created accounts for competition judges",
+  demoCreds:"Account sign-in", demoNote:"Sign in with your email and password",
   heroTitle:"Every working day, documented and safe",
   heroLead:"An integrated digital platform for informal and construction-sector workers of Bangladesh: transparent wage calculation, attendance records, hazard reporting and accountable complaint resolution.",
   dash:"Dashboard", home:"Home", attendance:"Attendance", overtime:"Overtime", wages:"Wages & Salary",
@@ -2094,8 +2094,8 @@ en: {
   view:"View", details:"Details", actions:"Actions", search:"Search", filter:"Filter", all:"All",
   confirm:"Confirm", yes:"Yes", no:"No", optional:"optional", required:"required",
   savedOk:"Saved", error:"Something went wrong — please retry",
-  resetDemo:"Reset demo data", resetConfirm:"All changes will be wiped and the seeded demo data restored. Continue?",
-  demoNoteFooter:"Demo build — data persists in this browser (localStorage)",
+  resetDemo:"Reset workspace", resetConfirm:"Local workspace changes will be cleared. Continue?",
+  demoNoteFooter:"WorkShield BD — Workforce Safety & Labour Rights",
   langToggle:"বাংলা", welcome:"Welcome", quickActions:"Quick actions",
   pendingApprovals:"Pending approvals", pendingItems:"Pending items",
   presentToday:"Present today", absentToday:"Absent today", lateToday:"Late",
@@ -2124,15 +2124,15 @@ en: {
   notifEscalated:"Complaint escalated", notifHazardAssigned:"New hazard in your area",
   notifPayAck:"Worker acknowledged payment", notifComplaintNew:"New complaint received",
   registerWorkerTitle:"Worker registration (independent mode)", regHint:"After registering, the employer's agreement will activate attendance and wages",
-  selectOrgSite:"Choose organization & worksite", pwdMismatch:"Passwords do not match",
+  selectOrgSite:"Choose organization & worksite", pwdMismatch:"Passwords do not match", pwdTooShort:"Password must be at least 6 characters",
   pwd2:"Repeat password", emailTaken:"This email is already used",
-  slaDemoHrs:"48", simLabel:"SIMULATED",
+  slaDemoHrs:"48", simLabel:"SITE CODE",
   mine:"Mine", days:"days", justNow:"now", reported:"Reported",
   payments:"Payments",
-  month:"month", docs:"Documentation (/docs)",
+  month:"month", docs:"Help",
   hazardRuleHint:"Rule-based auto-priority: Category × Severity",
   navProblems:"Problems", navFeatures:"Features", navHow:"How it works", navBenefits:"Benefits", navAbout:"About",
-  getStarted:"Get started", tryDemo:"Try live demo", sdgBadge:"UN SDG 8 · Target 8.8",
+  getStarted:"Get started", tryDemo:"Sign in", sdgBadge:"UN SDG 8 · Target 8.8",
   problemsTitle:"Real-world problems we solve",
   problemsSub:"Addressing daily barriers faced by Bangladesh's construction and informal-sector workers through verifiable digital records.",
   prob1:"Unclear terms & agreements", prob1d:"No written record leads to disputes over wages and overtime rates.",
@@ -2153,13 +2153,13 @@ en: {
   eb1:"Accurate attendance & automated payroll", eb2:"Centralized worksite & team control",
   eb3:"Faster compliance & hazard resolution", eb4:"Auditable logs & analytics dashboards",
   aboutTitle:"About WorkShield BD",
-  aboutDesc:"A Bangla-first platform built for SEU CS Spark 2026 Preliminary Round to advance fair wages, transparent records, and safe workplaces across Bangladesh.",
+  aboutDesc:"A Bangla-first workforce safety and rights platform built to advance fair wages, transparent records, and safe workplaces across Bangladesh.",
   sdgTitle:"Aligned with UN SDG 8.8",
   sdgDesc:"Protect labour rights and promote safe and secure working environments for all workers.",
-  cloudSignIn:"Sign in with Google (Cloud Sync)", cloudMode:"Cloud Sync", localMode:"Demo Sandbox",
-  cloudDesc:"Persist real records in Firebase Firestore and sync across devices",
-  seedCloud:"Seed starter cloud data", cloudRoleLabel:"Role for new cloud account",
-  orDemo:"Or use instant judge/demo sandbox",
+  cloudSignIn:"Continue with Google", cloudMode:"Cloud Sync", localMode:"Workspace",
+  cloudDesc:"Save your records in Firebase Firestore and sync across devices",
+  seedCloud:"Initialize workspace", cloudRoleLabel:"Role for new account",
+  orDemo:"Or sign in with email and password",
   regWorkerTab:"Worker signup", regEmployerTab:"Employer signup",
   registerEmployerTitle:"Employer registration (create organization & site)",
   indepMode:"Independent worker mode (assign agreement later)", joinSiteMode:"Join an existing workplace",
@@ -2545,13 +2545,13 @@ function seed(){
 }
 function monthName(p){ return periodLabel(p) }
 
-/* simulated hazard photos (SVG placeholders — clearly labelled) */
+/* default hazard category illustration when no photo is uploaded */
 function simPhoto(cat){ const c={structural:"#b45309",electrical:"#b91c1c",fire:"#dc2626",machinery:"#7c3aed",ppe:"#0e7490"}[cat]||"#475569";
-  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='640' height='420'><rect width='640' height='420' fill='#e2e8f0'/>
-  <circle cx='320' cy='170' r='86' fill='${c}' opacity='.15'/><path d='M320 84l96 166H224z' fill='${c}'/>
-  <rect x='312' y='196' width='16' height='38' rx='6' fill='#fff'/><circle cx='320' cy='252' r='7' fill='#fff'/>
-  <text x='320' y='330' font-family='Arial' font-size='17' fill='#334155' text-anchor='middle' font-weight='bold'>SIMULATED PHOTO - ${cat}</text>
-  <text x='320' y='356' font-family='Arial' font-size='13' fill='#64748b' text-anchor='middle'>demo placeholder, not a real capture</text></svg>`;
+  const label=String(cat||"hazard").toUpperCase();
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='640' height='420'><rect width='640' height='420' fill='#f1f5f9'/>
+  <circle cx='320' cy='175' r='82' fill='${c}' opacity='.14'/><path d='M320 92l92 160H228z' fill='${c}'/>
+  <rect x='312' y='198' width='16' height='36' rx='6' fill='#fff'/><circle cx='320' cy='248' r='7' fill='#fff'/>
+  <text x='320' y='325' font-family='Arial' font-size='18' fill='#1e293b' text-anchor='middle' font-weight='bold'>${label} REPORT</text></svg>`;
   return "data:image/svg+xml;base64,"+btoa(svg) }
 
 const CHECKLIST=[
@@ -2657,14 +2657,13 @@ function renderShell(content){
       <div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 11l2 2 4-4" stroke="#34d399"/></svg>
         <div><b>${t("appName")}</b><small>${t("appTag")}</small></div></div>
       <nav class="nav">${side}</nav>
-      <div class="side-foot">${t("demoNoteFooter")}<br><b>${t("role_"+u.role)}</b> · <a href="docs.html" target="_blank" style="color:#38bdf8">${t("docs")}</a></div>
+      <div class="side-foot"><b>${t("role_"+u.role)}</b> · ${t("appName")}</div>
     </aside>
     <header class="topbar">
       <button class="icon-btn menu-btn" onclick="$('#sidebar').classList.toggle('open')" aria-label="menu">${ic("menu")}</button>
       <span class="crumb">${t(state.route)}</span>
-      <span class="cloud-pill ${state.cloudMode?"live":"local"}">${state.cloudMode?"● "+t("cloudMode"):t("localMode")}</span>
+      ${state.cloudMode?`<span class="cloud-pill live">● ${t("cloudMode")}</span>`:""}
       <span class="grow"></span>
-      ${state.cloudMode&&!db.sites.length?`<button class="btn soft sm desktop-only" onclick="cloudSeedNow()">${ic16("plus")} ${t("seedCloud")}</button>`:""}
       <button class="icon-btn" onclick="toggleLang()" title="${t("langToggle")}">${ic("lang")}</button>
       <button class="icon-btn" onclick="toggleNotif()" aria-label="${t("notifications")}">${ic("bell")}${unread?`<span class="dot">${digitLocal(unread)}</span>`:""}</button>
       <div class="who" onclick="location.hash='#/profile'">
@@ -3427,9 +3426,8 @@ function renderLanding(){
 </section>
 
     <footer class="land-foot"><div class="land-foot-in">
-      <span><b>${t("appName")}</b> — ${t("hdrNotes")} · SEU CS Spark 2026</span>
-      <div class="row"><a href="docs.html" target="_blank" style="color:#38bdf8">${t("docs")}</a>
-      <button class="btn ghost sm" onclick="goLogin()" style="background:transparent;color:#e2e8f0;border-color:#334155">${t("login")}</button></div>
+      <span><b>${t("appName")}</b> — ${t("appTag")}</span>
+      <div class="row"><button class="btn ghost sm" onclick="goLogin()" style="background:transparent;color:#e2e8f0;border-color:#334155">${t("login")}</button></div>
     </div></footer>
   </div>`;
 }
@@ -3440,11 +3438,6 @@ function goLogin(){ state.view="login"; location.hash="#/login"; render() }
 /* ---------- login & registration ---------- */
 function renderLogin(msg){
   document.documentElement.lang=state.lang;
-  const creds=[
-    {email:"worker@workshield.bd",label:t("role_worker")},
-    {email:"employer@workshield.bd",label:t("role_employer")},
-    {email:"safety@workshield.bd",label:t("role_officer")},
-    {email:"admin@workshield.bd",label:t("role_admin")}];
   $("#app").innerHTML=`
   <div class="auth-wrap">
     <div class="auth-hero"><div class="glow"></div>
@@ -3481,22 +3474,12 @@ function renderLogin(msg){
         <div class="or-sep">${t("orDemo")}</div>
 
         <label class="fl">${t("email")}</label>
-        <input class="fl" id="liEmail" type="email" autocomplete="username" placeholder="you@workshield.bd">
+        <input class="fl" id="liEmail" type="email" autocomplete="username" placeholder="you@company.com">
         <label class="fl">${t("password")}</label>
-        <input class="fl" id="liPw" type="password" autocomplete="current-password" placeholder="demo1234" onkeydown="if(event.key==='Enter')doLogin()">
-        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:16px">${t("login")} (${t("localMode")})</button>
-        <div class="row" style="margin-top:12px;justify-content:space-between">
+        <input class="fl" id="liPw" type="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+        <button class="btn primary block mt" onclick="doLogin()" style="margin-top:16px">${t("login")}</button>
+        <div class="row" style="margin-top:12px;justify-content:center">
           <span class="small muted">${t("noAccount")} <a href="#" onclick="showRegister('worker');return false">${t("register")}</a></span>
-          <button class="link-btn small" onclick="resetDemoAsk()">${t("resetDemo")}</button>
-        </div>
-      </div>
-      <div class="demo-creds">
-        <div class="spread small muted"><b>${t("demoCreds")}</b><span class="tiny">${t("demoNote")}</span></div>
-        ${creds.map(c=>`<button class="chip" onclick="fillCred('${c.email}')">
-          <span style="color:var(--brand)">${ic("users")}</span>${c.label} — ${c.email}</button>`).join("")}
-        <div class="row" style="margin-top:10px;justify-content:space-between">
-          <span class="tiny muted">${state.lang==="bn"?"সব ডেমো অ্যাকাউন্টের পাসওয়ার্ড":"Password for all demo accounts"}: <b>demo1234</b></span>
-          <a class="small b" href="docs.html" target="_blank">${ic16("doc")} ${t("docs")}</a>
         </div>
       </div>
     </div></div>
@@ -4181,11 +4164,9 @@ function pgProfile(){
     <button class="btn danger" onclick="doLogout()">${ic("logout")} ${t("logout")}</button></div></div>
   ${u.role==="worker"?`<div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>
     ${ag?`<p class="small">${t("activeAgreement")} · ${t("wagesetup")}: ${money(ag.rate)} ${ag.wageType==="daily"?"/ "+t("date"):"/"+t("hours")} · OT ${digitLocal(ag.otMultiplier)}x</p>
-    <p class="tiny muted">${esc(L(ag.terms))}</p>`:`<p class="muted small">${t("noAgreement")}</p>`}
-    <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`:
+    <p class="tiny muted">${esc(L(ag.terms))}</p>`:`<p class="muted small">${t("noAgreement")}</p>`}</div>`:
   `<div class="card"><h3>${ic("shield")} ${t("appName")}</h3>
-    <p class="small muted">${t("demoNoteFooter")}</p>
-    <button class="btn primary sm mt-s" onclick="resetDemoAsk()">${ic("refresh")} ${t("resetDemo")}</button></div>`}
+    <p class="small muted">${t("aboutDesc")}</p></div>`}
   </div>`;
 }
 async function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
@@ -4364,20 +4345,22 @@ function workerNew(){
    <label class="fl">${t("phone")} *</label><input class="fl" id="nwPhone" placeholder="01XXXXXXXXX">
    <label class="fl">${t("designation")}</label><input class="fl" id="nwDesig" value="Helper">
    <label class="fl">${t("email")} *</label><input class="fl" id="nwEmail" type="email">
+   <label class="fl">${t("password")} *</label><input class="fl" id="nwPw" type="password" placeholder="••••••••">
    <label class="fl">${t("selectSite")} *</label><select class="fl" id="nwSite">
     ${orgSites(state.user.orgId).map(s=>`<option value="${s.id}">${esc(L(s.name))}</option>`).join("")}</select>
-   <p class="tiny muted">${state.lang==="bn"?"পাসওয়ার্ড প্রাথমিকভাবে demo1234 (ডেমো)":"Initial password: demo1234 (demo)"}</p>
    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
    <button class="btn primary" onclick="workerSave()">${t("save")}</button></div>`);
 }
 function workerSave(){
   const name=$("#nwName").value.trim(), phone=$("#nwPhone").value.trim(),
-    desig=$("#nwDesig").value.trim()||"Worker", email=$("#nwEmail").value.trim().toLowerCase(), siteId=$("#nwSite").value;
-  if(!name||!phone||!email){ toast(t("required"),"err"); return }
+    desig=$("#nwDesig").value.trim()||"Worker", email=$("#nwEmail").value.trim().toLowerCase(),
+    pw=$("#nwPw").value, siteId=$("#nwSite").value;
+  if(!name||!phone||!email||!pw){ toast(t("required"),"err"); return }
+  if(pw.length<6){ toast(t("pwdTooShort")||"Password must be at least 6 characters","err"); return }
   if(db.users.some(x=>x.email.toLowerCase()===email)){ toast(t("emailTaken"),"err"); return }
   const salt=uid();
   db.users.push({id:uid(),role:"worker",name:{en:name,bn:name},email,phone,designation:{en:desig,bn:desig},
-    siteId,salt,passHash:hashPw(DEMO_PW,salt),active:true,createdAt:nowISO(),lastLogin:null});
+    siteId,salt,passHash:hashPw(pw,salt),active:true,createdAt:nowISO(),lastLogin:null});
   logAct(state.user.id,"worker_add",name); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
 }
 function pgWorkerAgreements(){
@@ -4743,9 +4726,16 @@ function pgAdminUsers(){
 function uToggle(id,on){ const u=findU(id); if(!u)return;
   u.active=on; logAct(state.user.id,"user_"+(on?"activate":"deactivate"),L(u.name)); saveDb(); render(); toast(t("savedOk"),"ok") }
 function uReset(id){ const u=findU(id); if(!u)return;
-  u.salt=uid(); u.passHash=hashPw(DEMO_PW,u.salt);
-  logAct(state.user.id,"user_pwreset",L(u.name)); saveDb(); render();
-  toast(t("resetPwd")+": demo1234","ok") }
+  openModal(`<h3>${t("resetPwd")} — ${esc(L(u.name))}</h3>
+   <label class="fl">${t("password")} *</label><input class="fl" id="admNewPw" type="password" placeholder="••••••••">
+   <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
+   <button class="btn primary" onclick="uResetSave('${u.id}')">${t("save")}</button></div>`) }
+function uResetSave(id){ const u=findU(id); if(!u)return;
+  const pw=$("#admNewPw").value;
+  if(!pw||pw.length<6){ toast("Password must be at least 6 characters","err"); return }
+  u.salt=uid(); u.passHash=hashPw(pw,u.salt);
+  logAct(state.user.id,"user_pwreset",L(u.name)); saveDb(); closeModal(); render();
+  toast(t("savedOk"),"ok") }
 function pgAdminOrgs(){
   return `<div class="grid g2">
    <div class="card"><h3>${ic("site")} ${t("orgs")}</h3>
@@ -4867,5 +4857,6 @@ window.addEventListener("hashchange",onHash);
 boot();
 </script>
 <script type="module" src="firebase_client.js"></script>
+<script src="assistant_widget.js"></script>
 </body>
 </html>

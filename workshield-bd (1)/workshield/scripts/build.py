@@ -1,4 +1,4 @@
-import os, shutil, subprocess, sys
+import os, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 parts_dir = os.path.join(ROOT, 'parts')
@@ -16,11 +16,6 @@ out_html = ''.join(open(os.path.join(parts_dir, f), encoding='utf-8').read() for
 with open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8') as f:
     f.write(out_html)
 print('Built index.html from parts/')
-
-docs_dir = os.path.join(ROOT, 'docs')
-os.makedirs(docs_dir, exist_ok=True)
-shutil.copyfile(os.path.join(ROOT, 'docs.html'), os.path.join(docs_dir, 'index.html'))
-print('Copied docs.html -> docs/index.html')
 
 for cmd in ([sys.executable, os.path.join(ROOT, 'scripts', 'audit_i18n.py')],
             ['node', os.path.join(ROOT, 'scripts', 'test_core.mjs')]):
