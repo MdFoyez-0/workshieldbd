@@ -92,6 +92,10 @@ app.get('/firebase-applet-config.json', (_req, res) => {
   }
 });
 
+app.get('/docs', (_req, res) => {
+  return res.sendFile(path.join(staticDir, 'docs.html'));
+});
+
 app.use(express.static(staticDir, { index: 'index.html' }));
 
 app.use((req, res, next) => {

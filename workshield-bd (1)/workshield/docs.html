@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WorkShield BD — Documentation & Security Guide</title>
+<title>WorkShield BD — Complete Documentation (/docs)</title>
+<meta name="description" content="Complete bilingual documentation for WorkShield BD: problem evidence, all 11 demo login accounts, restricted admin Google Sign-In, role guides, Bangladesh Labour Act 2006 wage formulas, security status, disclosures, and deployment.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +17,7 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Inter","Hind Siliguri",system-ui,sans-serif;line-height:1.65}
   .top{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.96);color:#fff;backdrop-filter:blur(8px);border-bottom:1px solid #1e293b}
-  .top-in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:16px}
   .brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#10b981,#0e7490);display:grid;place-items:center;font-weight:800;font-size:15px}
   .acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -24,50 +25,55 @@
   .btn:hover{background:#1e293b}
   .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
   .btn.primary:hover{background:var(--brand-dark)}
-  .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 64px}
   .hero{background:linear-gradient(135deg,#0b1220 0%,#0f3b4c 60%,#047857 140%);color:#fff;border-radius:18px;padding:34px 30px;margin-bottom:24px;box-shadow:0 12px 32px rgba(15,23,42,.12)}
   .hero small{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.14);font-size:12px;font-weight:700;letter-spacing:.4px;margin-bottom:12px}
   .hero h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,34px);line-height:1.25}
-  .hero p{margin:0;color:#cbd5e1;max-width:740px;font-size:15px}
+  .hero p{margin:0;color:#cbd5e1;max-width:780px;font-size:15px}
   .toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .toc a{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;text-decoration:none;font-size:12.5px;font-weight:600}
   .toc a:hover{background:rgba(255,255,255,.2)}
-  section.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 3px 12px rgba(15,23,42,.04)}
+  section.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 3px 12px rgba(15,23,42,.04);scroll-margin-top:74px}
   h2{margin:0 0 12px;font-size:20px;color:#0b1220;display:flex;align-items:center;gap:8px}
-  h3{margin:16px 0 8px;font-size:16px;color:var(--brand-dark)}
+  h3{margin:16px 0 8px;font-size:15.5px;color:var(--brand-dark)}
   p{margin:0 0 10px;color:#334155;font-size:14.5px}
-  ul{margin:6px 0 12px;padding-left:20px;color:#334155;font-size:14.5px}
+  ul,ol{margin:6px 0 12px;padding-left:20px;color:#334155;font-size:14.5px}
   li{margin-bottom:6px}
   a{color:var(--brand);font-weight:600}
-  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+  .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(225px,1fr))}
   .mini{border:1px solid var(--line);border-radius:12px;padding:14px;background:#f8fafc}
   .mini b{display:block;font-size:14.5px;margin-bottom:4px;color:#0f172a}
   .mini p{margin:0;font-size:13.5px;color:#475569}
   .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
-  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:540px}
   th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #edf2f6;vertical-align:top}
   th{background:#f1f5f9;font-weight:700;color:#1e293b}
   tr:last-child td{border-bottom:0}
   code{background:#f1f5f9;border:1px solid #e2e8f0;padding:1px 6px;border-radius:6px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#0f172a}
-  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
   .pill.ok{background:var(--ok-bg);color:var(--ok-fg)}
   .pill.warn{background:var(--warn-bg);color:var(--warn-fg)}
-  .note{background:var(--soft);border:1px solid #bae6fd;color:#0c4a6e;padding:12px 14px;border-radius:11px;font-size:13.5px;margin-top:10px}
+  .note{background:var(--soft);border:1px solid #bae6fd;color:#0c4a6e;padding:12px 14px;border-radius:11px;font-size:13.5px;margin-top:12px}
+  .callout{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;padding:12px 14px;border-radius:11px;font-size:13.5px;margin-bottom:12px}
+  .copy-btn{border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:7px;padding:2px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;margin-left:6px}
+  .copy-btn:hover{background:#f1f5f9}
+  pre{background:#0f172a;color:#e2e8f0;padding:12px 14px;border-radius:10px;overflow-x:auto;font-size:12.5px;line-height:1.55;margin:8px 0 12px}
   .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
   [data-lang="bn"]{display:none}
   body.bn [data-lang="en"]{display:none}
   body.bn [data-lang="bn"]{display:initial}
-  body.bn div[data-lang="bn"],body.bn p[data-lang="bn"],body.bn ul[data-lang="bn"],body.bn section[data-lang="bn"],body.bn h2[data-lang="bn"],body.bn h3[data-lang="bn"]{display:block}
-  body.bn div[data-lang="en"],body.bn p[data-lang="en"],body.bn ul[data-lang="en"],body.bn section[data-lang="en"],body.bn h2[data-lang="en"],body.bn h3[data-lang="en"]{display:none}
-  @media print{.top,.acts,.toc{display:none!important}body{background:#fff}.card,.hero{box-shadow:none;break-inside:avoid}}
+  body.bn div[data-lang="bn"],body.bn p[data-lang="bn"],body.bn ul[data-lang="bn"],body.bn ol[data-lang="bn"],body.bn h2[data-lang="bn"],body.bn h3[data-lang="bn"]{display:block}
+  body.bn div[data-lang="en"],body.bn p[data-lang="en"],body.bn ul[data-lang="en"],body.bn ol[data-lang="en"],body.bn h2[data-lang="en"],body.bn h3[data-lang="en"]{display:none}
+  @media print{.top,.acts,.toc,.copy-btn{display:none!important}body{background:#fff}.card,.hero{box-shadow:none;break-inside:avoid}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="./"><span class="brand-mark">W</span><span>WorkShield BD · Docs</span></a>
+    <a class="brand" href="./"><span class="brand-mark">W</span><span>WorkShield BD · /docs</span></a>
     <div class="acts">
       <button type="button" class="btn" id="langToggle" onclick="toggleDocLang()">বাংলা</button>
+      <button type="button" class="btn" onclick="window.print()">PDF / Print</button>
       <a class="btn" href="./#/login"><span data-lang="en">Sign In</span><span data-lang="bn">লগইন</span></a>
       <a class="btn primary" href="./">← <span data-lang="en">Back to App</span><span data-lang="bn">অ্যাপে ফিরুন</span></a>
     </div>
@@ -76,94 +82,177 @@
 
 <main class="wrap">
   <div class="hero">
-    <small>SEU CS Spark 2026 · UN SDG 8 · Target 8.8</small>
-    <h1><span data-lang="en">WorkShield BD Documentation</span><span data-lang="bn">ওয়ার্কশিল্ড বিডি ডকুমেন্টেশন</span></h1>
-    <p data-lang="en">Complete guide to the platform's problem evidence, role workflows, Bangladesh Labour Act 2006 wage formulas, live Firestore security specification, and Help Assistant.</p>
-    <p data-lang="bn">সমস্যার তথ্যপ্রমাণ, চার ভূমিকার নির্দেশিকা, বাংলাদেশ শ্রম আইন ২০০৬ অনুযায়ী মজুরি হিসাব, Firestore নিরাপত্তা নীতিমালা এবং সহায়ক চ্যাটবটের সম্পূর্ণ নির্দেশিকা।</p>
+    <small>SEU CS Spark 2026 · Preliminary Round · Domain A · UN SDG 8 Target 8.8</small>
+    <h1><span data-lang="en">WorkShield BD — Complete Documentation</span><span data-lang="bn">ওয়ার্কশিল্ড বিডি — সম্পূর্ণ ডকুমেন্টেশন</span></h1>
+    <p data-lang="en">Everything in one live guide: problem evidence, all 11 demo login accounts, 3-minute walkthrough, cloud &amp; restricted admin access, role guides, Bangladesh Labour Act 2006 wage formulas, security status, AI disclosure, and deployment.</p>
+    <p data-lang="bn">সব তথ্য এক পেজে: সমস্যার তথ্যপ্রমাণ, ১১টি ডেমো অ্যাকাউন্ট, ৩ মিনিটের ডেমো, ক্লাউড ও অ্যাডমিন অ্যাক্সেস, চার ভূমিকার নির্দেশিকা, বাংলাদেশ শ্রম আইন ২০০৬ অনুযায়ী মজুরি হিসাব, নিরাপত্তা নীতিমালা, AI ডিসক্লোজার ও ডিপ্লয়মেন্ট গাইড।</p>
     <nav class="toc">
       <a href="#problem"><span data-lang="en">Problem & Solution</span><span data-lang="bn">সমস্যা ও সমাধান</span></a>
-      <a href="#access"><span data-lang="en">Access & Roles</span><span data-lang="bn">প্রবেশাধিকার ও ভূমিকা</span></a>
+      <a href="#demo-logins"><span data-lang="en">Demo Logins (11)</span><span data-lang="bn">ডেমো লগইন (১১টি)</span></a>
+      <a href="#walkthrough"><span data-lang="en">3-Min Walkthrough</span><span data-lang="bn">৩ মিনিটে ডেমো</span></a>
+      <a href="#cloud-admin"><span data-lang="en">Cloud & Admin</span><span data-lang="bn">ক্লাউড ও অ্যাডমিন</span></a>
+      <a href="#roles"><span data-lang="en">Role Guides</span><span data-lang="bn">ভূমিকা নির্দেশিকা</span></a>
       <a href="#law"><span data-lang="en">Labour Act 2006</span><span data-lang="bn">শ্রম আইন ২০০৬</span></a>
-      <a href="#security"><span data-lang="en">Security Spec</span><span data-lang="bn">নিরাপত্তা নীতি</span></a>
+      <a href="#security"><span data-lang="en">Security & Limits</span><span data-lang="bn">নিরাপত্তা ও সীমাবদ্ধতা</span></a>
+      <a href="#disclosure"><span data-lang="en">AI Disclosure</span><span data-lang="bn">AI ডিসক্লোজার</span></a>
       <a href="#run"><span data-lang="en">Run & Deploy</span><span data-lang="bn">রান ও ডিপ্লয়</span></a>
     </nav>
   </div>
 
   <section class="card" id="problem">
     <h2><span data-lang="en">1. Problem & Solution</span><span data-lang="bn">১. সমস্যা ও সমাধান</span></h2>
-    <p data-lang="en">According to the Bangladesh Bureau of Statistics <b>Labour Force Survey 2024</b>, <b>84.0%</b> of Bangladesh's employed workforce (~58 million workers) works informally (<a href="https://www.tbsnews.net/infograph/numbers/division-wise-breakdown-84-bangladeshs-workforce-still-informally-employed-1253996" target="_blank" rel="noopener">The Business Standard</a>). A <b>Safety and Rights Society (SRS) 2025 survey</b> documented <b>802 worker deaths</b> across 713 workplace accidents, including <b>120 construction fatalities</b> (<a href="https://www.tbsnews.net/bangladesh/fragile-workplace-safety-bangladesh-linked-802-deaths-2025-survey-1323496" target="_blank" rel="noopener">The Business Standard</a>).</p>
-    <p data-lang="bn">বাংলাদেশ পরিসংখ্যান ব্যুরোর <b>শ্রমশক্তি জরিপ ২০২৪</b> অনুযায়ী দেশের মোট কর্মজীবীর <b>৮৪.০%</b> (~৫.৮ কোটি) অনানুষ্ঠানিক খাতে কাজ করেন (<a href="https://www.tbsnews.net/infograph/numbers/division-wise-breakdown-84-bangladeshs-workforce-still-informally-employed-1253996" target="_blank" rel="noopener">The Business Standard</a>)। <b>SRS ২০২৫ জরিপ</b> অনুযায়ী ৭১৩টি কর্মস্থল দুর্ঘটনায় <b>৮০২ জন শ্রমিক নিহত</b> হন, যার মধ্যে <b>১২০ জন নির্মাণ খাতের</b> (<a href="https://www.tbsnews.net/bangladesh/fragile-workplace-safety-bangladesh-linked-802-deaths-2025-survey-1323496" target="_blank" rel="noopener">The Business Standard</a>)।</p>
+    <p data-lang="en">According to the Bangladesh Bureau of Statistics <b>Labour Force Survey 2024</b>, <b>84.0%</b> of Bangladesh's employed population (~58 million out of 71.7 million workers) works informally (<a href="https://www.tbsnews.net/infograph/numbers/division-wise-breakdown-84-bangladeshs-workforce-still-informally-employed-1253996" target="_blank" rel="noopener">The Business Standard</a>), often without written contracts, verifiable overtime logs, or clear wage slips. A <b>Safety and Rights Society (SRS) 2025 survey</b> documented <b>802 worker deaths</b> across 713 workplace accidents in 2025, including <b>120 construction fatalities</b> (<a href="https://www.tbsnews.net/bangladesh/fragile-workplace-safety-bangladesh-linked-802-deaths-2025-survey-1323496" target="_blank" rel="noopener">The Business Standard</a>).</p>
+    <p data-lang="bn">বাংলাদেশ পরিসংখ্যান ব্যুরোর <b>শ্রমশক্তি জরিপ ২০২৪</b> অনুযায়ী দেশের মোট কর্মজীবীর <b>৮৪.০%</b> (~৫.৮ কোটি শ্রমিক) অনানুষ্ঠানিক খাতে কাজ করেন (<a href="https://www.tbsnews.net/infograph/numbers/division-wise-breakdown-84-bangladeshs-workforce-still-informally-employed-1253996" target="_blank" rel="noopener">The Business Standard</a>)। <b>SRS ২০২৫ জরিপ</b> অনুযায়ী ৭১৩টি কর্মস্থল দুর্ঘটনায় <b>৮০২ জন শ্রমিক নিহত</b> হন, যার মধ্যে <b>১২০ জন নির্মাণ খাতের</b> (<a href="https://www.tbsnews.net/bangladesh/fragile-workplace-safety-bangladesh-linked-802-deaths-2025-survey-1323496" target="_blank" rel="noopener">The Business Standard</a>)।</p>
     <div class="grid">
-      <div class="mini"><b><span data-lang="en">Agreements</span><span data-lang="bn">ডিজিটাল চুক্তি</span></b><p><span data-lang="en">Clear wage rates, hours/day, OT multiplier, worker acceptance, and version history.</span><span data-lang="bn">মজুরি হার, দৈনিক ঘণ্টা, ওভারটাইম গুণক, শ্রমিকের সম্মতি ও সংস্করণ ইতিহাস।</span></p></div>
-      <div class="mini"><b><span data-lang="en">Attendance & Overtime</span><span data-lang="bn">হাজিরা ও ওভারটাইম</span></b><p><span data-lang="en">Site-code check-in/out, break deduction, employer approval, disputes, and CSV export.</span><span data-lang="bn">সাইট কোডে চেক-ইন/আউট, বিরতি বিয়োগ, অনুমোদন, আপত্তি ও CSV এক্সপোর্ট।</span></p></div>
-      <div class="mini"><b><span data-lang="en">Wage Verification</span><span data-lang="bn">মজুরি যাচাই</span></b><p><span data-lang="en">Automatic calculation, due-date alerts, ৳1+ discrepancy flags, and printable salary slips.</span><span data-lang="bn">স্বয়ংক্রিয় হিসাব, শেষ তারিখের সতর্কতা, ১+ টাকা গরমিল শনাক্ত ও PDF স্লিপ।</span></p></div>
-      <div class="mini"><b><span data-lang="en">Safety & SLA Escalation</span><span data-lang="bn">নিরাপত্তা ও SLA</span></b><p><span data-lang="en">Photo hazard reports, 10-item inspections, confidential complaints, and 48h auto-escalation.</span><span data-lang="bn">ছবিসহ ঝুঁকি রিপোর্ট, ১০-দফা পরিদর্শন, গোপনীয় অভিযোগ ও ৪৮ ঘণ্টা SLA এসকেলেশন।</span></p></div>
+      <div class="mini"><b><span data-lang="en">Digital Agreements</span><span data-lang="bn">ডিজিটাল চুক্তি</span></b><p><span data-lang="en">Wage type, rate, hours/day, OT multiplier, worker acceptance, revision requests, and version history.</span><span data-lang="bn">মজুরি হার, দৈনিক ঘণ্টা, ওভারটাইম গুণক, শ্রমিকের সম্মতি, সংশোধন অনুরোধ ও সংস্করণ ইতিহাস।</span></p></div>
+      <div class="mini"><b><span data-lang="en">Attendance &amp; Overtime</span><span data-lang="bn">হাজিরা ও ওভারটাইম</span></b><p><span data-lang="en">Site-code check-in/out (QR simulation), break deductions, employer approvals, disputes, and CSV export.</span><span data-lang="bn">সাইট কোডে চেক-ইন/আউট, বিরতি বিয়োগ, অনুমোদন, আপত্তি ও CSV এক্সপোর্ট।</span></p></div>
+      <div class="mini"><b><span data-lang="en">Wage Verification</span><span data-lang="bn">মজুরি যাচাই</span></b><p><span data-lang="en">Auto-calculation aligned with Bangladesh Labour Act 2006, due-date alerts, ৳1+ discrepancy flag, and PDF slips.</span><span data-lang="bn">শ্রম আইন ২০০৬ অনুযায়ী স্বয়ংক্রিয় হিসাব, শেষ তারিখের সতর্কতা, ৳১+ গরমিল শনাক্ত ও PDF স্লিপ।</span></p></div>
+      <div class="mini"><b><span data-lang="en">Safety &amp; 48h SLA</span><span data-lang="bn">নিরাপত্তা ও ৪৮ ঘণ্টা SLA</span></b><p><span data-lang="en">Photo hazard reports, 10-item inspections, confidential admin-only complaints, and auto-escalation after 48h.</span><span data-lang="bn">ছবিসহ ঝুঁকি রিপোর্ট, ১০-দফা পরিদর্শন, গোপনীয় অভিযোগ ও ৪৮ ঘণ্টা পর স্বয়ংক্রিয় এসকেলেশন।</span></p></div>
     </div>
   </section>
 
-  <section class="card" id="access">
-    <h2><span data-lang="en">2. Access Modes & Demo Accounts</span><span data-lang="bn">২. প্রবেশাধিকার ও ডেমো অ্যাকাউন্ট</span></h2>
+  <section class="card" id="demo-logins">
+    <h2><span data-lang="en">2. Demo Login Accounts (Local Sandbox — 11 Accounts)</span><span data-lang="bn">২. ডেমো লগইন অ্যাকাউন্ট (লোকাল স্যান্ডবক্স — ১১টি)</span></h2>
+    <div class="callout">
+      <span data-lang="en">Use the <b>regular email &amp; password form</b> at <a href="./#/login">#/login</a>. Every demo account below uses password: <code>demo1234</code> <button type="button" class="copy-btn" onclick="copyTxt('demo1234',this)">Copy</button> — these run strictly in your browser's <code>localStorage</code> sandbox (no signup required).</span>
+      <span data-lang="bn"><a href="./#/login">#/login</a>-এ গিয়ে <b>সাধারণ ইমেইল ও পাসওয়ার্ড ফর্ম</b> ব্যবহার করুন। নিচের সব ডেমো অ্যাকাউন্টের পাসওয়ার্ড: <code>demo1234</code> <button type="button" class="copy-btn" onclick="copyTxt('demo1234',this)">কপি</button> — এগুলো শুধু আপনার ব্রাউজারে চলে।</span>
+    </div>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Mode / Role</th><th>Credentials / Access</th><th>Storage</th></tr></thead>
+      <thead><tr><th>Role</th><th>Email</th><th>Password</th><th>Start here / Notes</th></tr></thead>
       <tbody>
-        <tr><td><b>Worker (Demo)</b></td><td><code>worker@workshield.bd</code> / <code>demo1234</code></td><td>Browser <code>localStorage</code></td></tr>
-        <tr><td><b>Employer (Demo)</b></td><td><code>employer@workshield.bd</code> / <code>demo1234</code></td><td>Browser <code>localStorage</code></td></tr>
-        <tr><td><b>Safety Officer (Demo)</b></td><td><code>safety@workshield.bd</code> / <code>demo1234</code></td><td>Browser <code>localStorage</code></td></tr>
-        <tr><td><b>Admin (Demo)</b></td><td><code>admin@workshield.bd</code> / <code>demo1234</code></td><td>Browser <code>localStorage</code></td></tr>
-        <tr><td><b>Cloud Workspace</b></td><td>Google Sign-In (<code>#/login</code>)</td><td>Cloud Firestore (role-scoped)</td></tr>
-        <tr><td><b>Administrator Access</b></td><td>Restricted verified Google Sign-In (<code>md.foyez.03f@gmail.com</code>, <code>fahimislamrahat1@gmail.com</code>, or <code>/admins/{uid}</code>)</td><td>Real-time Firestore (<code>onSnapshot</code>)</td></tr>
+        <tr><td><b>Worker (Primary)</b></td><td><code>worker@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('worker@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td>Wages &amp; Salary — see the <b>৳500 short-payment</b> discrepancy</td></tr>
+        <tr><td><b>Employer (Primary)</b></td><td><code>employer@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('employer@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td>Payroll &amp; Approvals — review pending OT &amp; payment mismatch</td></tr>
+        <tr><td><b>Safety Officer (Primary)</b></td><td><code>safety@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('safety@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td>Safety Hazards &amp; 10-item Inspections — filter &gt;48h open hazards</td></tr>
+        <tr><td><b>Admin (Demo Sandbox)</b></td><td><code>admin@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('admin@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td>Platform Overview, escalated Complaints &amp; Activity Log</td></tr>
+        <tr><td>Employer 2</td><td><code>employer2@workshield.bd</code></td><td><code>demo1234</code></td><td>Second organization worksite management</td></tr>
+        <tr><td>Safety Officer 2</td><td><code>safety2@workshield.bd</code></td><td><code>demo1234</code></td><td>Second organization hazard &amp; inspection queue</td></tr>
+        <tr><td>Worker (Rahima)</td><td><code>rahima@workshield.bd</code></td><td><code>demo1234</code></td><td>Additional synthetic worker record</td></tr>
+        <tr><td>Worker (Jamal)</td><td><code>jamal@workshield.bd</code></td><td><code>demo1234</code></td><td>Additional synthetic worker record</td></tr>
+        <tr><td>Worker (Sabina)</td><td><code>sabina@workshield.bd</code></td><td><code>demo1234</code></td><td>Additional synthetic worker record</td></tr>
+        <tr><td>Worker (Mostafa)</td><td><code>mostafa@workshield.bd</code></td><td><code>demo1234</code></td><td>Additional synthetic worker record</td></tr>
+        <tr><td>Worker (Anwara)</td><td><code>anwara@workshield.bd</code></td><td><code>demo1234</code></td><td>Additional synthetic worker record</td></tr>
       </tbody>
     </table></div>
-    <div class="note">
-      <span data-lang="en"><b>Help Assistant everywhere:</b> The floating <b>Help</b> button appears on the landing page, login/register screens, and all four dashboards, powered by <code>/api/chat</code> (<code>gemini-3.5-flash-lite</code> + grounded <code>rag_knowledge.json</code>).</span>
-      <span data-lang="bn"><b>সব পেজে সহায়ক চ্যাটবট:</b> ল্যান্ডিং পেজ, লগইন/নিবন্ধন ও চারটি ড্যাশবোর্ডেই <b>সহায়ক</b> বাটন পাওয়া যায় — যা <code>/api/chat</code> (<code>gemini-3.5-flash-lite</code> + <code>rag_knowledge.json</code>) দ্বারা চালিত।</span>
+    <p class="note" data-lang="en"><b>Privacy note:</b> Do not enter real personal emails or passwords in the local demo sandbox. Use <b>Profile → Reset workspace</b> at any time to restore the original sample data.</p>
+    <p class="note" data-lang="bn"><b>গোপনীয়তা নোট:</b> স্থানীয় ডেমো স্যান্ডবক্সে বাস্তব ব্যক্তিগত ইমেইল বা পাসওয়ার্ড ব্যবহার করবেন না। <b>Profile → Reset workspace</b> চাপলে সব প্রাথমিক ডেমো তথ্য ফিরে আসবে।</p>
+  </section>
+
+  <section class="card" id="walkthrough">
+    <h2><span data-lang="en">3. Three-Minute Demo Walkthrough</span><span data-lang="bn">৩. ৩ মিনিটে ডেমো দেখার ধাপ</span></h2>
+    <ol data-lang="en">
+      <li><b>Worker</b> (<code>worker@workshield.bd</code>) — Open <b>Wages &amp; Salary</b> and spot the ৳500 short-payment discrepancy. Click a day in the attendance calendar to inspect recorded hours and net pay.</li>
+      <li><b>Employer</b> (<code>employer@workshield.bd</code>) — Open <b>Payroll</b> to review the matching payment record, then open <b>Approvals</b> to approve or reject a pending overtime request.</li>
+      <li><b>Safety Officer</b> (<code>safety@workshield.bd</code>) — Filter unresolved hazards older than 48 hours. Open <b>Inspections</b> to inspect failed checklist items and create a linked hazard report.</li>
+      <li><b>Admin</b> (<code>admin@workshield.bd</code>) — Review escalated cases under <b>Complaints</b>, user status under <b>Users</b>, and the audit stream under <b>Activity Log</b>.</li>
+    </ol>
+    <ol data-lang="bn">
+      <li><b>শ্রমিক</b> (<code>worker@workshield.bd</code>) — <b>Wages &amp; Salary</b> খুলে ৳৫০০ কম বেতনের গরমিল দেখুন। হাজিরা ক্যালেন্ডারে যেকোনো দিন ক্লিক করে কাজের ঘণ্টা যাচাই করুন।</li>
+      <li><b>নিয়োগকর্তা</b> (<code>employer@workshield.bd</code>) — <b>Payroll</b>-এ পেমেন্টটি দেখুন এবং <b>Approvals</b>-এ অপেক্ষমাণ ওভারটাইম আবেদন পর্যালোচনা করুন।</li>
+      <li><b>নিরাপত্তা কর্মকর্তা</b> (<code>safety@workshield.bd</code>) — ৪৮ ঘণ্টার বেশি অমীমাংসিত ঝুঁকি ফিল্টার করুন এবং <b>Inspections</b> থেকে চেকলিস্টের ব্যর্থ আইটেম দিয়ে ঝুঁকি রিপোর্ট তৈরি করুন।</li>
+      <li><b>প্রশাসক</b> (<code>admin@workshield.bd</code>) — <b>Complaints</b>-এ এসকেলেটেড অভিযোগ, <b>Users</b>-এ ব্যবহারকারী এবং <b>Activity Log</b>-এ সাম্প্রতিক কার্যক্রম দেখুন।</li>
+    </ol>
+  </section>
+
+  <section class="card" id="cloud-admin">
+    <h2><span data-lang="en">4. Cloud Mode, Restricted Admin Access &amp; Help Assistant</span><span data-lang="bn">৪. ক্লাউড মোড, সীমাবদ্ধ অ্যাডমিন অ্যাক্সেস ও সহায়ক</span></h2>
+    <div class="grid">
+      <div class="mini">
+        <b>Cloud Workspace (Google Sign-In)</b>
+        <p>Click <b>Continue with Google</b> at <code>#/login</code> to store role-scoped records in Cloud Firestore (<code>ai-studio-workshieldbd-e5d15422-98cc-473e-a5ff-e2e5702765c9</code>) across devices.</p>
+      </div>
+      <div class="mini">
+        <b>Restricted Administrator Portal</b>
+        <p>Click <b>Administrator Login</b> at <code>#/login</code>. Strictly restricted to verified emails <code>md.foyez.03f@gmail.com</code>, <code>fahimislamrahat1@gmail.com</code>, and UIDs in <code>/admins/{uid}</code>. Non-admins are rejected and signed out automatically.</p>
+      </div>
+      <div class="mini">
+        <b>Real-Time Admin Sync</b>
+        <p>All admin pages stay live via bounded Firestore <code>onSnapshot</code> listeners (overview, users, orgs, sites, hazards, complaints, analytics, activity log, and authorized admins).</p>
+      </div>
+      <div class="mini">
+        <b>Help Assistant Everywhere</b>
+        <p>The floating <b>Help / সহায়ক</b> button appears on the landing page, login/register screens, and all 4 role dashboards — powered by <code>/api/chat</code> (<code>gemini-3.5-flash-lite</code> + <code>rag_knowledge.json</code>).</p>
+      </div>
     </div>
+  </section>
+
+  <section class="card" id="roles">
+    <h2><span data-lang="en">5. Role-by-Role Feature Guide</span><span data-lang="bn">৫. ভূমিকাভিত্তিক বৈশিষ্ট্য</span></h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Role</th><th>Pages &amp; Core Actions</th></tr></thead>
+      <tbody>
+        <tr><td><b>Worker · শ্রমিক</b></td><td>Home (live shift timer &amp; Action Center), Attendance (site-code check-in/out, break deduction, calendar), Overtime, Wages &amp; Salary (auto math + Labour Act refs + PDF slip + discrepancy dispute), Safety Hazards (photo report, verify/reopen), Complaints (8 categories + confidential toggle), Agreements, Profile (local photo upload ≤5 MB + Docs link)</td></tr>
+        <tr><td><b>Employer · নিয়োগকর্তা</b></td><td>Home (7-day attendance, payroll estimate), Worksites, Workers, Agreements (create/revise/version), Approvals (attendance &amp; OT), Payroll (allowances/deductions/due dates/partial pay), Hazards, Non-confidential Complaints, Analytics, Profile</td></tr>
+        <tr><td><b>Safety Officer · নিরাপত্তা কর্মকর্তা</b></td><td>Home (site-level unresolved hazards, critical vs high breakdown, 7-day resolution trend), Hazards (assign/take/resolve with deadline &amp; repair photo), 10-item bilingual Inspections (convert failed items to hazard reports), Worksites, Analytics, Profile</td></tr>
+        <tr><td><b>Admin · প্রশাসক</b></td><td>Platform Overview (role donut, 6-month registrations, live sync indicator), Users + Authorized Admins allowlist (add/revoke UIDs in cloud mode, activate/deactivate accounts), Organizations &amp; Worksites, All Hazards, All Complaints (including confidential &amp; escalated), Activity Log (newest-first), Analytics, Profile</td></tr>
+      </tbody>
+    </table></div>
   </section>
 
   <section class="card" id="law">
-    <h2><span data-lang="en">3. Wage Math & Bangladesh Labour Act, 2006</span><span data-lang="bn">৩. মজুরি হিসাব ও বাংলাদেশ শ্রম আইন, ২০০৬</span></h2>
+    <h2><span data-lang="en">6. Wage Math &amp; Bangladesh Labour Act, 2006</span><span data-lang="bn">৬. মজুরি হিসাব ও বাংলাদেশ শ্রম আইন, ২০০৬</span></h2>
     <ul>
       <li><b>Section 100</b> (<a href="https://bdlaws.minlaw.gov.bd/act-952/section-29427.html" target="_blank" rel="noopener">bdlaws.minlaw.gov.bd</a>) — Standard adult workday is <b>8 hours</b> (up to 10 hours with overtime). Monthly pay is prorated over 26 working days.</li>
-      <li><b>Section 108</b> (<a href="https://bdlaws.minlaw.gov.bd/act-952/section-29435.html" target="_blank" rel="noopener">bdlaws.minlaw.gov.bd</a>) — Overtime pay formula: <code>approved OT hours × (rate / 8) × multiplier</code> (twice the ordinary rate, 2×).</li>
-      <li><b>Sections 122–123</b> (<a href="http://bdlaws.minlaw.gov.bd/act-952/section-29450.html" target="_blank" rel="noopener">bdlaws.minlaw.gov.bd</a>) — Wage period max 1 month; payment due <b>within 7 working days</b> after the period ends. Differences of ৳1+ flag a discrepancy.</li>
-      <li><b>Section 80</b> (<a href="https://bef.org.bd/books/bangladesh-labour-act-2006_english-project-2/" target="_blank" rel="noopener">BEF compilation</a>) — Notice of workplace accidents causing loss of life or bodily injury.</li>
+      <li><b>Section 108</b> (<a href="https://bdlaws.minlaw.gov.bd/act-952/section-29435.html" target="_blank" rel="noopener">bdlaws.minlaw.gov.bd</a>) — Overtime formula: <code>approved OT hours × (rate / 8) × multiplier</code> — workers are entitled to <b>twice (2×) the ordinary rate</b> for overtime work.</li>
+      <li><b>Sections 122–123</b> (<a href="http://bdlaws.minlaw.gov.bd/act-952/section-29450.html" target="_blank" rel="noopener">bdlaws.minlaw.gov.bd</a>) — Wage period max 1 month; wages must be paid <b>within 7 working days</b> after the period ends (30 working days upon termination). Differences of ৳1+ flag a discrepancy (application tolerance rule).</li>
+      <li><b>Section 80</b> (<a href="https://bef.org.bd/books/bangladesh-labour-act-2006_english-project-2/" target="_blank" rel="noopener">BEF compilation</a>) — Mandatory notice of workplace accidents causing loss of life or bodily injury.</li>
     </ul>
   </section>
 
   <section class="card" id="security">
-    <h2><span data-lang="en">4. Security Specification & Status</span><span data-lang="bn">৪. নিরাপত্তা নীতিমালা ও বর্তমান অবস্থা</span></h2>
-    <p data-lang="en"><code>firestore.rules</code> passed ESLint security-rules validation and was deployed to Firebase project <code>gen-lang-client-0852329010</code> on <b>2026-12-31</b>. The local sandbox's <code>djb2</code> password hash is for browser isolation only and is never used for cloud accounts.</p>
-    <p data-lang="bn"><code>firestore.rules</code> ESLint নিরাপত্তা যাচাইয়ে উত্তীর্ণ হয়ে <b>২০২৬-১২-৩১</b> তারিখে <code>gen-lang-client-0852329010</code> প্রজেক্টে ডিপ্লয় করা হয়েছে। ব্রাউজার ডেমোর <code>djb2</code> হ্যাশ শুধু স্থানীয় আইসোলেশনের জন্য — ক্লাউড অ্যাকাউন্টে Firebase Authentication ব্যবহৃত হয়।</p>
+    <h2><span data-lang="en">7. Security Specification, Status &amp; Current Limits</span><span data-lang="bn">৭. নিরাপত্তা নীতিমালা, অবস্থা ও সীমাবদ্ধতা</span></h2>
+    <p data-lang="en"><code>firestore.rules</code> passed <code>npx eslint firestore.rules</code> and was deployed to Firebase project <code>gen-lang-client-0852329010</code> on <b>2026-12-31</b>. The local sandbox's salted <code>djb2</code> password hash is for browser isolation only and is never used for cloud accounts (cloud accounts use Firebase Authentication).</p>
+    <p data-lang="bn"><code>firestore.rules</code> ESLint নিরাপত্তা যাচাইয়ে উত্তীর্ণ হয়ে <b>২০২৬-১২-৩১</b> তারিখে <code>gen-lang-client-0852329010</code> প্রজেক্টে ডিপ্লয় হয়েছে। ব্রাউজার ডেমোর <code>djb2</code> হ্যাশ শুধু স্থানীয় আইসোলেশনের জন্য — ক্লাউড অ্যাকাউন্টে Firebase Authentication ব্যবহৃত হয়।</p>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Invariant (<code>security_spec.md</code>)</th><th>Status</th><th>Protection</th></tr></thead>
+      <thead><tr><th>Protection (<code>security_spec.md</code>)</th><th>Status</th><th>Details</th></tr></thead>
       <tbody>
         <tr><td>Identity &amp; PII isolation</td><td><span class="pill ok">Deployed</span></td><td><code>email</code> / <code>phone</code> stored under <code>/users/{uid}/private/info</code> (owner or verified admin only)</td></tr>
-        <tr><td>Role integrity &amp; admin allowlist</td><td><span class="pill ok">Deployed</span></td><td>No self-assigned <code>admin</code>; requires <code>email_verified == true</code> + primary email or <code>/admins/{uid}</code></td></tr>
-        <tr><td>Immutability &amp; server timestamps</td><td><span class="pill ok">Deployed</span></td><td>Ownership and <code>createdAt</code> immutable; timestamps must match <code>request.time</code></td></tr>
+        <tr><td>Role integrity &amp; admin allowlist</td><td><span class="pill ok">Deployed</span></td><td>No self-assigned <code>admin</code>; requires <code>email_verified == true</code> + primary admin email or <code>/admins/{uid}</code></td></tr>
+        <tr><td>Immutability &amp; server timestamps</td><td><span class="pill ok">Deployed</span></td><td>Ownership and <code>createdAt</code> immutable; timestamps must equal <code>request.time</code></td></tr>
         <tr><td>Confidential complaints isolation</td><td><span class="pill ok">Deployed</span></td><td>Readable strictly by reporter or verified admin (hidden from employers &amp; officers)</td></tr>
         <tr><td>Terminal state locking</td><td><span class="pill ok">Deployed</span></td><td><code>verified</code> hazards, <code>closed</code> complaints, and <code>acknowledged</code> payments locked for non-admins</td></tr>
-        <tr><td>Append-only activity log</td><td><span class="pill ok">Deployed</span></td><td>Non-admins can create entries matching <code>actorId == uid</code>; update/delete blocked</td></tr>
-        <tr><td>Automated Emulator “Dirty Dozen” suite</td><td><span class="pill warn">Pending</span></td><td>12 adversarial test cases defined in <code>security_spec.md</code>; CI automation pending</td></tr>
+        <tr><td>Append-only activity log</td><td><span class="pill ok">Deployed</span></td><td>Non-admins can only create entries with <code>actorId == uid</code>; update/delete denied</td></tr>
+        <tr><td>Bounded queries &amp; live endpoints</td><td><span class="pill ok">Deployed</span></td><td>Owner-scoped <code>list</code> rules, bounded <code>limit(...)</code>, live Vercel <code>/api/firebase-config</code> &amp; <code>/api/chat</code></td></tr>
+        <tr><td>Automated Emulator “Dirty Dozen” suite</td><td><span class="pill warn">Pending</span></td><td>12 adversarial test cases (self-admin escalation, shadow fields, spoofing, tampering) documented in <code>security_spec.md</code>; CI automation pending</td></tr>
+        <tr><td>Cloud email/password auth migration</td><td><span class="pill warn">Pending</span></td><td>Email/password login runs in local sandbox only; cloud accounts use Google Sign-In</td></tr>
       </tbody>
     </table></div>
-    <p style="margin-top:12px">
+    <p style="margin-top:12px"><b>Source files:</b>
       <a href="https://github.com/MdFoyez-0/workshieldbd/blob/main/security_spec.md" target="_blank" rel="noopener">security_spec.md</a> ·
       <a href="https://github.com/MdFoyez-0/workshieldbd/blob/main/firestore.rules" target="_blank" rel="noopener">firestore.rules</a> ·
       <a href="https://github.com/MdFoyez-0/workshieldbd/blob/main/firebase-blueprint.json" target="_blank" rel="noopener">firebase-blueprint.json</a> ·
       <a href="https://github.com/MdFoyez-0/workshieldbd/blob/main/README.md" target="_blank" rel="noopener">README.md</a>
     </p>
+    <p class="note"><b>Current limits:</b> The 4-digit site code simulates QR attendance. Profile photos stay browser-local. Review and test Firestore rules in the Firebase Console / Emulator before broad production rollout.</p>
   </section>
 
-  <section class="card" id="run">
-    <h2><span data-lang="en">5. Run Locally & Deploy on Vercel</span><span data-lang="bn">৫. লোকাল রান ও ভার্সেল ডিপ্লয়</span></h2>
+  <section class="card" id="disclosure">
+    <h2><span data-lang="en">8. AI Disclosure &amp; Transparency</span><span data-lang="bn">৮. AI ডিসক্লোজার ও স্বচ্ছতা</span></h2>
     <ul>
-      <li><b>Full-stack local run:</b> <code>npm install</code> → add <code>GEMINI_API_KEY</code> in <code>.env</code> → <code>npm start</code> → open <code>http://localhost:3000</code>.</li>
-      <li><b>Rebuild &amp; verify static app:</b> <code>python3 "workshield-bd (1)/workshield/scripts/build.py"</code> (runs i18n audit + 8 core tests).</li>
-      <li><b>Vercel deployment:</b> Leave <b>Root Directory empty</b> (<code>.</code>) so root <code>vercel.json</code> serves <code>workshield-bd (1)/workshield</code> alongside <code>/api/firebase-config</code> and <code>/api/chat</code>. Set <code>GEMINI_API_KEY</code> in Vercel Environment Variables and authorize your domain in Firebase Authentication.</li>
+      <li><b>AI-assisted (Google AI Studio / Gemini):</b> Initial app scaffolding and HTML/CSS/JS code generation across <code>parts/</code>, real-time Firestore sync &amp; admin guard logic in <code>firebase_client.js</code>, <code>firestore.rules</code> drafting and linting, Vercel serverless routes (<code>vercel.json</code>, <code>api/firebase-config.js</code>), the RAG Help Assistant (<code>rag_engine.js</code>, <code>api/chat.js</code>, <code>assistant_widget.js</code>, <code>rag_knowledge.json</code>), landing-page illustrations, and documentation/legal research lookup.</li>
+      <li><b>Human team:</b> Problem selection and domain framing (UN SDG 8.8 informal-sector wage transparency and safety), user-role workflow design, bilingual UX review, dashboard redesign pull requests and merges on GitHub, manual testing, authorized admin configuration, API key / Firebase / Vercel deployment setup, and final editorial approval.</li>
     </ul>
   </section>
 
-  <p class="foot">WorkShield BD · <a href="https://github.com/MdFoyez-0/workshieldbd" target="_blank" rel="noopener">GitHub</a> · <a href="./">Open App</a></p>
+  <section class="card" id="run">
+    <h2><span data-lang="en">9. Run Locally &amp; Deploy on Vercel</span><span data-lang="bn">৯. লোকাল রান ও ভার্সেল ডিপ্লয়</span></h2>
+    <h3>Full-stack local run (Node.js 18+ &amp; Python 3)</h3>
+    <pre>git clone https://github.com/MdFoyez-0/workshieldbd.git
+cd workshieldbd
+npm install
+cp .env.example .env   # add GEMINI_API_KEY
+npm start              # http://localhost:3000 (docs at /docs)</pre>
+    <h3>Rebuild &amp; run built-in verification</h3>
+    <pre>python3 "workshield-bd (1)/workshield/scripts/build.py"
+# Expected: MISSING bn: NONE | MISSING en: NONE | bn/en asymmetry: NONE | ALL 8 CORE TESTS PASSED</pre>
+    <h3>Vercel deployment</h3>
+    <ul>
+      <li>Leave <b>Settings → Build and Deployment → Root Directory</b> <b>empty</b> (<code>.</code>) so root <code>vercel.json</code> serves <code>workshield-bd (1)/workshield</code> plus <code>/api/firebase-config</code> and <code>/api/chat</code>.</li>
+      <li>Add <code>GEMINI_API_KEY</code> in <b>Vercel → Settings → Environment Variables</b> (Production &amp; Preview).</li>
+      <li>Add your Vercel domain (e.g. <code>workshieldbd.vercel.app</code>, without <code>https://</code>) under <b>Firebase Console → Authentication → Settings → Authorized domains</b>.</li>
+    </ul>
+  </section>
+
+  <p class="foot">WorkShield BD · <a href="./">Open App</a> · <a href="./#/login">Sign In</a> · <a href="https://github.com/MdFoyez-0/workshieldbd" target="_blank" rel="noopener">GitHub</a></p>
 </main>
 
 <script>
@@ -172,6 +261,15 @@ function toggleDocLang(){
   document.documentElement.lang = isBn ? 'bn' : 'en';
   const btn = document.getElementById('langToggle');
   if(btn) btn.textContent = isBn ? 'EN' : 'বাংলা';
+}
+function copyTxt(txt, btn){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>{
+      const old = btn.textContent;
+      btn.textContent = '✓';
+      setTimeout(()=>{ btn.textContent = old; }, 1200);
+    }).catch(()=>{});
+  }
 }
 try{
   if(localStorage.getItem('wsbd_lang') === 'bn'){

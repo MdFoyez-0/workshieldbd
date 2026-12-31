@@ -3,7 +3,7 @@
 **প্রতিটি পেশায় সম্মান, প্রতিটি কর্মস্থলে নিরাপত্তা।**  
 *Dignity in Every Profession. Safety in Every Workplace.*
 
-[Live app](https://workshieldbd.vercel.app/) · [GitHub](https://github.com/MdFoyez-0/workshieldbd) · [Problem & solution](#problem-solution) · [Demo & access](#demo-access) · [Run locally](#local-setup) · [Deploy on Vercel](#vercel-deploy)
+[Live app](https://workshieldbd.vercel.app/) · [Documentation (`/docs`)](https://workshieldbd.vercel.app/docs) · [GitHub](https://github.com/MdFoyez-0/workshieldbd) · [Problem & solution](#problem-solution) · [Demo & access](#demo-access) · [Run locally](#local-setup) · [Deploy on Vercel](#vercel-deploy)
 
 **SEU CS Spark 2026** · Preliminary Round · Domain A  
 **UN SDG 8** · Decent Work and Economic Growth · **Target 8.8** · Labour rights and safe working environments for all workers
@@ -252,7 +252,7 @@ Portions of this project were built with AI assistance (Google AI Studio / Gemin
 
 ## Documentation & references · ডকুমেন্টেশন
 
-- **In-app Documentation page (bilingual BN/EN):** [workshieldbd.vercel.app/docs.html](https://workshieldbd.vercel.app/docs.html) (`workshield-bd (1)/workshield/docs.html`, also linked from the landing footer and Profile page)
+- **Live Documentation page (`/docs` — bilingual BN/EN, all 11 demo logins, security status & disclosures):** [https://workshieldbd.vercel.app/docs](https://workshieldbd.vercel.app/docs) (`workshield-bd (1)/workshield/docs.html`, also linked from the landing footer and Profile page)
 - **Security specification & adversarial test cases:** [`security_spec.md`](security_spec.md)
 - **Deployed Firestore security rules:** [`firestore.rules`](firestore.rules)
 - **Database schema blueprint:** [`firebase-blueprint.json`](firebase-blueprint.json)
