@@ -7419,30 +7419,145 @@ function discResolve(id){ const p=db.payments.find(x=>x.id===id); if(!p)return;
 
 /* ---------- safety officer ---------- */
 function pgOfficerHome(){
-  const u=state.user, sites=mySites(), siteIds=sites.map(s=>s.id);
-  const open=db.hazards.filter(h=>siteIds.includes(h.siteId)&&["open","in_progress","reopened"].includes(h.status));
-  const crit=open.filter(h=>h.priority==="critical"||h.priority==="high");
-  const aged=open.filter(h=>(Date.now()-new Date(h.createdAt))>48*3600000);
-  const resolvedAll=db.hazards.filter(h=>siteIds.includes(h.siteId)&&["resolved","verified"].includes(h.status));
-  const avgRes=resolvedAll.length?(resolvedAll.reduce((s,h)=>{
-    const r=h.timeline.find(e=>e.action==="resolved"); return s+((r?new Date(r.at):new Date())-new Date(h.createdAt))/3600000 },0)/resolvedAll.length):0;
-  const inspections=db.inspections.filter(i=>siteIds.includes(i.siteId));
-  return `<div class="grid g4 mb">
-    ${kpi("danger","warn",digitLocal(open.length),t("openHazards"))}
-    ${kpi("warn","flag",digitLocal(crit.length),t("criticalHazards"))}
-    ${kpi("brand","clip",digitLocal(inspections.length),t("inspections"))}
-    ${kpi("ok","check",digitLocal(avgRes.toFixed(0))+"h",t("resolutionHrs"))}</div>
-  <div class="grid g2 mb">
-    <div class="card">
-  <ws-insight role-key="officer"></ws-insight>
-</div>
-    <div class="card"><h3>${ic("flag")} ${t("agedOpen")} <span class="badge danger">${digitLocal(aged.length)}</span></h3>
-      ${aged.length?aged.map(hazardRow).join(""):`<p class="muted small">${t("noPending")}</p>`}</div>
+  const bn=state.lang==="bn", tr=(b,e)=>bn?b:e, n=v=>digitLocal(String(v));
+  const sites=mySites(), ids=new Set(sites.map(s=>s.id));
+  const all=db.hazards.filter(h=>ids.has(h.siteId));
+  const open=all.filter(h=>["open","reopened","in_progress"].includes(h.status));
+  const levels=["critical","high","medium","low"];
+  const colors=["#991b1b","#ea580c","#d99a0b","#0e7490"];
+  const now=Date.now(), hour=3600000;
+  const aged=h=>now-Date.parse(h.createdAt)>48*hour;
+  const count=(rows,p)=>rows.filter(h=>h.priority===p).length;
+  const inspections=db.inspections.filter(i=>ids.has(i.siteId))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  const days=Array.from({length:7},(_,i)=>{
+    const d=new Date(now);
+    d.setDate(d.getDate()-6+i);
+    return {date:dStr(d),label:d.toLocaleDateString(bn?"bn-BD":"en-GB",{weekday:"short"}),added:0,fixed:0};
+  });
+  const index=new Map(days.map(d=>[d.date,d]));
+  const durations=[];
+  function mark(ms,key){
+    if(!Number.isFinite(ms)||ms>now)return;
+    const day=index.get(dStr(new Date(ms)));
+    if(day)day[key]++;
+  }
+  for(const h of all){
+    const start=Date.parse(h.createdAt);
+    mark(start,"added");
+    const events=(h.timeline||[]).filter(e=>e.action==="resolved")
+      .map(e=>Date.parse(e.at)).filter(ms=>ms<=now&&(!Number.isFinite(start)||ms>=start));
+    for(const ms of new Set(events))mark(ms,"fixed");
+    if(["resolved","verified"].includes(h.status)&&events.length&&Number.isFinite(start))
+      durations.push((Math.max(...events)-start)/hour);
+  }
+  const avg=durations.length?n((durations.reduce((a,b)=>a+b,0)/durations.length).toFixed(1))+tr(" ঘণ্টা"," h"):"—";
+  const groups=[
+    [tr("অসমাধানকৃত","Unresolved"),open],
+    [t("prio_critical"),open.filter(h=>h.priority==="critical")],
+    [t("prio_high"),open.filter(h=>h.priority==="high")],
+    [t("agedOpen"),open.filter(aged)],
+    [t("in_progress"),open.filter(h=>h.status==="in_progress")],
+    [t("reopened"),open.filter(h=>h.status==="reopened")]
+  ];
+  const rank=h=>{const i=levels.indexOf(h.priority);return i<0?4:i};
+  open.sort((a,b)=>rank(a)-rank(b)||Date.parse(a.createdAt)-Date.parse(b.createdAt));
+  const siteRows=sites.map(s=>({s,rows:open.filter(h=>h.siteId===s.id)}))
+    .sort((a,b)=>b.rows.length-a.rows.length);
+  const max=Math.max(1,...siteRows.map(g=>g.rows.length));
+  const series=levels.map((p,i)=>({label:t("prio_"+p),value:count(open,p),color:colors[i]}));
+  const other=open.length-series.reduce((sum,v)=>sum+v.value,0);
+  if(other)series.push({label:tr("অশ্রেণিভুক্ত","Unclassified"),value:other,color:"#64748b"});
+  const peak=Math.max(1,...days.flatMap(d=>[d.added,d.fixed]));
+  const line=(key,color)=>{
+    const pts=days.map((d,i)=>[28+i*74,130-108*d[key]/peak]);
+    return `<polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" ${key==="fixed"?'stroke-dasharray="6 4"':""}/>
+      ${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="${color}"><title>${days[i].date} · ${n(days[i][key])}</title></circle>`).join("")}`;
+  };
+  const added=tr("নতুন","New"),fixed=tr("সমাধান","Resolved");
+  return `<div class="so-home">
+  <style>
+  .page:has(.so-home){width:100%;max-width:1560px}
+  .so-home{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);color:#12263b}
+  .so-home .so-pair,.so-home .so-stats{display:grid;gap:16px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+  .so-home .so-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .so-home .so-box{padding:20px;min-width:0;background:white;border:1px solid #dfe7ef;border-radius:17px}
+  .so-home .kic svg,.so-home .btn svg{width:20px;height:20px}
+  .so-home h2,.so-home h3{margin:0;font-size:17px}
+  .so-home h2{font-size:23px}
+  .so-home .so-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .so-home .so-track{background:#edf2f7;border-radius:8px;height:13px;display:flex;overflow:hidden;margin:8px 0}
+  .so-home .so-line{padding:14px 0;border-bottom:1px solid #edf2f7}
+  .so-home .so-ring{max-width:265px;margin:auto}
+  .so-home .so-trend{width:100%;height:auto;display:block}
+  .so-home .so-days{display:grid;grid-template-columns:repeat(7,1fr);font-size:12px;text-align:center;gap:2px}
+  .so-home .so-filter{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .so-filter button{border:1px solid #dbe5eb;border-radius:10px;background:#f8fafc;color:#334155;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .so-filter button[aria-pressed=true]{background:#0e7490;color:white;border-color:#0e7490}
+  .so-home .so-list{max-height:430px;overflow:auto;margin-top:12px}
+  .so-home .so-list [hidden]{display:none!important}
+  .so-home .so-note{color:#526477;font-size:13px;margin:8px 0}
+  @media(max-width:1050px){.so-home .so-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.so-home .so-pair{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:520px){.so-home .so-box{padding:13px}.so-home .so-stats{gap:8px}.so-home .kpi{padding:10px;flex-wrap:wrap}.so-home .so-days{font-size:11px}}
+  </style>
+  <div class="so-head"><h2>${tr("নিরাপত্তা পর্যালোচনা","Safety overview")}</h2>
+  <div class="row"><button class="btn ghost sm" onclick="hazardNew()">+ ${t("hazardNew")}</button>
+  <button class="btn primary sm" onclick="inspNew()">+ ${t("inspectionNew")}</button></div></div>
+  <div class="so-stats">
+    ${kpi("warn","warn",n(open.length),t("openHazards"))}
+    ${kpi("danger","flag",n(groups[1][1].length),t("criticalHazards"))}
+    ${kpi("brand","clip",n(inspections.length),t("inspections"))}
+    ${kpi("ok","check",avg,t("resolutionHrs"))}
   </div>
-  <div class="card"><div class="spread"><h3>${ic("warn")} ${t("openHazards")} — ${t("view")}</h3>
-    <a class="btn primary sm" href="#/hazards">${t("viewAll")}</a></div>
-    ${open.slice(0,4).map(hazardRow).join("")||`<p class="muted small">${t("noHazards")}</p>`}</div>`;
+  <div class="so-pair">
+    <section class="so-box"><div class="so-head"><h3>${tr("কর্মস্থলভিত্তিক অসমাধানকৃত ঝুঁকি","Unresolved hazards by worksite")}</h3><a href="#/sites">${t("sites")} →</a></div>
+    <div class="so-list">${siteRows.map(({s,rows})=>{
+      const counts=series.map((_,i)=>rows.filter(h=>rank(h)===i).length);
+      return `<div class="so-line"><div class="so-head"><b>${esc(L(s.name))}</b><strong>${n(rows.length)}</strong></div>
+      <div class="so-track">${series.map((v,i)=>`<span style="width:${100*counts[i]/max}%;background:${v.color}"></span>`).join("")}</div>
+      <small>${series.map((v,i)=>counts[i]?v.label+" "+n(counts[i]):"").filter(Boolean).join(" · ")||t("noHazards")}</small></div>`;
+    }).join("")||t("noRecords")}</div></section>
+    <section class="so-box"><h3>${tr("অগ্রাধিকার অনুযায়ী খোলা ঝুঁকি","Unresolved by priority")}</h3>
+    <div class="so-ring">${open.length?chDonut(series,t("openHazards")):`<p>${t("noHazards")}</p>`}</div></section>
+  </div>
+  <div class="so-pair">
+    <section class="so-box"><div class="so-head"><h3>${tr("গত ৭ দিনের প্রতিবেদন","Last 7 days")}</h3><a href="#/analytics">${t("analytics")} →</a></div>
+    <p class="so-note"><b style="color:#b45309">— ${added}</b> &nbsp; <b style="color:#047857">┄ ${fixed}</b></p>
+    <svg class="so-trend" viewBox="0 0 500 145" aria-hidden="true">
+    ${[22,76,130].map(y=>`<path d="M28 ${y}H472" stroke="#e2e8f0"/>`).join("")}
+    ${line("added","#b45309")}${line("fixed","#047857")}</svg>
+    <div class="so-days">${days.map(d=>`<div title="${d.date}">${d.label}<br><b style="color:#b45309">${n(d.added)}</b> / <b style="color:#047857">${n(d.fixed)}</b></div>`).join("")}</div>
+    <p class="so-note">${tr("নতুন রিপোর্ট / নথিভুক্ত সমাধান","New reports / recorded resolution events")}</p></section>
+    <section class="so-box"><div class="so-head"><h3>${tr("সাম্প্রতিক পরিদর্শন","Latest inspections")}</h3><a href="#/inspections">${t("viewAll")} →</a></div>
+    ${inspections.slice(0,3).map(i=>{
+      const items=i.items||[],ok=items.filter(v=>v.ok).length;
+      const site=sites.find(s=>s.id===i.siteId);
+      return `<div class="so-line"><div class="so-head"><b>${esc(L(site.name))}</b>
+      ${items.length?`<button class="btn ghost sm" data-id="${esc(i.id)}" onclick="inspDetail(this.dataset.id)">${t("details")}</button>`:""}</div>
+      <small>${fmtDate(i.date)} · ${items.length?n(ok)+"/"+n(items.length)+" "+t("passed"):t("noRecords")}</small></div>`;
+    }).join("")||`<p>${t("noRecords")}</p>`}</section>
+  </div>
+  <section class="so-box"><div class="so-head"><h3>${tr("যেসব ঝুঁকিতে পদক্ষেপ দরকার","Hazards requiring action")}</h3>
+  <a href="#/hazards" onclick="window._hzFilter='all'">${t("viewAll")} →</a></div>
+  <div class="so-filter">${groups.map(([label,rows],i)=>`<button type="button" aria-pressed="${i===0}" onclick="wsOfficerFilter(this,${i})">${label} · ${n(rows.length)}</button>`).join("")}</div>
+  <div class="so-list">${open.map(h=>`<div data-groups="${groups.map(([,rows],i)=>rows.includes(h)?i:null).filter(i=>i!==null).join(" ")}">
+    ${hazardRow(h)}</div>`).join("")}
+  <p role="status" ${open.length?"hidden":""}>${t("noPending")}</p></div></section></div>`;
 }
+
+function wsOfficerFilter(button,key){
+  const box=button.closest(".so-box");
+  box.querySelectorAll(".so-filter button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  let visible=0;
+  box.querySelectorAll("[data-groups]").forEach(row=>{
+    row.hidden=!row.dataset.groups.split(" ").includes(String(key));
+    if(!row.hidden)visible++;
+  });
+  box.querySelector(".so-list > p[role=status]").hidden=visible>0;
+  box.querySelector(".so-list").scrollTop=0;
+}
+
+
 function pgOfficerHazards(){
   const u=state.user, sites=mySites(), siteIds=sites.map(s=>s.id);
   const f=window._hzFilter||"all"; window._hzFilter=f;
