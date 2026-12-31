@@ -26,7 +26,65 @@ function photoFromFile(file,cb){
 
 function kpi(cls,icn,val,label){ return `<div class="kpi ${cls}"><span class="kic">${ic(icn)}</span>
   <div><div class="kv">${val}</div><div class="kl">${esc(label)}</div></div></div>` }
+/* ---------- LIVE SHIFT TIMER ---------- */
 
+if (!customElements.get("ws-shift-time")) {
+
+  customElements.define("ws-shift-time",
+    class extends HTMLElement {
+
+      connectedCallback() {
+
+        const update = () => {
+
+          const start = this.getAttribute("start");
+          const day = this.getAttribute("day");
+
+          if (!start || !day) return;
+
+          const started = new Date(`${day}T${start}`);
+
+          if (Number.isNaN(started.getTime())) {
+            this.textContent = "—";
+            return;
+          }
+
+          const seconds = Math.max(
+            0,
+            Math.floor((Date.now() - started.getTime()) / 1000)
+          );
+
+          const h = Math.floor(seconds / 3600);
+          const m = Math.floor((seconds % 3600) / 60);
+          const s = seconds % 60;
+
+          const pad = n => String(n).padStart(2, "0");
+
+          this.textContent = digitLocal(
+            `${pad(h)}:${pad(m)}:${pad(s)}`
+          );
+
+          // One complete rotation per hour
+          const arc = (seconds % 3600) / 3600 * 360;
+
+          this.parentElement?.style.setProperty(
+            "--arc",
+            `${arc}deg`
+          );
+        };
+
+        update();
+        this.timer = setInterval(update, 1000);
+
+      }
+
+      disconnectedCallback() {
+        clearInterval(this.timer);
+      }
+
+    }
+  );
+}
 /* ---------- WORKER HOME ---------- */
 function pgWorkerHome(){
   const u=state.user, ym=periodOf(todayStr());
@@ -43,47 +101,356 @@ function pgWorkerHome(){
   const myHaz=db.hazards.filter(h=>h.reporterId===u.id&&["open","in_progress","reopened"].includes(h.status));
   const siteCodeV=site?siteCode(site.id,todayStr()):"----";
 
-  const checkCard = !ag ? `<div class="card mb"><div class="empty">
-    <div class="eic">${ic("doc")}</div><b>${pendAg?t("agreementPending"):t("noAgreement")}</b>
-    <p class="small muted">${pendAg?`<a href="#/agreements">${t("agreements")} →</a>`:t("regHint")}</p></div></div>` : `
-  <div class="card mb">
-    <h3>${ic("clock")} ${t("attendanceToday")} <span class="muted small" style="font-weight:500">${site?esc(L(site.name)):""}</span></h3>
-    ${(todayAtt&&todayAtt.checkIn)?
-      (todayAtt.checkOut?
-        `<div class="spread"><span class="b">${t("present")} ✓</span>
-          <span class="muted">${t("checkinT")} ${fmtTime(todayAtt.checkIn)} · ${t("checkoutT")} ${fmtTime(todayAtt.checkOut)}</span>
-          <span class="badge ok">${t("hoursToday")}: ${digitLocal(todayAtt.hours.toFixed(1))}</span></div>` :
-        `<div class="spread"><div><span class="badge ok">${t("checkedInAt")} ${fmtTime(todayAtt.checkIn)}</span>
-          <span class="muted small" style="margin-left:8px">${t("notCheckedOut")}</span></div>
-          <div class="row" style="gap:6px">
-            <input class="fl" id="attBreak" type="number" min="0" max="180" value="30" style="width:92px;padding:6px 8px" title="${t("breakMins")}" placeholder="${t("breakMins")}">
-            <button class="btn accent sm" onclick="workerCheck(false)">${t("checkOut")}</button>
-          </div></div>`)
-      :`<div class="grid g2">
-        <div><label class="fl">${t("siteCode")} <span class="tiny muted">(${t("simLabel")}: QR)</span></label>
-          <input class="fl" id="attCode" inputmode="numeric" placeholder="0000">
-          <button class="btn primary mt-s" onclick="workerCheck(true)">${t("checkIn")}</button></div>
-        <div class="muted small" style="align-self:end">
-          <p>${t("siteCodeHint")}</p>
-          <button class="link-btn small" onclick="revealCode('${siteCodeV}')">${t("showSiteCode")}</button>
-        </div></div>`}
-  </div>`;
+  /* ---------- Worker Overview ---------- */
 
-  return `<div class="grid g4 mb">${kpi("ok","check",digitLocal(calc.days),t("myDays"))}
-    ${kpi("brand","clock",digitLocal(calc.hours.toFixed(0)),t("myHours"))}
-    ${kpi("info","clock",digitLocal(calc.otHours.toFixed(0)),t("myOT"))}
-    ${kpi("purple","money",money(calc.total),t("runningWage"))}</div>
-  ${checkCard}
-  ${(pendAg||pendOT||unAck||openDisc)?`<div class="card mb" style="border-left:4px solid var(--accent)">
-    <h3>${ic("flag")} ${t("pendingItems")}</h3>
-    <ul class="small" style="margin-left:18px;line-height:2">
-    ${pendAg?`<li><a href="#/agreements">${t("agreementPending")}</a></li>`:""}
-    ${pendOT?`<li>${t("otPending",{n:digitLocal(pendOT)})} — <a href="#/overtime">${t("view")}</a></li>`:""}
-    ${unAck?`<li><a href="#/wages">${t("ackBtn")} — ${digitLocal(unAck)}</a></li>`:""}
-    ${openDisc?`<li><a href="#/wages" style="color:var(--danger);font-weight:700">${t("discDetected")} (${digitLocal(openDisc)})</a></li>`:""}
-    </ul></div>`:""}
-  <div class="grid g2">
-    <div class="card"><h3>${ic("chart")} ${t("days14")}</h3>${chBar(last14,{label:t("days14"),skipZero:true})}</div>
+  const tr = (bn, en) =>
+    state.lang === "bn" ? bn : en;
+
+  const a = todayAtt;
+  const started = !!a?.checkIn;
+  const done = started && !!a.checkOut;
+
+  const agreements = db.agreements.filter(
+    x => x.workerId === u.id &&
+         x.status === "pending"
+  ).length;
+
+  const tasks = [
+
+    [
+      openDisc,
+      "wages",
+      t("discDetected"),
+      "red"
+    ],
+
+    [
+      agreements,
+      "agreements",
+      t("agreementPending"),
+      "blue"
+    ],
+
+    [
+      pendOT,
+      "overtime",
+      tr(
+        "ওভারটাইম অনুমোদনের অপেক্ষায়",
+        "Overtime awaiting approval"
+      ),
+      "gold"
+    ],
+
+    [
+      unAck,
+      "wages",
+      t("ackBtn"),
+      "green"
+    ]
+
+  ].filter(([count]) => count > 0);
+
+  const duration = minutes => digitLocal(
+    Math.floor(minutes / 60) + "h " +
+    String(minutes % 60).padStart(2, "0") + "m"
+  );
+
+  const saved = done && Number.isFinite(a.hours)
+    ? duration(Math.round(a.hours * 60))
+    : "—";
+
+  /* ---------- Attendance Controls ---------- */
+
+  const controls = !ag ? "" : !started ? `
+
+    <label for="attCode">
+      ${t("siteCode")}
+    </label>
+
+    <div class="wh-row">
+
+      <input
+        class="fl"
+        id="attCode"
+        inputmode="numeric"
+        placeholder="0000"
+      >
+
+      <button
+        class="btn primary"
+        onclick="workerCheck(true)">
+        ${t("checkIn")}
+      </button>
+
+    </div>
+
+    <small class="muted">
+      ${t("siteCodeHint")}
+    </small>
+
+    <button
+      class="link-btn small"
+      onclick="revealCode('${siteCodeV}')">
+      ${t("showSiteCode")}
+    </button>
+
+  ` : done ? "" : `
+
+    <label for="attBreak">
+      ${t("breakMins")}
+    </label>
+
+    <div class="wh-row">
+
+      <input
+        class="fl"
+        id="attBreak"
+        type="number"
+        min="0"
+        max="180"
+        value="30"
+      >
+
+      <button
+        class="btn accent"
+        onclick="workerCheck(false)">
+        ${t("checkOut")}
+      </button>
+
+    </div>
+
+  `;
+
+  return `
+
+  <!-- Existing KPI Cards -->
+
+  <div class="grid g4 mb">
+
+    ${kpi(
+      "ok",
+      "check",
+      digitLocal(calc.days),
+      t("myDays")
+    )}
+
+    ${kpi(
+      "brand",
+      "clock",
+      digitLocal(calc.hours.toFixed(0)),
+      t("myHours")
+    )}
+
+    ${kpi(
+      "info",
+      "clock",
+      digitLocal(calc.otHours.toFixed(0)),
+      t("myOT")
+    )}
+
+    ${kpi(
+      "purple",
+      "money",
+      money(calc.total),
+      t("runningWage")
+    )}
+
+  </div>
+
+  <div class="wh-overview mb">
+
+    <!-- Today's Attendance -->
+
+    <section class="card">
+
+      <div class="spread">
+
+        <h3>
+          ${ic("clock")}
+          ${t("attendanceToday")}
+        </h3>
+
+        <a href="#/attendance">
+          ${tr("হাজিরার ইতিহাস", "History")} →
+        </a>
+
+      </div>
+
+      ${!ag ? `
+
+        <div class="empty">
+
+          <div class="eic">
+            ${ic("doc")}
+          </div>
+
+          <b>
+            ${pendAg
+              ? t("agreementPending")
+              : t("noAgreement")}
+          </b>
+
+          <p class="small muted">
+            ${pendAg
+              ? `<a href="#/agreements">
+                   ${t("agreements")} →
+                 </a>`
+              : t("regHint")}
+          </p>
+
+        </div>
+
+      ` : `
+
+        <div class="wh-shift">
+
+          <div
+            class="wh-dial"
+            style="--arc:${done ? 360 : 0}deg">
+
+            ${started && !done ? `
+
+              <ws-shift-time
+                start="${esc(a.checkIn)}"
+                day="${todayStr()}">
+              </ws-shift-time>
+
+            ` : saved}
+
+          </div>
+
+          <div>
+
+            <b>
+              ${done
+                ? tr("শিফট শেষ", "Shift Complete")
+                : started
+                ? tr("শিফট চলছে", "On Shift")
+                : tr("চেক-ইন বাকি", "Ready to Check In")}
+            </b>
+
+            <div class="small muted">
+              ${site ? esc(L(site.name)) : ""}
+            </div>
+
+            <small>
+
+              ${done
+                ? tr(
+                    "বিরতি বাদে কাজের সময়",
+                    "Net working hours"
+                  )
+                : started
+                ? tr(
+                    "বিরতিসহ অতিবাহিত সময়",
+                    "Elapsed time including breaks"
+                  )
+                : ""}
+
+            </small>
+
+          </div>
+
+        </div>
+
+        <!-- Attendance Timeline -->
+
+        <div class="wh-track">
+
+          <span>
+
+            ${t("checkinT")}
+
+            <b>
+              ${started
+                ? fmtTime(a.checkIn)
+                : "—"}
+            </b>
+
+          </span>
+
+          <span>
+
+            ${t("checkoutT")}
+
+            <b>
+              ${done
+                ? fmtTime(a.checkOut)
+                : "—"}
+            </b>
+
+          </span>
+
+        </div>
+
+        ${controls}
+
+      `}
+
+    </section>
+
+    <!-- Action Center -->
+
+    <section class="card">
+
+      <div class="spread">
+
+        <h3>
+          ${ic("flag")}
+          ${tr("করণীয়", "Action Center")}
+        </h3>
+
+        <span class="badge gray">
+
+          ${digitLocal(tasks.length)}
+          ${tr("টি বিভাগ", "categories")}
+
+        </span>
+
+      </div>
+
+      ${tasks.length ? tasks.map(
+        ([count, path, label, color]) => `
+
+          <a
+            class="wh-task ${color}"
+            href="#/${path}">
+
+            <strong>
+              ${digitLocal(count)}
+            </strong>
+
+            <span>
+              ${esc(label)}
+            </span>
+
+            <span style="flex:0;font-size:20px">
+              →
+            </span>
+
+          </a>
+
+        `
+      ).join("") : `
+
+        <div class="wh-clear">
+
+          ✓ ${tr(
+            "সব কাজ সম্পন্ন হয়েছে",
+            "You're all caught up!"
+          )}
+
+        </div>
+
+      `}
+
+    </section>
+
+  </div>
+
+<div class="worker-dashboard-content">
+  <ws-worker-month></ws-worker-month>
+
     <div class="card"><h3>${ic("warn")} ${t("hazards")} — ${t("mine")}</h3>
       ${myHaz.length?myHaz.map(h=>hazardRow(h)).join(""):`<div class="empty"><div class="eic">${ic("shield")}</div><b>${t("noHazards")}</b></div>`}
     </div>

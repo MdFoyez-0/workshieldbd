@@ -2,46 +2,654 @@
 /* ============================================================
    WorkShield BD — EMPLOYER pages (+ shared org-wide views)
    ============================================================ */
+/* =========================================
+   EMPLOYER WEEKLY ATTENDANCE
+========================================= */
 
-/* ---------- employer home ---------- */
-function pgEmployerHome(){
-  const u=state.user, sites=orgSites(u.orgId), ym=periodOf(todayStr());
-  const workers=db.users.filter(w=>w.role==="worker"&&w.siteId&&sites.some(s=>s.id===w.siteId));
-  const siteIds=sites.map(s=>s.id);
-  const todays=db.attendance.filter(a=>a.date===todayStr()&&siteIds.includes(a.siteId));
-  const pendAtt=db.attendance.filter(a=>siteIds.includes(a.siteId)&&a.status==="pending").length;
-  const pendOT=db.ot.filter(o=>workers.some(w=>w.id===o.workerId)&&o.status==="pending").length;
-  const pendAg=db.agreements.filter(a=>a.status==="pending"&&workers.some(w=>w.id===a.workerId)).length;
-  const openHaz=db.hazards.filter(h=>siteIds.includes(h.siteId)&&["open","in_progress","reopened"].includes(h.status));
-  const openComp=db.complaints.filter(c=>siteIds.includes(c.siteId)&&!c.confidential&&["submitted","in_review","reopened"].includes(c.status));
-  let payrollEst=0; workers.forEach(w=>{ payrollEst+=calcWage(w.id,ym).total });
-  const attToday=workers.map(w=>{
-    const rec=db.attendance.find(a=>a.workerId===w.id&&a.date===todayStr());
-    return {label:L(w.name).split(" ")[0],value:rec?(rec.hours||0.5):0,color:rec?"#0e7490":"#e2e8f0",disp:rec?t(rec.late?"late":"present").slice(0,4):"—"} });
-  return `<div class="grid g4 mb">
-    ${kpi("brand","users",digitLocal(workers.length),t("myWorkers"))}
-    ${kpi("ok","check",digitLocal(todays.length),t("presentToday"))}
-    ${kpi("warn","flag",digitLocal(pendAtt+pendOT+pendAg),t("pendingApprovals"))}
-    ${kpi("purple","money",money(payrollEst),t("payrollEst"))}</div>
-  <div class="grid g2 mb">
-    <div class="card"><h3>${ic("chart")} ${t("attendanceToday")} (${t("hours")})</h3>${chBar(attToday,{label:t("attendanceToday"),skipZero:true})}</div>
-    <div class="card"><h3>${ic("warn")} ${t("hazardsByPrio")}</h3>${hazPrioDonut(siteIds)}</div>
-  </div>
-  <div class="grid g2">
-    <div class="card"><h3>${ic("flag")} ${t("pendingApprovals")}</h3>
-      <ul class="small" style="margin-left:18px;line-height:2.2">
-      ${pendAtt?`<li><a href="#/approvals">${t("attApproveTitle")}</a> — ${digitLocal(pendAtt)}</li>`:""}
-      ${pendOT?`<li><a href="#/approvals">${t("otApproveTitle")}</a> — ${digitLocal(pendOT)}</li>`:""}
-      ${pendAg?`<li><a href="#/approvals">${t("agreements")}</a> — ${digitLocal(pendAg)}</li>`:""}
-      ${!pendAtt&&!pendOT&&!pendAg?`<li class="muted">${t("noPending")}</li>`:""}
-      </ul></div>
-    <div class="card"><h3>${ic("chat")} ${t("complaintsOpen")} <span class="badge warn">${digitLocal(openComp.length)}</span></h3>
-      ${openComp.length?openComp.slice(0,3).map(complaintRow).join("")+`<div class="row" style="justify-content:flex-end"><a class="btn ghost sm" href="#/complaints">${t("viewAll")}</a></div>`
-      :`<p class="muted small">${t("noPending")}</p>`}
-      ${openHaz.length?`<hr class="soft"><b class="small">${t("openHazards")}</b><p class="small muted">${digitLocal(openHaz.length)} — <a href="#/hazards">${t("view")}</a></p>`:""}
+function employerWeeklyChart() {
+
+  const u = state.user;
+
+  const bn = state.lang === "bn";
+
+  const sites = u.orgId
+    ? orgSites(u.orgId)
+    : [];
+
+  const siteIds = new Set(
+    sites.map(s => s.id)
+  );
+
+  const records = db.attendance.filter(a =>
+    siteIds.has(a.siteId) &&
+    a.workerId &&
+    a.checkIn &&
+    a.status !== "rejected"
+  );
+
+  const days = [];
+
+  for (let i = 6; i >= 0; i--) {
+
+    const date = new Date();
+
+    date.setDate(date.getDate() - i);
+
+    const ds = dStr(date);
+
+    const present = new Set(
+      records
+        .filter(a => a.date === ds)
+        .map(a => a.workerId)
+    ).size;
+
+    days.push({
+
+      label: date.toLocaleDateString(
+        bn ? "bn-BD" : "en-US",
+        { weekday: "short" }
+      ),
+
+      date: ds,
+
+      count: present,
+
+      today: i === 0
+
+    });
+
+  }
+
+  const max = Math.max(
+    ...days.map(d => d.count),
+    1
+  );
+
+  const total = days.reduce(
+    (sum, d) => sum + d.count,
+    0
+  );
+
+  const average = (total / 7).toFixed(1);
+
+  return `
+
+    <div class="emp-weekly">
+
+      <div class="emp-chart-header">
+
+        <div>
+
+          <h3>
+            ${bn
+              ? "সাপ্তাহিক উপস্থিতি"
+              : "Weekly Attendance"}
+          </h3>
+
+          <p>
+            ${bn
+              ? "গত ৭ দিনের উপস্থিতির তথ্য"
+              : "Attendance over the last 7 days"}
+          </p>
+
+        </div>
+
+        <span class="emp-period">
+
+          ${bn ? "৭ দিন" : "7 Days"}
+
+        </span>
+
+      </div>
+
+      <div class="emp-chart-summary">
+
+        <div>
+
+          <strong>
+            ${digitLocal(days[6].count)}
+          </strong>
+
+          <span>
+            ${bn ? "আজ উপস্থিত" : "Present Today"}
+          </span>
+
+        </div>
+
+        <div>
+
+          <strong>
+            ${digitLocal(average)}
+          </strong>
+
+          <span>
+            ${bn ? "দৈনিক গড়" : "Daily Average"}
+          </span>
+
+        </div>
+
+        <div>
+
+          <strong>
+            ${digitLocal(sites.length)}
+          </strong>
+
+          <span>
+            ${bn ? "কর্মস্থল" : "Worksites"}
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="emp-bars">
+
+        ${days.map(d => `
+
+          <div
+            class="emp-bar-column"
+            title="${d.date} — ${digitLocal(d.count)}">
+
+            <span class="emp-bar-value">
+              ${digitLocal(d.count)}
+            </span>
+
+            <div class="emp-bar-track">
+
+              <div
+                class="emp-bar-fill ${d.today ? "today" : ""}"
+                style="height:${d.count / max * 100}%">
+              </div>
+
+            </div>
+
+            <span class="emp-bar-label">
+              ${d.label}
+            </span>
+
+          </div>
+
+        `).join("")}
+
+      </div>
+
+      <div class="emp-chart-footer">
+
+        <span>
+          ${bn
+            ? "চেক-ইন করা কর্মী"
+            : "Workers checked in"}
+        </span>
+
+        <a href="#/analytics">
+
+          ${bn
+            ? "বিস্তারিত দেখুন"
+            : "View Analytics"} →
+
+        </a>
+
+      </div>
+
     </div>
-  </div>`;
+
+  `;
+
 }
+function pgEmployerHome(){
+
+  const u = state.user;
+  const sites = u.orgId ? orgSites(u.orgId) : [];
+  const ym = periodOf(todayStr());
+
+  const bn = state.lang === "bn";
+  const tr = (b,e) => bn ? b : e;
+
+  const siteIds = sites.map(s => s.id);
+
+  const workers = db.users.filter(w =>
+    w.role === "worker" &&
+    w.siteId &&
+    siteIds.includes(w.siteId)
+  );
+
+  const workerIds = new Set(
+    workers.map(w => w.id)
+  );
+
+  const present = new Set(
+    db.attendance.filter(a =>
+      a.date === todayStr() &&
+      siteIds.includes(a.siteId) &&
+      a.workerId &&
+      a.checkIn &&
+      a.status !== "rejected"
+    ).map(a => a.workerId)
+  ).size;
+
+  const pendAtt = db.attendance.filter(a =>
+    siteIds.includes(a.siteId) &&
+    a.status === "pending"
+  ).length;
+
+  const pendOT = db.ot.filter(o =>
+    workerIds.has(o.workerId) &&
+    o.status === "pending"
+  ).length;
+
+  const pendAg = db.agreements.filter(a =>
+    workerIds.has(a.workerId) &&
+    a.status === "pending"
+  ).length;
+
+  const pending = pendAtt + pendOT + pendAg;
+
+  const openHaz = db.hazards.filter(h =>
+    siteIds.includes(h.siteId) &&
+    ["open","in_progress","reopened"].includes(h.status)
+  );
+
+  const openComp = db.complaints.filter(c =>
+    siteIds.includes(c.siteId) &&
+    !c.confidential &&
+    ["submitted","in_review","reopened"].includes(c.status)
+  );
+
+  /* Monthly Payroll */
+
+  let payrollEst = 0;
+  let basePay = 0;
+  let overtimePay = 0;
+
+  workers.forEach(w => {
+
+    const wage = calcWage(w.id, ym);
+
+    payrollEst += Number(wage.total) || 0;
+    basePay += Number(wage.base) || 0;
+    overtimePay += Number(wage.otPay) || 0;
+
+  });
+
+  const wageSum = basePay + overtimePay;
+
+  const basePercent = wageSum > 0
+    ? Math.round(basePay / wageSum * 100)
+    : 0;
+
+  const otPercent = wageSum > 0
+    ? 100 - basePercent
+    : 0;
+
+  /* Approval Center */
+
+  const actions = [
+
+    {
+      label: t("attApproveTitle"),
+      count: pendAtt,
+      color: "teal",
+      icon: "clock"
+    },
+
+    {
+      label: t("otApproveTitle"),
+      count: pendOT,
+      color: "amber",
+      icon: "flag"
+    },
+
+    {
+      label: t("agreements"),
+      count: pendAg,
+      color: "blue",
+      icon: "doc"
+    }
+
+  ];
+
+  return `
+
+  <div class="emp-home">
+
+    <!-- Quick Actions -->
+
+    <div class="emp-welcome">
+
+      <div>
+
+        <h2>
+          ${tr("স্বাগতম", "Welcome")},
+          ${esc(L(u.name))}
+        </h2>
+
+        <p>
+          ${tr(
+            "আপনার কর্মীদের আজকের কার্যক্রমের সারসংক্ষেপ",
+            "Here's your workforce overview for today."
+          )}
+        </p>
+
+      </div>
+
+      <div class="emp-quick">
+
+        <a href="#/workers">
+          ${ic16("users")}
+          ${tr("কর্মী ব্যবস্থাপনা", "Manage Workers")}
+        </a>
+
+        <a href="#/approvals">
+          ${ic16("check")}
+          ${tr("অনুমোদন", "Approvals")}
+        </a>
+
+        <a href="#/payroll" class="emp-primary">
+          ${ic16("money")}
+          ${tr("বেতন ব্যবস্থাপনা", "Payroll")}
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- KPI Cards -->
+
+    <div class="grid g4 mb">
+
+      ${kpi(
+        "brand",
+        "users",
+        digitLocal(workers.length),
+        t("myWorkers")
+      )}
+
+      ${kpi(
+        "ok",
+        "check",
+        digitLocal(present),
+        t("presentToday")
+      )}
+
+      ${kpi(
+        "warn",
+        "flag",
+        digitLocal(pending),
+        t("pendingApprovals")
+      )}
+
+      ${kpi(
+        "purple",
+        "money",
+        money(payrollEst),
+        t("payrollEst")
+      )}
+
+    </div>
+
+    <!-- Attendance and Safety -->
+
+    <div class="emp-layout">
+
+      <div class="card">
+
+        ${employerWeeklyChart()}
+
+      </div>
+
+      <div class="card emp-safety">
+
+        <div class="emp-section-head">
+
+          <h3>
+            ${ic("warn")}
+            ${t("hazardsByPrio")}
+          </h3>
+
+          <a href="#/hazards">
+            ${t("viewAll")} →
+          </a>
+
+        </div>
+
+        <div class="emp-donut">
+
+          ${hazPrioDonut(siteIds)}
+
+        </div>
+
+        <a href="#/hazards" class="emp-hazard-alert">
+
+          <span>
+            ${t("openHazards")}
+          </span>
+
+          <strong>
+            ${digitLocal(openHaz.length)}
+          </strong>
+
+        </a>
+
+      </div>
+
+    </div>
+
+    <!-- Payroll and Approval Center -->
+
+    <div class="emp-layout">
+
+      <section class="card">
+
+        <div class="emp-section-head">
+
+          <h3>
+            ${ic("money")}
+            ${tr("বেতন বিশ্লেষণ", "Payroll Breakdown")}
+          </h3>
+
+          <a href="#/payroll">
+            ${t("viewAll")} →
+          </a>
+
+        </div>
+
+        <div class="emp-pay-total">
+
+          <span>
+            ${tr(
+              "চলতি মাসের আনুমানিক বেতন",
+              "Estimated Monthly Payroll"
+            )}
+          </span>
+
+          <strong>
+            ${money(payrollEst)}
+          </strong>
+
+          <small>
+            ${digitLocal(workers.length)}
+            ${tr("জন কর্মী", "workers")}
+          </small>
+
+        </div>
+
+        <div class="emp-pay-bar">
+
+          <div
+            class="emp-base"
+            style="width:${basePercent}%">
+          </div>
+
+          <div
+            class="emp-ot"
+            style="width:${otPercent}%">
+          </div>
+
+        </div>
+
+        <div class="emp-pay-row">
+
+          <div>
+
+            <span class="emp-color base"></span>
+
+            ${tr("মূল বেতন", "Base Salary")}
+
+          </div>
+
+          <strong>
+
+            ${money(basePay)}
+
+            <small>
+              (${digitLocal(basePercent)}%)
+            </small>
+
+          </strong>
+
+        </div>
+
+        <div class="emp-pay-row">
+
+          <div>
+
+            <span class="emp-color ot"></span>
+
+            ${tr("ওভারটাইম", "Overtime Pay")}
+
+          </div>
+
+          <strong>
+
+            ${money(overtimePay)}
+
+            <small>
+              (${digitLocal(otPercent)}%)
+            </small>
+
+          </strong>
+
+        </div>
+
+      </section>
+
+      <!-- Approval Center -->
+
+      <section class="card">
+
+        <div class="emp-section-head">
+
+          <h3>
+            ${ic("flag")}
+            ${tr("অনুমোদন কেন্দ্র", "Approval Center")}
+          </h3>
+
+          <span class="badge warn">
+            ${digitLocal(pending)}
+          </span>
+
+        </div>
+
+        ${actions.map(item => `
+
+          <a
+            href="#/approvals"
+            class="emp-action ${item.color}">
+
+            <div class="emp-action-icon">
+
+              ${ic(item.icon)}
+
+            </div>
+
+            <div class="emp-action-text">
+
+              <b>${item.label}</b>
+
+              <small>
+
+                ${item.count
+                  ? tr("অনুমোদনের অপেক্ষায়", "Awaiting approval")
+                  : tr("কোনো অনুরোধ নেই", "No pending requests")}
+
+              </small>
+
+            </div>
+
+            <strong>
+              ${digitLocal(item.count)}
+            </strong>
+
+            ${ic16("arrowR")}
+
+          </a>
+
+        `).join("")}
+
+      </section>
+
+    </div>
+
+    <!-- Complaints -->
+
+    <section class="card emp-complaints">
+
+      <div class="emp-section-head">
+
+        <h3>
+
+          ${ic("chat")}
+
+          ${t("complaintsOpen")}
+
+          <span class="badge warn">
+
+            ${digitLocal(openComp.length)}
+
+          </span>
+
+        </h3>
+
+        <a href="#/complaints">
+
+          ${t("viewAll")} →
+
+        </a>
+
+      </div>
+
+      ${openComp.length ? `
+
+        <div class="emp-complaint-grid">
+
+          ${openComp
+            .slice(0,3)
+            .map(complaintRow)
+            .join("")}
+
+        </div>
+
+      ` : `
+
+        <div class="emp-clear">
+
+          ✓ ${tr(
+            "কোনো চলমান অভিযোগ নেই",
+            "No open complaints"
+          )}
+
+        </div>
+
+      `}
+
+    </section>
+
+  </div>
+
+  `;
+
+}
+
 function hazPrioDonut(siteIds){
   const hs=db.hazards.filter(h=>siteIds.includes(h.siteId));
   const cnt=p=>hs.filter(h=>h.priority===p).length;
