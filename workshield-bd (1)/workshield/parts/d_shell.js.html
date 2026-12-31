@@ -1416,11 +1416,41 @@ function wsAuthLayout(content,role=""){
 
 // Preserve form entries in memory only while switching languages or roles.
 function wsAuthLanguage(){
-  const role=$(".wsa").dataset.register;
-  state.lang=state.lang==="bn"?"en":"bn";
-  localStorage.setItem(LANG_KEY,state.lang);
-  if(role) showRegister(role);
-  else renderLogin("",true);
+
+  const role = $(".wsa").dataset.register;
+
+  const adminOpen =
+    !!document.querySelector(".admin-login-panel");
+
+  const adminEmail =
+    document.getElementById("adminEmail")?.value || "";
+
+  state.lang = state.lang === "bn"
+    ? "en"
+    : "bn";
+
+  localStorage.setItem(LANG_KEY, state.lang);
+
+  if (adminOpen) {
+
+    showAdminLogin();
+
+    document.getElementById("adminEmail").value =
+      adminEmail;
+
+    return;
+  }
+
+  if (role) {
+
+    showRegister(role);
+
+  } else {
+
+    renderLogin("", true);
+
+  }
+
 }
 function wsAuthValues(){
   return Array.from(document.querySelectorAll(".wsa input,.wsa select"),el=>[el.id,el.value]);
@@ -1465,9 +1495,259 @@ function renderLogin(msg="",keepPassword=false){
       ${wsField("liPw","password","password","current-password")}
       <button type="submit" class="action primary">${t("login")} ${ic16("arrowR")}</button>
     </form>
-    <p class="switch">${t("noAccount")} <button type="button" class="link" onclick="showRegister('worker')">${t("register")}</button></p>`);
+    <p class="switch">
+
+  ${t("noAccount")}
+
+  <button
+    type="button"
+    class="link"
+    onclick="showRegister('worker')">
+
+    ${t("register")}
+
+  </button>
+
+</p>
+
+<!-- Administrator Access -->
+
+<div class="admin-access">
+
+  <button
+    type="button"
+    class="admin-access-btn"
+    onclick="showAdminLogin()">
+
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+
+      <rect
+        x="5"
+        y="11"
+        width="14"
+        height="10"
+        rx="2"/>
+
+      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+
+      <path d="M12 15v2"/>
+
+    </svg>
+
+    ${state.lang === "bn"
+      ? "অ্যাডমিন লগইন"
+      : "Administrator Login"}
+
+  </button>
+
+</div>
+
+`);
   wsRestoreValues(previous);
 }
+
+/* ==========================================
+   WorkShield BD — Administrator Portal
+========================================== */
+
+function showAdminLogin() {
+
+  const bn = state.lang === "bn";
+
+  const tr = (b, e) => bn ? b : e;
+
+  wsAuthLayout(`
+
+    <div class="admin-login-panel">
+
+      <!-- Admin Shield -->
+
+      <div class="admin-shield">
+
+        <svg
+          width="34"
+          height="34"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+
+          <path
+            d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+
+          <path d="M9 12l2 2 4-4"/>
+
+        </svg>
+
+      </div>
+
+      <!-- Portal Label -->
+
+      <div class="admin-portal-label">
+
+        WORKSHIELD BD
+
+      </div>
+
+      <!-- Title -->
+
+      <h2 class="admin-title">
+
+        ${tr(
+          "অ্যাডমিন লগইন",
+          "Administrator Access"
+        )}
+
+      </h2>
+
+      <p class="admin-description">
+
+        ${tr(
+          "শুধুমাত্র অনুমোদিত প্রশাসকদের জন্য",
+          "Restricted to authorized administrators."
+        )}
+
+      </p>
+
+      <!-- Admin Login Form -->
+
+      <form
+        id="adminLoginForm"
+        onsubmit="event.preventDefault()">
+
+        <!-- Email -->
+
+        <label for="adminEmail">
+
+          ${tr(
+            "অফিশিয়াল ইমেইল",
+            "Official Email Address"
+          )}
+
+        </label>
+
+        <input
+          id="adminEmail"
+          type="email"
+          placeholder="admin@example.com"
+          autocomplete="off"
+        >
+
+        <!-- Password -->
+
+        <label for="adminPassword">
+
+          ${tr(
+            "পাসওয়ার্ড",
+            "Password"
+          )}
+
+        </label>
+
+        <div class="admin-password-wrap">
+
+          <input
+            id="adminPassword"
+            type="password"
+            placeholder="••••••••"
+            autocomplete="off"
+          >
+
+          <button
+            type="button"
+            class="admin-password-toggle"
+            onclick="toggleAdminPassword()">
+
+            ${tr("দেখুন", "Show")}
+
+          </button>
+
+        </div>
+
+        <!-- Sign In -->
+
+        <button
+          type="submit"
+          class="admin-login-btn"
+          disabled>
+
+          ${tr(
+            "অ্যাডমিন লগইন",
+            "Sign In"
+          )}
+
+          ${ic16("arrowR")}
+
+        </button>
+
+      </form>
+
+      <!-- Development Status -->
+
+      <div class="admin-dev-note">
+
+        ${tr(
+          "অ্যাডমিন লগইন এখনো চালু হয়নি।",
+          "Administrator sign-in is not enabled yet."
+        )}
+
+      </div>
+
+      <!-- Back Button -->
+
+      <button
+        type="button"
+        class="admin-back-btn"
+        onclick="renderLogin()">
+
+        ← ${tr(
+          "সাধারণ লগইনে ফিরে যান",
+          "Back to User Login"
+        )}
+
+      </button>
+
+    </div>
+
+  `);
+
+}
+
+
+/* ---------- Admin Password Toggle ---------- */
+
+function toggleAdminPassword() {
+
+  const input =
+    document.getElementById("adminPassword");
+
+  const button =
+    document.querySelector(".admin-password-toggle");
+
+  if (!input || !button) return;
+
+  const hidden = input.type === "password";
+
+  input.type = hidden ? "text" : "password";
+
+  button.textContent = hidden
+
+    ? (state.lang === "bn" ? "লুকান" : "Hide")
+
+    : (state.lang === "bn" ? "দেখুন" : "Show");
+
+}
+
 async function doGoogleLogin(){
   if(!window.WS_CLOUD||!window.WS_CLOUD.isAvailable()){
     console.warn("WorkShield Google sign-in",window.WS_CLOUD?"Cloud client unavailable":"WS_CLOUD missing. Check firebase_client.js and its module imports.");

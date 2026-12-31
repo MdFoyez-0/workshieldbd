@@ -3139,6 +3139,275 @@ ws-shift-time {
         font-size: 15px;
     }
 }
+/* ==========================================
+   ADMINISTRATOR LOGIN PORTAL
+========================================== */
+
+/* Administrator access link */
+
+.admin-access {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.wsa .admin-access-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: #64748b;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: .2s ease;
+}
+
+.wsa .admin-access-btn:hover {
+    background: #f1f5f9;
+    color: #0e7490;
+}
+
+.admin-access-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+}
+
+
+/* Admin login panel */
+
+.admin-login-panel {
+    width: 100%;
+    animation: adminFade .3s ease;
+}
+
+@keyframes adminFade {
+
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* Shield icon */
+
+.admin-shield {
+    width: 70px;
+    height: 70px;
+    display: grid;
+    place-items: center;
+    border-radius: 20px;
+    margin-bottom: 22px;
+    color: #6ee7b7;
+
+    background: linear-gradient(
+        135deg,
+        #0f172a,
+        #134e4a
+    );
+
+    box-shadow:
+        0 8px 20px rgba(15,23,42,.12);
+}
+
+.admin-shield svg {
+    width: 35px !important;
+    height: 35px !important;
+}
+
+
+/* Portal heading */
+
+.admin-portal-label {
+    color: #047857;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.wsa .admin-title {
+    font-size: 32px;
+    font-weight: 750;
+    line-height: 1.3;
+    color: #0f172a;
+    margin: 0 0 12px;
+}
+
+.admin-description {
+    margin: 0 0 28px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+
+/* Form fields */
+
+.wsa .admin-login-panel label {
+    display: block;
+    margin: 18px 0 8px;
+    font-size: 14px;
+    font-weight: 650;
+    color: #1e293b;
+}
+
+.wsa .admin-login-panel input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    background: #fff;
+    border: 1px solid #dbe3ec;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #0f172a;
+    box-sizing: border-box;
+    transition: .2s ease;
+}
+
+.wsa .admin-login-panel input:focus {
+    border-color: #059669;
+    outline: none;
+    box-shadow:
+        0 0 0 4px rgba(5,150,105,.10);
+}
+
+
+/* Password visibility */
+
+.admin-password-wrap {
+    position: relative;
+}
+
+.wsa .admin-password-wrap input {
+    padding-right: 85px;
+}
+
+.wsa .admin-password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #047857;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+
+/* Admin login button */
+
+.wsa .admin-login-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 52px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 13px;
+    margin-top: 24px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.wsa .admin-login-btn:hover:not(:disabled) {
+    background: #134e4a;
+    transform: translateY(-2px);
+}
+
+.wsa .admin-login-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.admin-login-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+
+/* Development notice */
+
+.admin-dev-note {
+    margin-top: 16px;
+    padding: 12px;
+    color: #475569;
+    background: #f1f5f9;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: center;
+}
+
+
+/* Back to login */
+
+.wsa .admin-back-btn {
+    display: block;
+    margin: 22px auto 0;
+    border: none;
+    background: transparent;
+    color: #047857;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.wsa .admin-back-btn:hover {
+    text-decoration: underline;
+}
+
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+    .wsa .admin-title {
+        font-size: 26px;
+    }
+
+    .admin-shield {
+        width: 60px;
+        height: 60px;
+    }
+
+    .admin-description {
+        font-size: 14px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin-login-panel {
+        animation: none;
+    }
+
+}
 
 </style>
 <!--<script src="./dashboard-charts.js"></script> -->
@@ -5298,11 +5567,41 @@ function wsAuthLayout(content,role=""){
 
 // Preserve form entries in memory only while switching languages or roles.
 function wsAuthLanguage(){
-  const role=$(".wsa").dataset.register;
-  state.lang=state.lang==="bn"?"en":"bn";
-  localStorage.setItem(LANG_KEY,state.lang);
-  if(role) showRegister(role);
-  else renderLogin("",true);
+
+  const role = $(".wsa").dataset.register;
+
+  const adminOpen =
+    !!document.querySelector(".admin-login-panel");
+
+  const adminEmail =
+    document.getElementById("adminEmail")?.value || "";
+
+  state.lang = state.lang === "bn"
+    ? "en"
+    : "bn";
+
+  localStorage.setItem(LANG_KEY, state.lang);
+
+  if (adminOpen) {
+
+    showAdminLogin();
+
+    document.getElementById("adminEmail").value =
+      adminEmail;
+
+    return;
+  }
+
+  if (role) {
+
+    showRegister(role);
+
+  } else {
+
+    renderLogin("", true);
+
+  }
+
 }
 function wsAuthValues(){
   return Array.from(document.querySelectorAll(".wsa input,.wsa select"),el=>[el.id,el.value]);
@@ -5347,9 +5646,259 @@ function renderLogin(msg="",keepPassword=false){
       ${wsField("liPw","password","password","current-password")}
       <button type="submit" class="action primary">${t("login")} ${ic16("arrowR")}</button>
     </form>
-    <p class="switch">${t("noAccount")} <button type="button" class="link" onclick="showRegister('worker')">${t("register")}</button></p>`);
+    <p class="switch">
+
+  ${t("noAccount")}
+
+  <button
+    type="button"
+    class="link"
+    onclick="showRegister('worker')">
+
+    ${t("register")}
+
+  </button>
+
+</p>
+
+<!-- Administrator Access -->
+
+<div class="admin-access">
+
+  <button
+    type="button"
+    class="admin-access-btn"
+    onclick="showAdminLogin()">
+
+    <svg
+      width="17"
+      height="17"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+
+      <rect
+        x="5"
+        y="11"
+        width="14"
+        height="10"
+        rx="2"/>
+
+      <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+
+      <path d="M12 15v2"/>
+
+    </svg>
+
+    ${state.lang === "bn"
+      ? "অ্যাডমিন লগইন"
+      : "Administrator Login"}
+
+  </button>
+
+</div>
+
+`);
   wsRestoreValues(previous);
 }
+
+/* ==========================================
+   WorkShield BD — Administrator Portal
+========================================== */
+
+function showAdminLogin() {
+
+  const bn = state.lang === "bn";
+
+  const tr = (b, e) => bn ? b : e;
+
+  wsAuthLayout(`
+
+    <div class="admin-login-panel">
+
+      <!-- Admin Shield -->
+
+      <div class="admin-shield">
+
+        <svg
+          width="34"
+          height="34"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+
+          <path
+            d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+
+          <path d="M9 12l2 2 4-4"/>
+
+        </svg>
+
+      </div>
+
+      <!-- Portal Label -->
+
+      <div class="admin-portal-label">
+
+        WORKSHIELD BD
+
+      </div>
+
+      <!-- Title -->
+
+      <h2 class="admin-title">
+
+        ${tr(
+          "অ্যাডমিন লগইন",
+          "Administrator Access"
+        )}
+
+      </h2>
+
+      <p class="admin-description">
+
+        ${tr(
+          "শুধুমাত্র অনুমোদিত প্রশাসকদের জন্য",
+          "Restricted to authorized administrators."
+        )}
+
+      </p>
+
+      <!-- Admin Login Form -->
+
+      <form
+        id="adminLoginForm"
+        onsubmit="event.preventDefault()">
+
+        <!-- Email -->
+
+        <label for="adminEmail">
+
+          ${tr(
+            "অফিশিয়াল ইমেইল",
+            "Official Email Address"
+          )}
+
+        </label>
+
+        <input
+          id="adminEmail"
+          type="email"
+          placeholder="admin@example.com"
+          autocomplete="off"
+        >
+
+        <!-- Password -->
+
+        <label for="adminPassword">
+
+          ${tr(
+            "পাসওয়ার্ড",
+            "Password"
+          )}
+
+        </label>
+
+        <div class="admin-password-wrap">
+
+          <input
+            id="adminPassword"
+            type="password"
+            placeholder="••••••••"
+            autocomplete="off"
+          >
+
+          <button
+            type="button"
+            class="admin-password-toggle"
+            onclick="toggleAdminPassword()">
+
+            ${tr("দেখুন", "Show")}
+
+          </button>
+
+        </div>
+
+        <!-- Sign In -->
+
+        <button
+          type="submit"
+          class="admin-login-btn"
+          disabled>
+
+          ${tr(
+            "অ্যাডমিন লগইন",
+            "Sign In"
+          )}
+
+          ${ic16("arrowR")}
+
+        </button>
+
+      </form>
+
+      <!-- Development Status -->
+
+      <div class="admin-dev-note">
+
+        ${tr(
+          "অ্যাডমিন লগইন এখনো চালু হয়নি।",
+          "Administrator sign-in is not enabled yet."
+        )}
+
+      </div>
+
+      <!-- Back Button -->
+
+      <button
+        type="button"
+        class="admin-back-btn"
+        onclick="renderLogin()">
+
+        ← ${tr(
+          "সাধারণ লগইনে ফিরে যান",
+          "Back to User Login"
+        )}
+
+      </button>
+
+    </div>
+
+  `);
+
+}
+
+
+/* ---------- Admin Password Toggle ---------- */
+
+function toggleAdminPassword() {
+
+  const input =
+    document.getElementById("adminPassword");
+
+  const button =
+    document.querySelector(".admin-password-toggle");
+
+  if (!input || !button) return;
+
+  const hidden = input.type === "password";
+
+  input.type = hidden ? "text" : "password";
+
+  button.textContent = hidden
+
+    ? (state.lang === "bn" ? "লুকান" : "Hide")
+
+    : (state.lang === "bn" ? "দেখুন" : "Show");
+
+}
+
 async function doGoogleLogin(){
   if(!window.WS_CLOUD||!window.WS_CLOUD.isAvailable()){
     console.warn("WorkShield Google sign-in",window.WS_CLOUD?"Cloud client unavailable":"WS_CLOUD missing. Check firebase_client.js and its module imports.");
@@ -7636,38 +8185,115 @@ function inspToHazard(id){
 
 /* ---------- ADMIN ---------- */
 function pgAdminHome(){
-  const roleCnt=r=>db.users.filter(u=>u.role===r).length;
-  const openComp=db.complaints.filter(c=>["submitted","in_review","reopened"].includes(c.status));
-  const esc1=db.complaints.filter(c=>c.escalated).length;
-  const openHaz=db.hazards.filter(h=>["open","in_progress","reopened"].includes(h.status)).length;
-  return `<div class="grid g4 mb">
-    ${kpi("brand","users",digitLocal(db.users.length),t("users"))}
-    ${kpi("info","site",digitLocal(db.sites.length)+" / "+digitLocal(db.orgs.length),t("sites")+" / "+t("orgs"))}
-    ${kpi("danger","chat",digitLocal(openComp.length),t("complaintsOpen"))}
-    ${kpi("warn","flag",digitLocal(esc1),t("escalated"))}</div>
-  <div class="grid g2 mb">
-    <div class="card"><h3>${ic("users")} ${t("usersByRole")}</h3>
-      ${chDonut([{label:t("role_worker"),value:roleCnt("worker"),color:"#0e7490"},
-      {label:t("role_employer"),value:roleCnt("employer"),color:"#f59e0b"},
-      {label:t("role_officer"),value:roleCnt("officer"),color:"#7c3aed"},
-      {label:t("role_admin"),value:roleCnt("admin"),color:"#64748b"}],t("users"))}</div>
-    <div class="card">
-  <ws-insight role-key="admin"></ws-insight>
-</div>
-  <div class="grid g2">
-    <div class="card"><h3>${ic("doc")} ${t("activity")}</h3>
-      ${db.activity.slice(0,6).map(a=>{ const u=findU(a.actorId);
-        return `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)">
-        <span class="badge brand">${esc(u?L(u.name):"—")}</span><span class="muted">${esc(a.key)}</span>
-        <span class="tiny muted" style="margin-left:auto">${ago(a.at)}</span></div>`}).join("")}
-      <div class="row mt-s" style="justify-content:flex-end"><a class="btn ghost sm" href="#/activity">${t("viewAll")}</a></div></div>
-    <div class="card"><h3>${ic("shield")} ${t("sysHealth")}</h3>
-      <div class="small" style="line-height:2.1">
-      ${t("openHazards")}: <b>${digitLocal(openHaz)}</b> · ${t("escalated")}: <b style="color:var(--danger)">${digitLocal(esc1)}</b><br>
-      ${t("payments")}: <b>${digitLocal(db.payments.length)}</b> · ${t("inspections")}: <b>${digitLocal(db.inspections.length)}</b><br>
-      ${t("storageUse")}: <b>${state.cloudMode?"Firebase Firestore (Cloud Sync)":digitLocal(Math.round((JSON.stringify(db).length)/1024))+" KB (localStorage)"}</b><br>
-      ${t("records")}: ${digitLocal(db.attendance.length)} ${t("attendance")} · ${digitLocal(db.ot.length)} OT</div></div>
-  </div>`;
+  if(state.user?.role!=="admin") return "";
+  const bn=state.lang==="bn", tr=(b,e)=>bn?b:e, n=x=>digitLocal(String(x));
+  const users=db.users||[], logs=db.activity||[];
+  const complaints=(db.complaints||[]).filter(c=>["submitted","in_review","reopened"].includes(c.status));
+  const escalated=complaints.filter(c=>c.escalated).length;
+  const hazards=(db.hazards||[]).filter(h=>["open","reopened","in_progress"].includes(h.status));
+  const colors=["#0e7490","#08966e","#d99214","#51459a","#8293aa"];
+  const total=k=>(db[k]||[]).length;
+  const now=new Date();
+  function timestamp(v){
+    if(v==null||v==="")return NaN;
+    if(typeof v.toMillis==="function")return v.toMillis();
+    if(typeof v.seconds==="number")return v.seconds*1000;
+    return new Date(v).getTime();
+  }
+  const months=Array.from({length:6},(_,i)=>{
+    const date=new Date(now.getFullYear(),now.getMonth()-5+i,1);
+    return {date,count:0,label:date.toLocaleDateString(bn?"bn-BD":"en-GB",{month:"short"})};
+  });
+  let missing=0;
+  for(const u of users){
+    const ms=timestamp(u.createdAt);
+    if(!Number.isFinite(ms)||ms>now){missing++;continue}
+    const d=new Date(ms);
+    const m=months.find(v=>v.date.getMonth()===d.getMonth()&&v.date.getFullYear()===d.getFullYear());
+    if(m)m.count++;
+  }
+  const peak=Math.max(1,...months.map(m=>m.count));
+  const roles=["worker","employer","officer","admin"].map((key,i)=>({
+    label:t("role_"+key),count:users.filter(u=>u.role===key).length,color:colors[i]
+  }));
+  const other=users.length-roles.reduce((s,r)=>s+r.count,0);
+  if(other)roles.push({label:tr("অন্যান্য","Other"),count:other,color:colors[4]});
+  let angle=0;
+  const fill=roles.map(r=>{
+    const start=angle;
+    angle+=360*r.count/(users.length||1);
+    return r.color+" "+start+"deg "+angle+"deg";
+  }).join(",");
+  const stats=[
+    ["users",t("users"),users.length],["orgs",t("orgs"),total("orgs")],
+    ["complaints",t("complaintsOpen"),complaints.length],["hazards",t("openHazards"),hazards.length]
+  ];
+  const recent=[...logs].sort((a,b)=>(timestamp(b.at)||0)-(timestamp(a.at)||0)).slice(0,6);
+  const link=route=>`<a href="#/${route}">${t("viewAll")} →</a>`;
+  const row=(label,value)=>`<div class="ad-row"><span>${label}</span><b>${n(value)}</b></div>`;
+  return `<div class="ad-home">
+  <style>
+  .page:has(.ad-home){width:100%;max-width:1480px}
+  .ad-home{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);color:#102338;line-height:1.5}
+  .ad-home h2,.ad-home h3,.ad-home p{margin:0}
+  .ad-home h2{font-size:clamp(21px,2vw,28px)}
+  .ad-home h3{font-size:17px}
+  .ad-home a{color:#07687d;font-size:14px;text-decoration:none;font-weight:650}
+  .ad-home a:hover{text-decoration:underline}
+  .ad-home small,.ad-home p{font-size:13px;color:#52667b}
+  .ad-home .ad-head,.ad-home .ad-row,.ad-home .ad-links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .ad-home .ad-links a{background:white;border:1px solid #d6e2ea;border-radius:10px;padding:9px 14px}
+  .ad-home .ad-links a:first-child{color:white;background:#0e7490}
+  .ad-home .ad-grid,.ad-home .ad-stats{display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .ad-home .ad-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ad-home section,.ad-home .ad-stat{padding:21px;border:1px solid #dde6ee;border-radius:16px;background:white;min-width:0;box-shadow:0 3px 10px #19384706}
+  .ad-home .ad-stat{border-top:4px solid var(--tone);color:#3b5167}
+  .ad-home .ad-stat b{display:block;font-size:28px;color:#102338}
+  .ad-home section>.ad-head{margin-bottom:14px}
+  .ad-home .ad-row{padding:10px 0;border-bottom:1px solid #edf2f6;font-size:14px;overflow-wrap:anywhere}
+  .ad-home .ad-row:last-child{border:0}
+  .ad-home .ad-bars{display:flex;gap:8px;align-items:end;margin:22px 0 12px}
+  .ad-home .ad-col{flex:1;text-align:center;font-size:13px;min-width:0}
+  .ad-home .ad-track{background:#f0f5f9;height:139px;display:flex;align-items:end;width:65%;max-width:48px;margin:7px auto;border-radius:8px;overflow:hidden}
+  .ad-home .ad-track i{background:#0e7490;width:100%;border-radius:7px}
+  .ad-home .ad-col:last-child i{background:#059669}
+  .ad-home .ad-split{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center}
+  .ad-home .ad-ring{width:164px;height:164px;border-radius:50%;display:grid;place-items:center}
+  .ad-home .ad-ring b{width:110px;height:110px;background:white;display:grid;place-items:center;border-radius:50%;font-size:26px}
+  .ad-home .ad-key{flex:1;min-width:145px}
+  .ad-home .ad-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+  .ad-home .ad-alert{background:#fff4e6;color:#91400a;border-radius:10px;padding:0 12px;margin-bottom:14px}
+  .ad-home .ad-log{flex:1;min-width:125px}
+  .ad-home .ad-log small{display:block}
+  @media(max-width:1050px){.ad-home .ad-grid{grid-template-columns:minmax(0,1fr)}.ad-home .ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.ad-home section,.ad-home .ad-stat{padding:14px}.ad-home .ad-stats{gap:9px}.ad-home .ad-bars{gap:3px}.ad-home .ad-col{font-size:11px}}
+  </style>
+  <div class="ad-head"><div><h2>${tr("প্ল্যাটফর্মের সারসংক্ষেপ","Platform overview")}</h2>
+    <p>${esc(L(state.user.name))} · ${t("role_admin")} · ${state.cloudMode?tr("ক্লাউড থেকে লোড করা তথ্য","Loaded cloud records"):tr("স্থানীয় তথ্য","Local data")}</p></div>
+    <div class="ad-links">${["users","orgs","analytics"].map(k=>`<a href="#/${k}">${t(k)} →</a>`).join("")}</div></div>
+  <div class="ad-stats">${stats.map(([route,label,value],i)=>`<a class="ad-stat" href="#/${route}" style="--tone:${colors[i]}">${label}<b>${n(value)}</b></a>`).join("")}</div>
+  <div class="ad-grid">
+    <section><div class="ad-head"><h3>${tr("মাসভিত্তিক নিবন্ধন","Registrations by month")}</h3><small>${tr("শেষ ৬ মাস","Last 6 months")}</small></div>
+    <div class="ad-bars">${months.map(m=>`<div class="ad-col"><b>${n(m.count)}</b><div class="ad-track"><i style="height:${100*m.count/peak}%"></i></div>${m.label}</div>`).join("")}</div>
+    <p>${tr("চলতি মাসের তথ্য আজ পর্যন্ত।","Current month through today.")} ${missing?tr("তারিখ অনুপস্থিত বা ভুল","Missing or invalid date")+" · "+n(missing):""}</p></section>
+    <section><div class="ad-head"><h3>${t("usersByRole")}</h3>${link("users")}</div>
+    <div class="ad-split"><div class="ad-ring" aria-hidden="true" style="background:${users.length?"conic-gradient("+fill+")":"#e6edf4"}"><b>${n(users.length)}</b></div>
+    <div class="ad-key">${roles.map(r=>row(`<i style="background:${r.color}"></i>${r.label}`,r.count)).join("")}</div></div></section>
+    <section><div class="ad-head"><h3>${t("complaintsOpen")}</h3>${link("complaints")}</div>
+    <div class="ad-alert">${row(t("escalated"),escalated)}</div>
+    ${["submitted","in_review","reopened"].map(k=>row(t(k),complaints.filter(c=>c.status===k).length)).join("")}</section>
+    <section><div class="ad-head"><h3>${t("openHazards")}</h3>${link("hazards")}</div>
+    ${["critical","high","medium","low"].map(p=>row(t("prio_"+p),hazards.filter(h=>h.priority===p).length)).join("")}
+    ${hazards.some(h=>!["critical","high","medium","low"].includes(h.priority))?row(tr("অশ্রেণিভুক্ত","Unclassified"),hazards.filter(h=>!["critical","high","medium","low"].includes(h.priority)).length):""}</section>
+    <section><div class="ad-head"><h3>${t("activity")}</h3>${link("activity")}</div>
+    ${recent.map(a=>{
+      const actor=users.find(u=>u.id===a.actorId);
+      const ms=timestamp(a.at);
+      return `<div class="ad-row"><div class="ad-log"><b>${actor?esc(L(actor.name)):"—"}</b><small>${esc(String(a.key||"—").replaceAll("_"," "))}</small></div><small>${Number.isFinite(ms)?esc(ago(new Date(ms).toISOString())):"—"}</small></div>`;
+    }).join("")||`<p>${t("noRecords")}</p>`}</section>
+    <section><div class="ad-head"><h3>${t("records")}</h3>${link("analytics")}</div>
+    ${[["sites","sites"],["inspections","inspections"],["payments","payments"],["attendance","attendance"],["ot","overtime"]].map(([k,label])=>row(t(label),total(k))).join("")}</section>
+  </div></div>`;
 }
 function pgAdminUsers(){
   const f=window._uFilter||"all"; window._uFilter=f;

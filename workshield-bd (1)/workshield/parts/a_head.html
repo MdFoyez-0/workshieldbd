@@ -3139,6 +3139,275 @@ ws-shift-time {
         font-size: 15px;
     }
 }
+/* ==========================================
+   ADMINISTRATOR LOGIN PORTAL
+========================================== */
+
+/* Administrator access link */
+
+.admin-access {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.wsa .admin-access-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: transparent;
+    border: none;
+    color: #64748b;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: .2s ease;
+}
+
+.wsa .admin-access-btn:hover {
+    background: #f1f5f9;
+    color: #0e7490;
+}
+
+.admin-access-btn svg {
+    width: 17px !important;
+    height: 17px !important;
+}
+
+
+/* Admin login panel */
+
+.admin-login-panel {
+    width: 100%;
+    animation: adminFade .3s ease;
+}
+
+@keyframes adminFade {
+
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* Shield icon */
+
+.admin-shield {
+    width: 70px;
+    height: 70px;
+    display: grid;
+    place-items: center;
+    border-radius: 20px;
+    margin-bottom: 22px;
+    color: #6ee7b7;
+
+    background: linear-gradient(
+        135deg,
+        #0f172a,
+        #134e4a
+    );
+
+    box-shadow:
+        0 8px 20px rgba(15,23,42,.12);
+}
+
+.admin-shield svg {
+    width: 35px !important;
+    height: 35px !important;
+}
+
+
+/* Portal heading */
+
+.admin-portal-label {
+    color: #047857;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.wsa .admin-title {
+    font-size: 32px;
+    font-weight: 750;
+    line-height: 1.3;
+    color: #0f172a;
+    margin: 0 0 12px;
+}
+
+.admin-description {
+    margin: 0 0 28px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+
+/* Form fields */
+
+.wsa .admin-login-panel label {
+    display: block;
+    margin: 18px 0 8px;
+    font-size: 14px;
+    font-weight: 650;
+    color: #1e293b;
+}
+
+.wsa .admin-login-panel input {
+    width: 100%;
+    height: 52px;
+    padding: 0 16px;
+    background: #fff;
+    border: 1px solid #dbe3ec;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    color: #0f172a;
+    box-sizing: border-box;
+    transition: .2s ease;
+}
+
+.wsa .admin-login-panel input:focus {
+    border-color: #059669;
+    outline: none;
+    box-shadow:
+        0 0 0 4px rgba(5,150,105,.10);
+}
+
+
+/* Password visibility */
+
+.admin-password-wrap {
+    position: relative;
+}
+
+.wsa .admin-password-wrap input {
+    padding-right: 85px;
+}
+
+.wsa .admin-password-toggle {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #047857;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+
+/* Admin login button */
+
+.wsa .admin-login-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 52px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 13px;
+    margin-top: 24px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.wsa .admin-login-btn:hover:not(:disabled) {
+    background: #134e4a;
+    transform: translateY(-2px);
+}
+
+.wsa .admin-login-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.admin-login-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+}
+
+
+/* Development notice */
+
+.admin-dev-note {
+    margin-top: 16px;
+    padding: 12px;
+    color: #475569;
+    background: #f1f5f9;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: center;
+}
+
+
+/* Back to login */
+
+.wsa .admin-back-btn {
+    display: block;
+    margin: 22px auto 0;
+    border: none;
+    background: transparent;
+    color: #047857;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.wsa .admin-back-btn:hover {
+    text-decoration: underline;
+}
+
+
+/* Responsive */
+
+@media (max-width: 600px) {
+
+    .wsa .admin-title {
+        font-size: 26px;
+    }
+
+    .admin-shield {
+        width: 60px;
+        height: 60px;
+    }
+
+    .admin-description {
+        font-size: 14px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin-login-panel {
+        animation: none;
+    }
+
+}
 
 </style>
 <!--<script src="./dashboard-charts.js"></script> -->
