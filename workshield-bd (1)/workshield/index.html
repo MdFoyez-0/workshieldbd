@@ -1882,40 +1882,26 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
 .rag-send{border:0;border-radius:10px;padding:8px 14px;background:var(--brand);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .rag-send:disabled{opacity:.55;cursor:not-allowed}
 @media print{.rag-root{display:none !important}}
-/* Floating Help Assistant */
-
-.rag-root {
-  position: fixed !important;
-  top: 25px !important;
-  right: calc(50% + 25px) !important;
-  bottom: auto !important;
-  left: auto !important;
-
+/* Floating Help Assistant — shown everywhere; custom top spot on desktop auth pages */
+body:has(.wsa) .rag-root {
+  top: 25px;
+  right: calc(50% + 25px);
+  bottom: auto;
+  left: auto;
   width: max-content;
   max-width: calc(100vw - 32px);
-
   z-index: 1000;
   margin: 0;
 }
 
-/* Mobile */
-
 @media (max-width: 820px) {
-
-  .rag-root {
-    top: auto !important;
-    bottom: 20px !important;
-    right: 16px !important;
-    left: auto !important;
+  .rag-root,
+  body:has(.wsa) .rag-root {
+    top: auto;
+    bottom: 18px;
+    right: 14px;
+    left: auto;
   }
-
-}
-/* Hide Help Assistant on Landing Page */
-
-/* Hide Help Assistant outside authentication pages */
-
-body:not(:has(.wsa)) .rag-root {
-  display: none !important;
 }
 
 /* Dashboard icon size fix */
