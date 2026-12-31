@@ -3349,6 +3349,52 @@ ws-shift-time {
     text-align: center;
 }
 
+.admin-demo-box {
+    margin-top: 18px;
+    padding: 14px;
+    background: #f0fdf4;
+    border: 1px dashed #6ee7b7;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.admin-demo-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #065f46;
+    margin-bottom: 8px;
+}
+
+.wsa .admin-demo-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    background: #ffffff;
+    color: #047857;
+    border: 1.5px solid #10b981;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .18s ease;
+}
+
+.wsa .admin-demo-btn:hover {
+    background: #ecfdf5;
+    transform: translateY(-1px);
+}
+
+.admin-demo-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #047857;
+}
+
 .admin-auth-err {
     margin: 0 0 16px;
     padding: 12px 14px;
@@ -3665,6 +3711,8 @@ bn: {
   adminAllowlist:"অনুমোদিত অ্যাডমিন তালিকা", adminAllowHint:"কেবল যাচাইকৃত প্রাথমিক অ্যাডমিন ও এই তালিকার UID-গুলো অ্যাডমিন প্যানেলে প্রবেশ করতে পারবে।",
   adminAddUid:"অ্যাডমিন UID যোগ করুন", adminRevoke:"প্রত্যাহার", adminPrimaryBadge:"প্রাথমিক অ্যাডমিন",
   cloudPwdNote:"ক্লাউড অ্যাকাউন্টগুলো Google Sign-In ব্যবহার করে — স্থানীয় পাসওয়ার্ড প্রযোজ্য নয়।",
+  adminDemoTitle:"রিভিউয়ার / বিচারকদের জন্য ডেমো অ্যাডমিন", adminDemoBtn:"ডেমো অ্যাডমিন প্যানেল দেখুন",
+  adminDemoNote:"স্থানীয় স্যান্ডবক্স ডেটা ব্যবহার করে (admin@workshield.bd / demo1234) — লাইভ ক্লাউড ডেটাবেস স্পর্শ করে না।",
 },
 en: {
   appName:"WorkShield BD", appTag:"Workforce Safety & Rights Platform",
@@ -3834,6 +3882,8 @@ en: {
   adminAllowlist:"Authorized Admins", adminAllowHint:"Only the verified primary admin and UIDs listed here can access the admin panel.",
   adminAddUid:"Add Admin UID", adminRevoke:"Revoke", adminPrimaryBadge:"Primary Admin",
   cloudPwdNote:"Cloud accounts authenticate with Google Sign-In — local passwords do not apply.",
+  adminDemoTitle:"Reviewer / Judge Admin Demo", adminDemoBtn:"Open Demo Admin Panel",
+  adminDemoNote:"Runs on local synthetic sandbox data (admin@workshield.bd / demo1234) — never accesses live cloud records.",
 }};
 
 /* ---------- utilities ---------- */
@@ -5834,6 +5884,18 @@ function showAdminLogin(errMsg) {
         ${t("adminRestrictedNote")}
       </div>
 
+      <div class="admin-demo-box">
+        <div class="admin-demo-title">${t("adminDemoTitle")}</div>
+        <button
+          type="button"
+          class="admin-demo-btn"
+          onclick="doAdminDemoLogin()">
+          ${ic16("shield")}
+          <span>${t("adminDemoBtn")}</span>
+        </button>
+        <p class="admin-demo-note">${t("adminDemoNote")}</p>
+      </div>
+
       <button
         type="button"
         class="admin-back-btn"
@@ -5842,6 +5904,30 @@ function showAdminLogin(errMsg) {
       </button>
     </div>
   `);
+}
+
+function doAdminDemoLogin(){
+  if(window.WS_CLOUD && window.WS_CLOUD.stopRealtimeSync){
+    window.WS_CLOUD.stopRealtimeSync();
+  }
+  state.cloudMode = false;
+  loadDb();
+  if(!db || !db.users || !db.users.length) seed();
+  const demoAdmin = db.users.find(x => x.email && x.email.toLowerCase() === "admin@workshield.bd" && x.role === "admin");
+  if(!demoAdmin){
+    showAdminLogin(t("invalidLogin"));
+    return;
+  }
+  demoAdmin.active = true;
+  demoAdmin.lastLogin = nowISO();
+  logAct(demoAdmin.id, "login", "reviewer_demo_admin");
+  saveDb();
+  localStorage.setItem(SESSION_KEY, demoAdmin.id);
+  state.user = demoAdmin;
+  state.route = "home";
+  location.hash = "#/home";
+  render();
+  toast(wsCopy("ডেমো অ্যাডমিন প্যানেল খোলা হয়েছে (স্থানীয় ডেটা)","Demo Admin Panel opened (local sandbox data)"), "ok");
 }
 
 function wsShouldDeferLiveRender(){

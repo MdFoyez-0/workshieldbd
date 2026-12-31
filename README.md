@@ -41,19 +41,19 @@ According to the Bangladesh Bureau of Statistics **Labour Force Survey 2024**, *
 WorkShield BD supports three ways to sign in at [`workshieldbd.vercel.app/#/login`](https://workshieldbd.vercel.app/#/login):
 
 1. **Local Demo Sandbox (Email & Password)** — Instant, browser-local accounts using password **`demo1234`**. No signup required.
-2. **Cloud Workspace (Continue with Google)** — Firebase Authentication + Cloud Firestore sync across devices for Workers, Employers, and Safety Officers.
-3. **Administrator Access (Dedicated Admin Portal)** — Click **Administrator Login** on `#/login`. Access is strictly restricted via **verified Google Sign-In** (`email_verified == true`) to authorized administrators only (`md.foyez.03f@gmail.com`, `fahimislamrahat1@gmail.com`, and UIDs listed in the Firestore `/admins/{uid}` allowlist). Unauthorized Google accounts are automatically rejected and signed out.
+2. **Reviewer Admin Demo (1-Click)** — On `#/login`, click **Administrator Login → Open Demo Admin Panel** (or sign in with **`admin@workshield.bd`** / **`demo1234`**). Opens the full Admin Panel using **local synthetic sandbox data only** — safe for judges and reviewers, never accesses live cloud records.
+3. **Cloud Workspace & Real Admin Access (Google Sign-In)** — Click **Continue with Google** for role-scoped cloud sync in Firestore. Real cloud **Administrator Access** is strictly restricted via **verified Google Sign-In** (`email_verified == true`) to authorized administrators only (`md.foyez.03f@gmail.com`, `fahimislamrahat1@gmail.com`, and UIDs listed in `/admins/{uid}`). Unauthorized Google accounts are automatically rejected and signed out.
 
 ### Demo sandbox accounts (password: `demo1234`)
 
-সাধারণ লগইন ফর্মে নিচের ইমেইল ও ডেমো পাসওয়ার্ড ব্যবহার করুন। বাংলা ও ইংরেজি বদলাতে ভাষার বাটনে চাপুন।
+সাধারণ লগইন ফর্মে নিচের ইমেইল ও ডেমো পাসওয়ার্ড ব্যবহার করুন (অ্যাডমিন প্যানেল ডেমোর জন্য **Administrator Login → ডেমো অ্যাডমিন প্যানেল দেখুন** বাটনেও ক্লিক করা যাবে)। বাংলা ও ইংরেজি বদলাতে ভাষার বাটনে চাপুন।
 
-| Role · ভূমিকা | Demo email | Start here · প্রথমে দেখুন |
-|---|---|---|
-| Worker · শ্রমিক | `worker@workshield.bd` | Wages & Salary · মজুরির গরমিল |
-| Employer · নিয়োগকর্তা | `employer@workshield.bd` | Payroll · বেতন পরিশোধের হিসাব |
-| Safety Officer · নিরাপত্তা কর্মকর্তা | `safety@workshield.bd` | Safety Hazards · ঝুঁকির অগ্রাধিকার |
-| Admin · প্রশাসক | `admin@workshield.bd` | Platform overview · অভিযোগ ও কার্যক্রম |
+| Role · ভূমিকা | Demo email | Password | Start here · প্রথমে দেখুন |
+|---|---|---|---|
+| Admin (Reviewer Demo) · প্রশাসক | `admin@workshield.bd` | `demo1234` | Platform Overview, Users, escalated & confidential Complaints, Activity Log (**1-click on Administrator Login**) |
+| Worker · শ্রমিক | `worker@workshield.bd` | `demo1234` | Wages & Salary · মজুরির গরমিল (৳500 case) |
+| Employer · নিয়োগকর্তা | `employer@workshield.bd` | `demo1234` | Payroll · বেতন পরিশোধের হিসাব |
+| Safety Officer · নিরাপত্তা কর্মকর্তা | `safety@workshield.bd` | `demo1234` | Safety Hazards · ঝুঁকির অগ্রাধিকার |
 
 <details>
 <summary>More demo accounts · আরও ডেমো অ্যাকাউন্ট (11 total)</summary>

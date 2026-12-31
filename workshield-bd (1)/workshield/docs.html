@@ -114,16 +114,16 @@
   <section class="card" id="demo-logins">
     <h2><span data-lang="en">2. Demo Login Accounts (Local Sandbox — 11 Accounts)</span><span data-lang="bn">২. ডেমো লগইন অ্যাকাউন্ট (লোকাল স্যান্ডবক্স — ১১টি)</span></h2>
     <div class="callout">
-      <span data-lang="en">Use the <b>regular email &amp; password form</b> at <a href="./#/login">#/login</a>. Every demo account below uses password: <code>demo1234</code> <button type="button" class="copy-btn" onclick="copyTxt('demo1234',this)">Copy</button> — these run strictly in your browser's <code>localStorage</code> sandbox (no signup required).</span>
-      <span data-lang="bn"><a href="./#/login">#/login</a>-এ গিয়ে <b>সাধারণ ইমেইল ও পাসওয়ার্ড ফর্ম</b> ব্যবহার করুন। নিচের সব ডেমো অ্যাকাউন্টের পাসওয়ার্ড: <code>demo1234</code> <button type="button" class="copy-btn" onclick="copyTxt('demo1234',this)">কপি</button> — এগুলো শুধু আপনার ব্রাউজারে চলে।</span>
+      <span data-lang="en">Use the <b>regular email &amp; password form</b> at <a href="./#/login">#/login</a> (every demo account uses password <code>demo1234</code> <button type="button" class="copy-btn" onclick="copyTxt('demo1234',this)">Copy</button>) — or for the <b>Admin Panel demo</b>, open <a href="./#/login">#/login</a> → <b>Administrator Login</b> → click <b>Open Demo Admin Panel</b> (runs strictly in your browser's local synthetic sandbox; never accesses live cloud records).</span>
+      <span data-lang="bn"><a href="./#/login">#/login</a>-এ গিয়ে <b>সাধারণ ইমেইল ও পাসওয়ার্ড ফর্ম</b> ব্যবহার করুন (পাসওয়ার্ড: <code>demo1234</code> <button type="button" class="copy-btn" onclick="copyTxt('demo1234',this)">কপি</button>) — অথবা <b>অ্যাডমিন প্যানেল ডেমো</b> দেখতে <b>Administrator Login → ডেমো অ্যাডমিন প্যানেল দেখুন</b> বাটনে ক্লিক করুন (শুধু স্থানীয় ব্রাউজার স্যান্ডবক্স; লাইভ ক্লাউড ডেটা স্পর্শ করে না)।</span>
     </div>
     <div class="tbl-wrap"><table>
       <thead><tr><th>Role</th><th>Email</th><th>Password</th><th>Start here / Notes</th></tr></thead>
       <tbody>
+        <tr><td><b>Admin (Reviewer Demo)</b></td><td><code>admin@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('admin@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td><b>1-click on Administrator Login</b> — Platform Overview, Users, Orgs, Hazards, escalated &amp; confidential Complaints, Activity Log, Analytics (local sandbox only)</td></tr>
         <tr><td><b>Worker (Primary)</b></td><td><code>worker@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('worker@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td>Wages &amp; Salary — see the <b>৳500 short-payment</b> discrepancy</td></tr>
         <tr><td><b>Employer (Primary)</b></td><td><code>employer@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('employer@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td>Payroll &amp; Approvals — review pending OT &amp; payment mismatch</td></tr>
         <tr><td><b>Safety Officer (Primary)</b></td><td><code>safety@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('safety@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td>Safety Hazards &amp; 10-item Inspections — filter &gt;48h open hazards</td></tr>
-        <tr><td><b>Admin (Demo Sandbox)</b></td><td><code>admin@workshield.bd</code> <button type="button" class="copy-btn" onclick="copyTxt('admin@workshield.bd',this)">Copy</button></td><td><code>demo1234</code></td><td>Platform Overview, escalated Complaints &amp; Activity Log</td></tr>
         <tr><td>Employer 2</td><td><code>employer2@workshield.bd</code></td><td><code>demo1234</code></td><td>Second organization worksite management</td></tr>
         <tr><td>Safety Officer 2</td><td><code>safety2@workshield.bd</code></td><td><code>demo1234</code></td><td>Second organization hazard &amp; inspection queue</td></tr>
         <tr><td>Worker (Rahima)</td><td><code>rahima@workshield.bd</code></td><td><code>demo1234</code></td><td>Additional synthetic worker record</td></tr>
@@ -162,7 +162,7 @@
       </div>
       <div class="mini">
         <b>Restricted Administrator Portal</b>
-        <p>Click <b>Administrator Login</b> at <code>#/login</code>. Strictly restricted to verified emails <code>md.foyez.03f@gmail.com</code>, <code>fahimislamrahat1@gmail.com</code>, and UIDs in <code>/admins/{uid}</code>. Non-admins are rejected and signed out automatically.</p>
+        <p>Click <b>Administrator Login</b> at <code>#/login</code>. Live cloud admin access requires verified Google Sign-In (<code>md.foyez.03f@gmail.com</code>, <code>fahimislamrahat1@gmail.com</code>, or <code>/admins/{uid}</code>); reviewers can click <b>Open Demo Admin Panel</b> for synthetic sandbox access without touching real cloud data.</p>
       </div>
       <div class="mini">
         <b>Real-Time Admin Sync</b>

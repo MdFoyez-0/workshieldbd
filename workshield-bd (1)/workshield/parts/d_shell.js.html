@@ -1597,6 +1597,18 @@ function showAdminLogin(errMsg) {
         ${t("adminRestrictedNote")}
       </div>
 
+      <div class="admin-demo-box">
+        <div class="admin-demo-title">${t("adminDemoTitle")}</div>
+        <button
+          type="button"
+          class="admin-demo-btn"
+          onclick="doAdminDemoLogin()">
+          ${ic16("shield")}
+          <span>${t("adminDemoBtn")}</span>
+        </button>
+        <p class="admin-demo-note">${t("adminDemoNote")}</p>
+      </div>
+
       <button
         type="button"
         class="admin-back-btn"
@@ -1605,6 +1617,30 @@ function showAdminLogin(errMsg) {
       </button>
     </div>
   `);
+}
+
+function doAdminDemoLogin(){
+  if(window.WS_CLOUD && window.WS_CLOUD.stopRealtimeSync){
+    window.WS_CLOUD.stopRealtimeSync();
+  }
+  state.cloudMode = false;
+  loadDb();
+  if(!db || !db.users || !db.users.length) seed();
+  const demoAdmin = db.users.find(x => x.email && x.email.toLowerCase() === "admin@workshield.bd" && x.role === "admin");
+  if(!demoAdmin){
+    showAdminLogin(t("invalidLogin"));
+    return;
+  }
+  demoAdmin.active = true;
+  demoAdmin.lastLogin = nowISO();
+  logAct(demoAdmin.id, "login", "reviewer_demo_admin");
+  saveDb();
+  localStorage.setItem(SESSION_KEY, demoAdmin.id);
+  state.user = demoAdmin;
+  state.route = "home";
+  location.hash = "#/home";
+  render();
+  toast(wsCopy("ডেমো অ্যাডমিন প্যানেল খোলা হয়েছে (স্থানীয় ডেটা)","Demo Admin Panel opened (local sandbox data)"), "ok");
 }
 
 function wsShouldDeferLiveRender(){
