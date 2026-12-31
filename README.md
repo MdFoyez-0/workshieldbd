@@ -3,12 +3,14 @@
 **প্রতিটি পেশায় সম্মান, প্রতিটি কর্মস্থলে নিরাপত্তা।**  
 *Dignity in Every Profession. Safety in Every Workplace.*
 
-[Live app](https://workshieldbd.vercel.app/) · [Documentation](https://workshieldbd.vercel.app/docs) · [GitHub](https://github.com/MdFoyez-0/workshieldbd) · [বাংলা ডেমো](#demo-bn) · [English demo](#demo-en) · [Run locally](#local-setup)
+[Live app](https://workshieldbd.vercel.app/) · [GitHub](https://github.com/MdFoyez-0/workshieldbd) · [বাংলা ডেমো](#demo-bn) · [English demo](#demo-en) · [Run locally](#local-setup)
 
 **SEU CS Spark 2026** · Preliminary Round · Domain A  
 **UN SDG 8** · Decent Work and Economic Growth · **Target 8.8** · Labour rights and safe working environments for all workers
 
 ## এক নজরে · Overview
+
+According to the Bangladesh Bureau of Statistics **Labour Force Survey 2024**, **84.0%** of Bangladesh's employed population — roughly **58 million** out of 71.7 million workers — work in the informal sector ([The Business Standard](https://www.tbsnews.net/infograph/numbers/division-wise-breakdown-84-bangladeshs-workforce-still-informally-employed-1253996)), often without written contracts, transparent overtime records, or enforceable wage protections. Workplace safety remains acute: a **Safety and Rights Society (SRS) 2025 survey** documented **802 worker deaths** across 713 workplace accidents in 2025, including **120 fatalities in the construction sector** ([The Business Standard](https://www.tbsnews.net/bangladesh/fragile-workplace-safety-bangladesh-linked-802-deaths-2025-survey-1323496)).
 
 মাস শেষে হিসাবের চেয়ে ৫০০ টাকা কম পেলে একজন শ্রমিক কীভাবে বুঝবেন কোথায় গরমিল হয়েছে? WorkShield BD-তে তিনি কাজের চুক্তি, হাজিরা, অনুমোদিত ওভারটাইম এবং পরিশোধের রেকর্ড মিলিয়ে দেখতে পারেন। গরমিল থাকলে সেখান থেকেই আপত্তি জানাতে পারেন। কর্মস্থলে ঝুঁকি দেখলে ছবি দিয়ে রিপোর্ট করা যায় এবং সমাধানের অগ্রগতিও দেখা যায়।
 
@@ -107,7 +109,12 @@ The sandbox contains 11 synthetic accounts across two organizations. These seven
 | Safety · নিরাপত্তা | Photo evidence, priority based on severity and category, corrective deadlines, repairs, verification and reopening |
 | Complaints · অভিযোগ | Eight categories, routing to the appropriate review queue, confidential cases, escalation after 48 hours, closure and reopening |
 
-**Wage calculation.** The demo uses approved attendance and the agreement rate for base pay. Monthly pay is prorated over 26 days. The overtime formula is `approved OT hours × (rate / 8) × multiplier`. A payment difference of at least ৳1 triggers a discrepancy flag. These are application rules for the demo.
+**Wage calculation & legal references.** Calculations align with core standards of the **Bangladesh Labour Act, 2006** ([BEF English compilation](https://bef.org.bd/books/bangladesh-labour-act-2006_english-project-2/)):
+
+- **Standard workday & base pay proration:** Adult workers ordinarily work **8 hours per day** (up to 10 hours with overtime), as per [Section 100 of the Bangladesh Labour Act, 2006](https://bdlaws.minlaw.gov.bd/act-952/section-29427.html). Approved attendance and the agreement rate determine base pay; monthly pay is prorated over **26 working days** (consistent with the 1/208 monthly hourly basis used for overtime calculations under BEF guidance).
+- **Overtime pay formula:** `approved OT hours × (rate / 8) × multiplier` — workers are entitled to **twice (2×) the ordinary rate** of basic wage, dearness allowance, and interim wages for overtime work, as per [Section 108 of the Bangladesh Labour Act, 2006](https://bdlaws.minlaw.gov.bd/act-952/section-29435.html).
+- **Wage period & payment deadline:** Wage periods may not exceed one month, as per [Section 122 of the Bangladesh Labour Act, 2006](https://bdlaws.minlaw.gov.bd/act-952/act-chapter-print-1040.html), and wages must be paid **before the expiry of the 7th working day** after the wage period ends, on a working day (within 30 working days upon termination), as per [Section 123 of the Bangladesh Labour Act, 2006](http://bdlaws.minlaw.gov.bd/act-952/section-29450.html). Payment due dates and overdue alerts surface in the worker and employer payroll views; any difference of **৳1 or more** triggers a discrepancy flag (application tolerance rule).
+- **Workplace safety & accident notice:** Hazard reports, corrective deadlines, and verification workflows support formal accident reporting obligations under **Section 80 of the Bangladesh Labour Act, 2006** (notice of accidents causing loss of life or bodily injury; [BEF compilation](https://bef.org.bd/books/bangladesh-labour-act-2006_english-project-2/)).
 
 **Chart interpretation.** The worker chart estimates regular hours by subtracting approved overtime from approved attendance for each day, with a minimum of zero. Separate overtime shifts can make this estimate too low. The payroll record is the place to review the underlying amounts.
 
@@ -118,13 +125,33 @@ The sandbox contains 11 synthetic accounts across two organizations. These seven
 | Sign-in | Seeded email and demo password | Google Sign-In |
 | Storage | Browser `localStorage` | Cloud Firestore |
 | Scope | Sample records in one browser profile | Records loaded for the authenticated user and role |
-| Admin | Local demo account available | Dedicated administrator sign-in and authorization pending |
+| Admin | Local demo account available | Verified email (`email_verified == true`) checked in `firestore.rules` |
+
+The demo password hashing in the `localStorage` sandbox (`djb2` with per-user salt) is for local demo isolation only and is not used for cloud accounts (cloud accounts use Firebase Authentication).
 
 ডেমোর ১১টি অ্যাকাউন্ট ব্রাউজারে তৈরি হয়। এগুলো Firebase Authentication-এর ব্যবহারকারী তালিকায় যোগ হয় না। বাস্তব ব্যবহারকারীর তথ্য বা পাসওয়ার্ড ডেমোতে ব্যবহার করবেন না।
 
-Cloud profiles use `users/{uid}`, with private contact information under `users/{uid}/private/info`. Some cloud queries use `limit(50)`, so dashboard counts can represent a loaded subset. Review the deployed Firestore rules before relying on access restrictions for real data. A role displayed in the browser does not establish cloud permissions.
+Cloud profiles use `users/{uid}`, with private contact information under `users/{uid}/private/info`. Some cloud queries use `limit(50)`, so dashboard counts can represent a loaded subset.
 
-> **Current limits** — The four-digit site code simulates QR attendance. Profile photos remain browser-local. Cloud administrator authorization, full cross-device workflow verification and mobile testing are pending. The live deployment may differ from the latest feature branches.
+### Security status (`firestore.rules` vs `security_spec.md`)
+
+`firestore.rules` passed ESLint security-rules validation and was deployed to Firebase project `gen-lang-client-0852329010` via AI Studio's Firebase rules deployment (`DeployRules`) on **2026-12-31**.
+
+| Protection (`security_spec.md`) | Status | Notes |
+|---|---|---|
+| Identity & PII isolation (`/users/{uid}/private/info`) | Deployed | Enforced in `firestore.rules` and written separately by `firebase_client.js` |
+| Role integrity (no self-assigned `admin` / escalation) | Deployed | Enforced in `firestore.rules` create/update checks on `/users/{uid}` |
+| Immutability of ownership & `createdAt` fields | Deployed | Enforced in `firestore.rules` update guards |
+| Server timestamps (`request.time`) | Deployed | Enforced in `firestore.rules`; client writes use `serverTimestamp()` |
+| Confidential complaints isolation | Deployed | Enforced in `firestore.rules` (reporter or verified admin only) |
+| Terminal state locking (`verified`, `closed`, `acknowledged`) | Deployed | Enforced in `firestore.rules` for non-admins |
+| Append-only audit log (`/activity/{actId}`) | Deployed | Enforced in `firestore.rules` (create only for non-admins) |
+| Query safety (owner-scoped `list`, bounded `limit(50)`) | Deployed | Enforced in `firestore.rules` and `firebase_client.js` |
+| Automated Firestore Emulator test suite (`Dirty Dozen`) | Pending | `security_spec.md` defines 12 adversarial cases; automated emulator test execution not yet added to CI |
+| Cloud email/password auth migration | Pending | Email/password login currently runs in local `localStorage` sandbox only; cloud mode uses Google Sign-In |
+| Dedicated live Vercel admin sign-in verification | Pending | Requires adding the Vercel domain in Firebase Authorized Domains and verifying end-to-end in a live browser |
+
+> **Current limits** — `firestore.rules` were deployed on **2026-12-31** via AI Studio Firebase RPC (`DeployRules`); review and run emulator tests before broad production rollout. The four-digit site code simulates QR attendance. Profile photos remain browser-local. Full cross-device workflow verification, live Vercel admin sign-in verification, and mobile testing are still pending.
 
 <a id="local-setup"></a>
 
@@ -198,17 +225,28 @@ Paths in the first table are relative to `workshield-bd (1)/workshield/`.
 | `firebase_client.js` | Firebase Authentication and Firestore integration |
 | `scripts/build.py` | Assembles `index.html` and runs checks |
 | `scripts/audit_i18n.py` · `scripts/test_core.mjs` | Translation audit and core domain tests |
-| `docs.html` · `docs/index.html` · `vercel.json` | Documentation and deployment routing |
+| `assistant_widget.js` · `rag_knowledge.json` | Bilingual floating Help popup and knowledge chunks |
+| `vercel.json` | Static output config |
 
 | Repository root | Responsibility |
 |---|---|
 | `server.js` · `package.json` | Express server and project dependencies |
+| `rag_engine.js` · `api/chat.js` | Server-side Gemini RAG endpoint (Vercel & Express) |
+| `api/firebase-config.js` · `vercel.json` | Public Firebase config route and Vercel root deployment routing |
 | `firebase-applet-config.json` · `firebase-blueprint.json` | Public client configuration and schema reference |
 | `firestore.rules` · `security_spec.md` · `eslint.config.mjs` | Firestore rules, security design and lint configuration |
 
+## AI Disclosure
+
+Portions of this project were built with AI assistance (Google AI Studio / Gemini):
+
+- **AI-assisted:** Initial app scaffolding and HTML/CSS/JS code generation across `parts/`, `firebase_client.js`, `firestore.rules` drafting, the server-side RAG Help assistant (`rag_engine.js`, `api/chat.js`, `assistant_widget.js`, `rag_knowledge.json`), landing-page illustrations in `assets/images/`, and documentation edits including legal/statistic research lookup.
+- **Human team:** Problem selection and domain framing (informal-sector wage transparency and workplace safety under UN SDG 8.8), user-role workflow design, bilingual UX review, dashboard redesign pull requests and feature merges on GitHub, manual testing, API key/Firebase/Vercel deployment setup, and final editorial approval.
+
 ## Roadmap · পরবর্তী কাজ
 
-- Complete Firebase administrator sign-in and verify authorization across roles.
+- Add automated Firestore Emulator tests covering the 12 adversarial payloads in `security_spec.md`.
+- Complete live Vercel administrator sign-in verification and authorize all deployed hostnames.
 - Verify cloud data coverage, dashboard totals, mobile layouts and profile photo synchronization.
 - Explore risk prediction, Bangla voice input, an offline sync queue, a digital worker passport, anonymous reporting safeguards, multi-organization management and labour-welfare integrations.
 

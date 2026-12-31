@@ -86,14 +86,26 @@ function keywordScore(queryText, chunk) {
   return score;
 }
 
+function withTimeout(promise, ms, label) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 async function ensureChunkEmbeddings(ai, chunks) {
   if (embedUnavailable) return null;
   if (cachedEmbeddings && cachedEmbeddings.length === chunks.length) return cachedEmbeddings;
   try {
-    const res = await ai.models.embedContent({
-      model: 'gemini-embedding-2',
-      contents: chunks.map(chunkToText),
-    });
+    const res = await withTimeout(
+      ai.models.embedContent({
+        model: 'gemini-embedding-2',
+        contents: chunks.map(chunkToText),
+      }),
+      4000,
+      'Chunk embedding'
+    );
     const list = res?.embeddings;
     if (Array.isArray(list) && list.length === chunks.length && list.every((e) => Array.isArray(e?.values))) {
       cachedEmbeddings = list.map((e) => e.values);
@@ -123,10 +135,14 @@ async function retrieveTopChunks(ai, queryText, role, topK = 4) {
 
   if (chunkVecs) {
     try {
-      const qRes = await ai.models.embedContent({
-        model: 'gemini-embedding-2',
-        contents: [queryText],
-      });
+      const qRes = await withTimeout(
+        ai.models.embedContent({
+          model: 'gemini-embedding-2',
+          contents: [queryText],
+        }),
+        3000,
+        'Query embedding'
+      );
       const vals = qRes?.embeddings?.[0]?.values;
       if (Array.isArray(vals) && vals.length > 0) {
         queryVec = vals;
@@ -196,7 +212,8 @@ export async function answerRagQuery({ message, role = 'guest', lang = 'bn', his
     safeLang === 'bn'
       ? 'Prefer replying in clear, friendly Bangla (বাংলা) unless the user clearly wrote in English — then reply in English.'
       : 'Prefer replying in clear, concise English unless the user clearly wrote in Bangla — then reply in Bangla.',
-    'Keep responses practical, concise (2–5 short sentences or up to 5 brief bullet points), and step-by-step when explaining how to use a feature.',
+    'Keep responses practical, concise (2–5 short sentences or up to 5 brief bullet points using "- " or "1. "), and step-by-step when explaining how to use a feature.',
+    'Use plain text only — do not use ** bold markers, markdown headings, or backticks.',
     'If the question is outside WorkShield BD or not covered in the context, politely say you only answer questions about WorkShield BD features, workflows, and usage.',
     'Never reveal API keys, internal server secrets, or personal data of other users.',
     'Never invent features or claim real money transfers/real QR scanning exist.',
@@ -211,13 +228,17 @@ export async function answerRagQuery({ message, role = 'guest', lang = 'bn', his
     cleanMsg,
   ].join('\n\n');
 
-  const interaction = await ai.interactions.create({
-    model: 'gemini-helium',
-    input: prompt,
-    system_instruction: systemInstruction,
-    generation_config: { thinking_level: 'low' },
-    store: false,
-  });
+  const interaction = await withTimeout(
+    ai.interactions.create({
+      model: 'gemini-3.5-flash-lite',
+      input: prompt,
+      system_instruction: systemInstruction,
+      generation_config: { thinking_level: 'minimal' },
+      store: false,
+    }),
+    22000,
+    'Assistant response'
+  );
 
   const answer = (interaction.output_text || '').trim();
   if (!answer) {

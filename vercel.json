@@ -1,0 +1,18 @@
+{
+  "outputDirectory": "workshield-bd (1)/workshield",
+  "cleanUrls": true,
+  "functions": {
+    "api/chat.js": {
+      "includeFiles": "workshield-bd (1)/workshield/rag_knowledge.json"
+    },
+    "api/firebase-config.js": {
+      "includeFiles": "firebase-applet-config.json"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/firebase-applet-config.json",
+      "destination": "/api/firebase-config"
+    }
+  ]
+}

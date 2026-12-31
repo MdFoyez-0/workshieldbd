@@ -235,10 +235,13 @@
     const priorHistory = history.slice(-4);
     const pendingRow = addMessageBubble('assistant', copy.thinking);
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 26000);
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: text,
           role,
@@ -268,9 +271,15 @@
       }
     } catch (err) {
       pendingRow.remove();
-      const msg = err instanceof Error ? err.message : 'Network error. Please try again.';
+      const timedOut = err && err.name === 'AbortError';
+      const msg = timedOut
+        ? (lang === 'bn'
+            ? 'উত্তর আসতে বেশি সময় লাগছে। অনুগ্রহ করে আবার চেষ্টা করুন।'
+            : 'The response took too long. Please try again.')
+        : (err instanceof Error ? err.message : 'Network error. Please try again.');
       addMessageBubble('assistant', msg, null, true);
     } finally {
+      clearTimeout(timer);
       sending = false;
       input.disabled = false;
       sendBtn.disabled = false;

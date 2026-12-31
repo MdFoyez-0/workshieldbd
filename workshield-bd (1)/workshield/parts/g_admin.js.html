@@ -221,8 +221,15 @@ function inspToHazard(id){
 }
 
 /* ---------- ADMIN ---------- */
+function isAdminAccessAllowed(){
+  if(!state.user || state.user.role !== "admin") return false;
+  if(state.cloudMode){
+    return !!(window.WS_CLOUD && window.WS_CLOUD.isAdminVerified && window.WS_CLOUD.isAdminVerified());
+  }
+  return true;
+}
 function pgAdminHome(){
-  if(state.user?.role!=="admin") return "";
+  if(!isAdminAccessAllowed()) return "";
   const bn=state.lang==="bn", tr=(b,e)=>bn?b:e, n=x=>digitLocal(String(x));
   const users=db.users||[], logs=db.activity||[];
   const complaints=(db.complaints||[]).filter(c=>["submitted","in_review","reopened"].includes(c.status));
@@ -306,7 +313,7 @@ function pgAdminHome(){
   @media(max-width:520px){.ad-home section,.ad-home .ad-stat{padding:14px}.ad-home .ad-stats{gap:9px}.ad-home .ad-bars{gap:3px}.ad-home .ad-col{font-size:11px}}
   </style>
   <div class="ad-head"><div><h2>${tr("প্ল্যাটফর্মের সারসংক্ষেপ","Platform overview")}</h2>
-    <p>${esc(L(state.user.name))} · ${t("role_admin")} · ${state.cloudMode?tr("ক্লাউড থেকে লোড করা তথ্য","Loaded cloud records"):tr("স্থানীয় তথ্য","Local data")}</p></div>
+    <p>${esc(L(state.user.name))} · ${t("role_admin")} · ${state.cloudMode?`<span class="ad-live-dot">${window.WS_CLOUD?.isAdminLive?.()?t("adminLive"):t("adminSyncing")}</span>`:tr("স্থানীয় তথ্য","Local data")}</p></div>
     <div class="ad-links">${["users","orgs","analytics"].map(k=>`<a href="#/${k}">${t(k)} →</a>`).join("")}</div></div>
   <div class="ad-stats">${stats.map(([route,label,value],i)=>`<a class="ad-stat" href="#/${route}" style="--tone:${colors[i]}">${label}<b>${n(value)}</b></a>`).join("")}</div>
   <div class="ad-grid">
@@ -333,13 +340,35 @@ function pgAdminHome(){
   </div></div>`;
 }
 function pgAdminUsers(){
+  if(!isAdminAccessAllowed()) return "";
   const f=window._uFilter||"all"; window._uFilter=f;
   let users=db.users.slice().sort((a,b)=>a.role.localeCompare(b.role)||L(a.name).localeCompare(L(b.name)));
   if(f!=="all")users=users.filter(u=>u.role===f);
   const chips=[["all",t("all")],["worker",t("role_worker")],["employer",t("role_employer")],["officer",t("role_officer")],["admin",t("role_admin")]]
     .map(([v,l])=>`<button class="chip ${f===v?"sel":""}" onclick="window._uFilter='${v}';render()">${l}</button>`).join("");
-  return `<div class="card mb"><h3>${ic("users")} ${t("access")} — ${t("users")} (${digitLocal(db.users.length)})</h3>
+  const allowlistHtml = (state.cloudMode && window.WS_CLOUD) ? (() => {
+    const primaryEmails = window.WS_CLOUD.getPrimaryAdminEmails ? window.WS_CLOUD.getPrimaryAdminEmails() : [window.WS_CLOUD.getPrimaryAdminEmail()];
+    const extraAdmins = db.admins || [];
+    return `<div class="card mb">
+      <div class="spread"><h3>${ic("shield")} ${t("adminAllowlist")}</h3><span class="ad-live-dot">${window.WS_CLOUD.isAdminLive()?t("adminLive"):t("adminSyncing")}</span></div>
+      <p class="tiny muted">${t("adminAllowHint")}</p>
+      <div class="tblwrap mt-s"><table class="tbl"><thead><tr><th>UID / ${t("email")}</th><th>${t("note")}</th><th>${t("actions")}</th></tr></thead><tbody>
+        ${primaryEmails.map(em=>`<tr><td><b>${esc(em)}</b></td><td>${badge(t("adminPrimaryBadge"),"ok")}</td><td class="tiny muted">—</td></tr>`).join("")}
+        ${extraAdmins.map(a=>`<tr><td><b>${esc(a.id)}</b>${a.email?`<div class="tiny muted">${esc(a.email)}</div>`:""}</td>
+          <td class="t7">${esc(a.note||"—")}</td>
+          <td>${a.id!==state.user.id?`<button class="btn danger sm" onclick="admRevokeAdmin('${esc(a.id)}')">${t("adminRevoke")}</button>`:badge(t("role_admin"),"dark")}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="ad-allow-form">
+        <input class="fl" id="admNewUid" placeholder="Firebase Auth UID" style="margin:0">
+        <input class="fl" id="admNewEmail" placeholder="${t("email")} (${t("optional")})" style="margin:0">
+        <button class="btn primary sm" onclick="admAddAdmin()">${ic("plus")} ${t("adminAddUid")}</button>
+      </div>
+    </div>`;
+  })() : "";
+  return `<div class="card mb"><div class="spread"><h3>${ic("users")} ${t("access")} — ${t("users")} (${digitLocal(db.users.length)})</h3>
+    ${state.cloudMode?`<span class="ad-live-dot">${window.WS_CLOUD?.isAdminLive?.()?t("adminLive"):t("adminSyncing")}</span>`:""}</div>
    <div class="row mt-s">${chips}</div></div>
+  ${allowlistHtml}
   <div class="tblwrap"><table class="tbl"><thead><tr>
    <th>${t("name")}</th><th>${t("role")}</th><th>${t("org")}/${t("worksite")}</th><th>${t("lastLogin")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
    <tbody>${users.map(u=>{ const s=userSite(u), o=u.orgId?findOrg(u.orgId):null;
@@ -349,25 +378,87 @@ function pgAdminUsers(){
     <td class="t7">${u.lastLogin?fmtDT(u.lastLogin):t("never")}</td>
     <td>${u.active?badge(t("activeU"),"ok"):badge(t("inactiveU"),"danger")}</td>
     <td>${u.id!==state.user.id?`<div class="row" style="gap:6px">
-      ${u.active?`<button class="btn ghost sm" onclick="uToggle('${u.id}',false)">${t("deactivate")}</button>`
-      :`<button class="btn ok sm" onclick="uToggle('${u.id}',true)">${t("activate")}</button>`}
-      <button class="btn ghost sm" onclick="uReset('${u.id}')">${t("resetPwd")}</button></div>`:badge(t("role_admin"),"dark")}</td></tr>`}).join("")}
+      ${u.active?`<button class="btn ghost sm" onclick="uToggle('${esc(u.id)}',false)">${t("deactivate")}</button>`
+      :`<button class="btn ok sm" onclick="uToggle('${esc(u.id)}',true)">${t("activate")}</button>`}
+      ${u.cloudBacked?`<span class="tiny muted">Google</span>`:`<button class="btn ghost sm" onclick="uReset('${esc(u.id)}')">${t("resetPwd")}</button>`}</div>`:badge(t("role_admin"),"dark")}</td></tr>`}).join("")}
    </tbody></table></div>`;
 }
-function uToggle(id,on){ const u=findU(id); if(!u)return;
-  u.active=on; logAct(state.user.id,"user_"+(on?"activate":"deactivate"),L(u.name)); saveDb(); render(); toast(t("savedOk"),"ok") }
-function uReset(id){ const u=findU(id); if(!u)return;
+async function admAddAdmin(){
+  if(!isAdminAccessAllowed() || !state.cloudMode || !window.WS_CLOUD) return;
+  const uidVal = ($("#admNewUid")?.value||"").trim();
+  const emailVal = ($("#admNewEmail")?.value||"").trim();
+  if(!uidVal || !/^[a-zA-Z0-9_-]{6,128}$/.test(uidVal)){
+    toast(state.lang==="bn"?"সঠিক Firebase Auth UID দিন।":"Enter a valid Firebase Auth UID.","err");
+    return;
+  }
+  try{
+    await window.WS_CLOUD.setAdminAllowlist(uidVal, true, emailVal, "Added via Admin Portal");
+    await window.WS_CLOUD.logActivity("admin_grant", uidVal + (emailVal ? " ("+emailVal+")" : "")).catch(()=>{});
+    if($("#admNewUid")) $("#admNewUid").value = "";
+    if($("#admNewEmail")) $("#admNewEmail").value = "";
+    toast(t("savedOk"), "ok");
+  }catch(err){
+    toast(err && err.message ? err.message : t("error"), "err");
+  }
+}
+async function admRevokeAdmin(uidVal){
+  if(!isAdminAccessAllowed() || !state.cloudMode || !window.WS_CLOUD) return;
+  if(uidVal === state.user.id) return;
+  confirmBox(
+    state.lang==="bn"?"এই অ্যাডমিন অ্যাক্সেস প্রত্যাহার করবেন?":"Revoke administrator access for this UID?",
+    t("adminRevoke"),
+    async () => {
+      try{
+        await window.WS_CLOUD.setAdminAllowlist(uidVal, false);
+        await window.WS_CLOUD.logActivity("admin_revoke", uidVal).catch(()=>{});
+        toast(t("savedOk"), "ok");
+      }catch(err){
+        toast(err && err.message ? err.message : t("error"), "err");
+      }
+    }
+  );
+}
+async function uToggle(id,on){
+  if(!isAdminAccessAllowed()) return;
+  const u=findU(id); if(!u) return;
+  const prev=u.active;
+  u.active=on;
+  if(state.cloudMode && window.WS_CLOUD){
+    try{
+      await window.WS_CLOUD.updateDocStrict("users", id, { active: !!on });
+      await window.WS_CLOUD.logActivity("user_"+(on?"activate":"deactivate"), L(u.name)).catch(()=>{});
+      toast(t("savedOk"),"ok");
+      render();
+    }catch(err){
+      u.active=prev;
+      render();
+      toast(err&&err.message?err.message:t("error"),"err");
+    }
+    return;
+  }
+  logAct(state.user.id,"user_"+(on?"activate":"deactivate"),L(u.name)); saveDb(); render(); toast(t("savedOk"),"ok");
+}
+function uReset(id){
+  if(!isAdminAccessAllowed()) return;
+  const u=findU(id); if(!u) return;
+  if(u.cloudBacked){
+    openModal(`<h3>${t("resetPwd")} — ${esc(L(u.name))}</h3><p class="small muted">${t("cloudPwdNote")}</p><div class="mx"><button class="btn ghost" onclick="closeModal()">${t("close")}</button></div>`);
+    return;
+  }
   openModal(`<h3>${t("resetPwd")} — ${esc(L(u.name))}</h3>
    <label class="fl">${t("password")} *</label><input class="fl" id="admNewPw" type="password" placeholder="••••••••">
    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
-   <button class="btn primary" onclick="uResetSave('${u.id}')">${t("save")}</button></div>`) }
-function uResetSave(id){ const u=findU(id); if(!u)return;
+   <button class="btn primary" onclick="uResetSave('${esc(u.id)}')">${t("save")}</button></div>`) }
+function uResetSave(id){
+  if(!isAdminAccessAllowed()) return;
+  const u=findU(id); if(!u || u.cloudBacked) return;
   const pw=$("#admNewPw").value;
-  if(!pw||pw.length<6){ toast("Password must be at least 6 characters","err"); return }
+  if(!pw||pw.length<6){ toast(t("pwdTooShort"),"err"); return }
   u.salt=uid(); u.passHash=hashPw(pw,u.salt);
   logAct(state.user.id,"user_pwreset",L(u.name)); saveDb(); closeModal(); render();
   toast(t("savedOk"),"ok") }
 function pgAdminOrgs(){
+  if(!isAdminAccessAllowed()) return "";
   return `<div class="grid g2">
    <div class="card"><h3>${ic("site")} ${t("orgs")}</h3>
     <div class="tblwrap"><table class="tbl"><thead><tr><th>${t("orgName")}</th><th>${t("siteCount")}</th><th>${t("workers")}</th></tr></thead>
@@ -385,10 +476,13 @@ function pgAdminOrgs(){
   </div>`;
 }
 function pgActivity(){
-  return `<div class="card"><h3>${ic("doc")} ${t("activity")} (${t("monitoring")})</h3>
+  if(!isAdminAccessAllowed()) return "";
+  const sorted=[...(db.activity||[])].sort((a,b)=>(new Date(b.at||0).getTime()||0)-(new Date(a.at||0).getTime()||0)).slice(0,100);
+  return `<div class="card"><div class="spread"><h3>${ic("doc")} ${t("activity")} (${t("monitoring")})</h3>
+    ${state.cloudMode?`<span class="ad-live-dot">${window.WS_CLOUD?.isAdminLive?.()?t("adminLive"):t("adminSyncing")}</span>`:""}</div>
    <div class="tblwrap mt-s"><table class="tbl"><thead><tr>
    <th>${t("time")}</th><th>${t("actor")}</th><th>${t("action")}</th><th>${t("details")}</th></tr></thead>
-   <tbody>${db.activity.slice(0,80).map(a=>{ const u=findU(a.actorId);
+   <tbody>${sorted.map(a=>{ const u=findU(a.actorId);
    return `<tr><td class="t7">${fmtDT(a.at)}</td><td><b>${esc(u?L(u.name):"—")}</b> <span class="tiny muted">${u?t("role_"+u.role):""}</span></td>
    <td><span class="badge gray">${esc(a.key)}</span></td><td class="t7">${esc(a.detail||"")}</td></tr>`}).join("")}
    </tbody></table></div></div>`;
@@ -417,7 +511,8 @@ function pgAnalytics(){
   const attRate=sites.map(s=>{ const ws=siteWorkers(s.id);
     const days=[...new Set(db.attendance.filter(a=>a.siteId===s.id&&periodOf(a.date)===ym).map(a=>a.date))].length||1;
     const pres=db.attendance.filter(a=>a.siteId===s.id&&periodOf(a.date)===ym&&a.status==="approved").length;
-    const pct=Math.min(100,Math.round(100*pres/(ws.length*Math.max(1,days))));
+    const denom=ws.length*Math.max(1,days);
+    const pct=denom?Math.min(100,Math.round(100*pres/denom)):0;
     return {label:L(s.name).split(" ")[0],value:pct,color:"#0e7490",disp:digitLocal(pct)+"%"} });
   /* wage totals by site */
   const wageBySite=sites.map(s=>{ let tot=0;
@@ -457,6 +552,11 @@ function render(){
     return;
   }
   const role=state.user.role;
+  if(role==="admin" && !isAdminAccessAllowed()){
+    state.user=null; state.cloudMode=false;
+    showAdminLogin(t("adminDenied"));
+    return;
+  }
   const routes=ROUTES[role]||ROUTES.worker;
   const fn=routes[state.route]||routes.home;
   renderShell(fn());

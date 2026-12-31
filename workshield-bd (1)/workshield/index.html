@@ -1840,15 +1840,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
 
 }
 
-=======
-
 /* ---------- Floating RAG Help Assistant ---------- */
-.rag-root{position:fixed;right:18px;bottom:18px;z-index:95;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.rag-root{position:fixed;right:14px;bottom:14px;z-index:95;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 .rag-fab{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;
   background:linear-gradient(135deg,var(--brand) 0%,#0b4f6c 100%);color:#fff;font:inherit;font-weight:700;
   font-size:14px;cursor:pointer;box-shadow:0 8px 24px rgba(14,116,144,.38);transition:transform .15s,filter .15s}
 .rag-fab:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.rag-panel{width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 108px));background:var(--surface);
+.rag-panel{width:min(380px,calc(100vw - 24px));height:min(500px,calc(100dvh - 88px));background:var(--surface);
   border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;
   overflow:hidden;animation:pop .16s ease}
 .rag-head{background:linear-gradient(135deg,#0b1220 0%,var(--brand) 140%);color:#fff;padding:12px 14px;
@@ -1873,7 +1871,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
 .rag-src-lbl{font-size:10.5px;font-weight:700;color:var(--muted)}
 .rag-src-chip{font-size:10.5px;background:var(--brand-soft);color:var(--brand-2);border:1px solid #bae6fd;
   border-radius:6px;padding:1px 6px;font-weight:600}
-.rag-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);background:var(--surface)}
+.rag-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);background:var(--surface);scrollbar-width:none}
+.rag-chips::-webkit-scrollbar{display:none}
 .rag-chip{flex:none;border:1px solid var(--line-2);background:#f8fafc;color:var(--text);border-radius:999px;
   padding:4.5px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 .rag-chip:hover{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-2)}
@@ -3354,12 +3353,97 @@ ws-shift-time {
 
 .admin-dev-note {
     margin-top: 16px;
-    padding: 12px;
-    color: #475569;
+    padding: 12px 14px;
+    color: #334155;
     background: #f1f5f9;
+    border: 1px solid #e2e8f0;
     border-radius: 10px;
     font-size: 13px;
+    line-height: 1.5;
     text-align: center;
+}
+
+.admin-auth-err {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.wsa .admin-google-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 54px;
+    background: #0f172a;
+    color: #ffffff;
+    border: 1px solid #0f172a;
+    border-radius: 13px;
+    margin-top: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.wsa .admin-google-btn:hover:not(:disabled) {
+    background: #134e4a;
+    border-color: #134e4a;
+    transform: translateY(-1px);
+}
+
+.wsa .admin-google-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+.ad-live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ad-live-dot::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    animation: adPulse 2s ease-in-out infinite;
+}
+
+@keyframes adPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .45; transform: scale(.85); }
+}
+
+.ad-allow-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+@media (max-width: 720px) {
+    .ad-allow-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 
@@ -3464,6 +3548,7 @@ bn: {
   discDetected:"বেতন অসঙ্গতি শনাক্ত!", discFlagged:"এই পেমেন্টে হিসাবের সাথে গরমিল পাওয়া গেছে",
   reportComplaint:"অভিযোগ করুন", slip:"স্লিপ", downloadPdf:"PDF স্লিপ ডাউনলোড",
   pdfHint:"ব্রাউজারের প্রিন্ট ডায়ালগ খুলবে — 'Save as PDF' নির্বাচন করুন",
+  wageLawRef:"বাংলাদেশ শ্রম আইন, ২০০৬ অনুযায়ী: ধারা ১০০ (৮ ঘণ্টা দৈনিক), ধারা ১০৮ (দ্বিগুণ ওভারটাইম হার), ধারা ১২২–১২৩ (মজুরিকাল ও ৭ কর্মদিবসের মধ্যে পরিশোধ) ও ধারা ৮০ (দুর্ঘটনার নোটিশ)।",
   hazardNew:"ঝুঁকি রিপোর্ট করুন", category:"বিভাগ", severity:"তীব্রতা", description:"বিবরণ",
   photo:"ছবি (প্রমাণ)", addPhoto:"ছবি যুক্ত করুন", photoOptional:"ঐচ্ছিক — ক্যামেরা বা গ্যালারি থেকে",
   cat_structural:"কাঠামোগত", cat_electrical:"বৈদ্যুতিক", cat_fire:"অগ্নি নিরাপত্তা",
@@ -3587,6 +3672,13 @@ bn: {
   queue_safety:"নিরাপত্তা কর্মকর্তা", queue_restricted:"সীমাবদ্ধ প্রশাসক পর্যালোচক",
   ccat_attendance:"হাজিরা", ccat_overtime:"ওভারটাইম", ccat_deduction:"অননুমোদিত কর্তন", ccat_records:"চাকরির নথি",
   acceptRes:"সমাধান গ্রহণ ও বন্ধ করুন", closed:"বন্ধ", backHome:"হোমপেজে ফিরে যান",
+  adminPortalTitle:"অ্যাডমিন লগইন", adminPortalSub:"শুধুমাত্র অনুমোদিত ও যাচাইকৃত প্রশাসক Google অ্যাকাউন্ট দিয়ে প্রবেশ করা যাবে।",
+  adminGoogleBtn:"অ্যাডমিন Google অ্যাকাউন্ট দিয়ে সাইন ইন", adminRestrictedNote:"নিরাপত্তা যাচাই: অ-অনুমোদিত অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে প্রত্যাখ্যাত ও সাইন-আউট হবে।",
+  adminDenied:"এই Google অ্যাকাউন্টটি অ্যাডমিন হিসেবে অনুমোদিত নয়।",
+  adminLive:"লাইভ ক্লাউড সিঙ্ক", adminSyncing:"সিঙ্ক হচ্ছে...",
+  adminAllowlist:"অনুমোদিত অ্যাডমিন তালিকা", adminAllowHint:"কেবল যাচাইকৃত প্রাথমিক অ্যাডমিন ও এই তালিকার UID-গুলো অ্যাডমিন প্যানেলে প্রবেশ করতে পারবে।",
+  adminAddUid:"অ্যাডমিন UID যোগ করুন", adminRevoke:"প্রত্যাহার", adminPrimaryBadge:"প্রাথমিক অ্যাডমিন",
+  cloudPwdNote:"ক্লাউড অ্যাকাউন্টগুলো Google Sign-In ব্যবহার করে — স্থানীয় পাসওয়ার্ড প্রযোজ্য নয়।",
 },
 en: {
   appName:"WorkShield BD", appTag:"Workforce Safety & Rights Platform",
@@ -3625,6 +3717,7 @@ en: {
   discDetected:"Salary discrepancy detected!", discFlagged:"This payment does not match the calculated amount",
   reportComplaint:"File a complaint", slip:"slip", downloadPdf:"Download PDF slip",
   pdfHint:"Opens the browser print dialog — choose 'Save as PDF'",
+  wageLawRef:"Ref: Bangladesh Labour Act, 2006 — Sec. 100 (8h workday), Sec. 108 (2× overtime rate), Sec. 122–123 (wage period & payment within 7 working days), Sec. 80 (accident notice).",
   hazardNew:"Report a hazard", category:"Category", severity:"Severity", description:"Description",
   photo:"Photo (evidence)", addPhoto:"Add photo", photoOptional:"Optional — camera or gallery",
   cat_structural:"Structural", cat_electrical:"Electrical", cat_fire:"Fire safety",
@@ -3748,6 +3841,13 @@ en: {
   queue_safety:"Safety officer", queue_restricted:"Restricted admin reviewer",
   ccat_attendance:"Attendance", ccat_overtime:"Overtime", ccat_deduction:"Unauthorized deduction", ccat_records:"Employment records",
   acceptRes:"Accept resolution & close", closed:"Closed", backHome:"Back to home",
+  adminPortalTitle:"Administrator Access", adminPortalSub:"Sign in with an authorized, verified administrator Google account.",
+  adminGoogleBtn:"Sign in with Admin Google Account", adminRestrictedNote:"Security check: unauthorized accounts are automatically rejected and signed out.",
+  adminDenied:"This Google account is not authorized for administrator access.",
+  adminLive:"Live cloud sync", adminSyncing:"Syncing...",
+  adminAllowlist:"Authorized Admins", adminAllowHint:"Only the verified primary admin and UIDs listed here can access the admin panel.",
+  adminAddUid:"Add Admin UID", adminRevoke:"Revoke", adminPrimaryBadge:"Primary Admin",
+  cloudPwdNote:"Cloud accounts authenticate with Google Sign-In — local passwords do not apply.",
 }};
 
 /* ---------- utilities ---------- */
@@ -4709,9 +4809,9 @@ function renderLanding(){
 
         <button
           class="btn ghost"
-          onclick="goLogin()">
+          onclick="goLogin();setTimeout(()=>showRegister('worker'),80)">
 
-          ${t("tryDemo")}
+          ${t("register")}
 
         </button>
 
@@ -5709,20 +5809,10 @@ function renderLogin(msg="",keepPassword=false){
    WorkShield BD — Administrator Portal
 ========================================== */
 
-function showAdminLogin() {
-
-  const bn = state.lang === "bn";
-
-  const tr = (b, e) => bn ? b : e;
-
+function showAdminLogin(errMsg) {
   wsAuthLayout(`
-
     <div class="admin-login-panel">
-
-      <!-- Admin Shield -->
-
       <div class="admin-shield">
-
         <svg
           width="34"
           height="34"
@@ -5732,171 +5822,143 @@ function showAdminLogin() {
           stroke-width="1.7"
           stroke-linecap="round"
           stroke-linejoin="round">
-
-          <path
-            d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
-
+          <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
           <path d="M9 12l2 2 4-4"/>
-
         </svg>
-
       </div>
 
-      <!-- Portal Label -->
+      <div class="admin-portal-label">WORKSHIELD BD · ADMIN</div>
+      <h2 class="admin-title">${t("adminPortalTitle")}</h2>
+      <p class="admin-description">${t("adminPortalSub")}</p>
 
-      <div class="admin-portal-label">
+      ${errMsg ? `<div class="admin-auth-err" role="alert">${esc(errMsg)}</div>` : ""}
 
-        WORKSHIELD BD
-
-      </div>
-
-      <!-- Title -->
-
-      <h2 class="admin-title">
-
-        ${tr(
-          "অ্যাডমিন লগইন",
-          "Administrator Access"
-        )}
-
-      </h2>
-
-      <p class="admin-description">
-
-        ${tr(
-          "শুধুমাত্র অনুমোদিত প্রশাসকদের জন্য",
-          "Restricted to authorized administrators."
-        )}
-
-      </p>
-
-      <!-- Admin Login Form -->
-
-      <form
-        id="adminLoginForm"
-        onsubmit="event.preventDefault()">
-
-        <!-- Email -->
-
-        <label for="adminEmail">
-
-          ${tr(
-            "অফিশিয়াল ইমেইল",
-            "Official Email Address"
-          )}
-
-        </label>
-
-        <input
-          id="adminEmail"
-          type="email"
-          placeholder="admin@example.com"
-          autocomplete="off"
-        >
-
-        <!-- Password -->
-
-        <label for="adminPassword">
-
-          ${tr(
-            "পাসওয়ার্ড",
-            "Password"
-          )}
-
-        </label>
-
-        <div class="admin-password-wrap">
-
-          <input
-            id="adminPassword"
-            type="password"
-            placeholder="••••••••"
-            autocomplete="off"
-          >
-
-          <button
-            type="button"
-            class="admin-password-toggle"
-            onclick="toggleAdminPassword()">
-
-            ${tr("দেখুন", "Show")}
-
-          </button>
-
-        </div>
-
-        <!-- Sign In -->
-
-        <button
-          type="submit"
-          class="admin-login-btn"
-          disabled>
-
-          ${tr(
-            "অ্যাডমিন লগইন",
-            "Sign In"
-          )}
-
-          ${ic16("arrowR")}
-
-        </button>
-
-      </form>
-
-      <!-- Development Status -->
+      <button
+        type="button"
+        id="adminGBtn"
+        class="admin-google-btn"
+        onclick="doAdminGoogleLogin()">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.2-1.4 3.6-5.5 3.6-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3 14.7 2 12 2 6.5 2 2 6.5 2 12s4.5 10 10 10c5.8 0 9.6-4.1 9.6-9.8 0-.7-.1-1.2-.2-1.7H12z"/>
+        </svg>
+        <span>${t("adminGoogleBtn")}</span>
+      </button>
 
       <div class="admin-dev-note">
-
-        ${tr(
-          "অ্যাডমিন লগইন এখনো চালু হয়নি।",
-          "Administrator sign-in is not enabled yet."
-        )}
-
+        ${t("adminRestrictedNote")}
       </div>
-
-      <!-- Back Button -->
 
       <button
         type="button"
         class="admin-back-btn"
         onclick="renderLogin()">
-
-        ← ${tr(
-          "সাধারণ লগইনে ফিরে যান",
-          "Back to User Login"
-        )}
-
+        ← ${wsCopy("সাধারণ লগইনে ফিরে যান", "Back to User Login")}
       </button>
-
     </div>
-
   `);
-
 }
 
+function wsShouldDeferLiveRender(){
+  const modalOpen = $("#modalRoot") && $("#modalRoot").children.length > 0;
+  const active = document.activeElement;
+  const typing = active && ["INPUT","TEXTAREA","SELECT"].includes(active.tagName) && !active.closest(".top");
+  return !!(modalOpen || typing);
+}
 
-/* ---------- Admin Password Toggle ---------- */
+async function startAdminLive(fbUser, profile){
+  if(!window.WS_CLOUD || !fbUser || !profile) return false;
+  window._adminPendingRender = false;
+  const ok = await window.WS_CLOUD.startAdminRealtimeSync(
+    fbUser,
+    profile,
+    (liveDb) => {
+      if(!state.cloudMode || !state.user || state.user.role !== "admin") return;
+      db = liveDb;
+      const freshSelf = db.users.find(x => x.id === profile.id);
+      if(freshSelf) state.user = { ...freshSelf, role: "admin" };
+      runEscalations();
+      if(wsShouldDeferLiveRender()){
+        window._adminPendingRender = true;
+        return;
+      }
+      render();
+    },
+    (err) => {
+      if(err && err.code === "ws/admin-unauthorized"){
+        window.WS_CLOUD.signOutGoogle().catch(()=>{});
+        state.cloudMode = false; state.user = null;
+        showAdminLogin(t("adminDenied"));
+      }
+    }
+  );
+  return ok;
+}
 
-function toggleAdminPassword() {
+document.addEventListener("focusout", () => {
+  if(window._adminPendingRender && !wsShouldDeferLiveRender()){
+    window._adminPendingRender = false;
+    render();
+  }
+});
 
-  const input =
-    document.getElementById("adminPassword");
+function wsAuthErrText(err, fallbackIsAdmin){
+  const code = err && err.code ? String(err.code) : "";
+  if(code === "ws/admin-unauthorized") return t("adminDenied");
+  if(code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request"){
+    return wsCopy("সাইন-ইন বাতিল করা হয়েছে — আবার চেষ্টা করুন।","Sign-in popup was closed. Please try again.");
+  }
+  if(code === "auth/popup-blocked"){
+    return wsCopy("ব্রাউজার পপ-আপ ব্লক করেছে। পপ-আপ অনুমতি দিয়ে আবার চেষ্টা করুন।","Popup was blocked by your browser. Please allow popups and try again.");
+  }
+  if(code === "auth/unauthorized-domain"){
+    return wsCopy("এই ডোমেইনটি Firebase-এ অনুমোদিত নয়। Authorized domains-এ ডোমেইন যোগ করুন।","This domain is not authorized for Google Sign-In. Add it in Firebase Console → Authentication → Authorized domains.");
+  }
+  if(code === "auth/network-request-failed"){
+    return wsCopy("নেটওয়ার্ক সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।","Network error during sign-in. Check your connection and try again.");
+  }
+  return fallbackIsAdmin ? t("adminDenied") : (err && err.message ? err.message : t("error"));
+}
 
-  const button =
-    document.querySelector(".admin-password-toggle");
-
-  if (!input || !button) return;
-
-  const hidden = input.type === "password";
-
-  input.type = hidden ? "text" : "password";
-
-  button.textContent = hidden
-
-    ? (state.lang === "bn" ? "লুকান" : "Hide")
-
-    : (state.lang === "bn" ? "দেখুন" : "Show");
-
+async function doAdminGoogleLogin(){
+  if(!window.WS_CLOUD || !window.WS_CLOUD.isAvailable()){
+    showAdminLogin(wsCopy("Google লগইন এখন সংযুক্ত নেই। একটু পরে আবার চেষ্টা করুন।","Google sign-in is unavailable. Please try again shortly."));
+    return;
+  }
+  const btn = $("#adminGBtn");
+  if(btn) btn.disabled = true;
+  window._wsSigningIn = true;
+  try{
+    const { fbUser, profile } = await window.WS_CLOUD.signInAdminWithGoogle();
+    const cloudDb = await window.WS_CLOUD.syncWorkspaceFromCloud(fbUser, profile);
+    if(cloudDb){
+      db = cloudDb;
+      state.cloudMode = true;
+      const u = db.users.find(x => x.id === profile.id) || {
+        id: profile.id, role: "admin",
+        name: { en: profile.name, bn: profile.name },
+        email: profile.email, phone: profile.phone || "",
+        designation: { en: "Platform Admin", bn: "প্ল্যাটফর্ম প্রশাসক" },
+        orgId: "", siteId: "", active: true,
+        createdAt: nowISO(), lastLogin: nowISO(), cloudBacked: true
+      };
+      state.user = { ...u, role: "admin" };
+      state.route = "home";
+      location.hash = "#/home";
+      render();
+      await startAdminLive(fbUser, profile);
+      toast(t("adminLive") + " ✓ " + L(state.user.name), "ok");
+      window.WS_CLOUD.logActivity("admin_login", "admin_portal_google").catch(()=>{});
+    }
+  }catch(err){
+    const code = err && err.code ? String(err.code) : "";
+    if(code && !["ws/admin-unauthorized","auth/popup-closed-by-user","auth/cancelled-popup-request","auth/popup-blocked","auth/unauthorized-domain","auth/network-request-failed"].includes(code)){
+      console.error(err);
+    }
+    showAdminLogin(wsAuthErrText(err, false));
+  }finally{
+    window._wsSigningIn = false;
+    if(btn) btn.disabled = false;
+  }
 }
 
 async function doGoogleLogin(){
@@ -5907,8 +5969,9 @@ async function doGoogleLogin(){
   }
   const roleEl=$("#cloudRole"), prefRole=roleEl?roleEl.value:"worker";
   const btn=$("#gBtn"); if(btn)btn.disabled=true;
+  window._wsSigningIn = true;
   try{
-    const {fbUser,profile}=await window.WS_CLOUD.signInWithGoogle(prefRole);
+    const {fbUser,profile,isAdmin}=await window.WS_CLOUD.signInWithGoogle(prefRole);
     const cloudDb=await window.WS_CLOUD.syncWorkspaceFromCloud(fbUser,profile);
     if(cloudDb){
       db=cloudDb;
@@ -5920,13 +5983,20 @@ async function doGoogleLogin(){
       };
       if(!db.users.length)db.users.push(u);
       state.user=u; state.route="home"; location.hash="#/home"; render();
-      toast(t("cloudMode")+" ✓ "+L(u.name),"ok");
+      if(isAdmin && u.role === "admin"){
+        await startAdminLive(fbUser, profile);
+      }
+      toast((isAdmin && u.role === "admin" ? t("adminLive") : t("cloudMode"))+" ✓ "+L(u.name),"ok");
       window.WS_CLOUD.logActivity("login","cloud_google").catch(()=>{});
     }
   }catch(err){
-    console.error(err);
-    renderLogin(err&&err.message?err.message:t("error"));
+    const code=err&&err.code?String(err.code):"";
+    if(!["auth/popup-closed-by-user","auth/cancelled-popup-request","auth/popup-blocked","auth/unauthorized-domain","auth/network-request-failed"].includes(code)){
+      console.error(err);
+    }
+    renderLogin(wsAuthErrText(err, false));
   }finally{
+    window._wsSigningIn = false;
     if(btn)btn.disabled=false;
   }
 }
@@ -5941,9 +6011,48 @@ async function cloudSeedNow(){
     if(cloudDb){ db=cloudDb; state.user=db.users.find(x=>x.id===profile.id)||state.user; render(); toast(t("savedOk"),"ok"); }
   }catch(err){ toast(err&&err.message?err.message:t("error"),"err") }
 }
-window.onWsCloudAuth = function(fbUser){
-  if(!fbUser && state.cloudMode){
-    state.cloudMode=false; state.user=null; loadDb(); if(!db||!db.users)seed(); render();
+window.onWsCloudAuth = async function(fbUser){
+  if(!fbUser){
+    if(window.WS_CLOUD) window.WS_CLOUD.stopRealtimeSync();
+    if(state.cloudMode){
+      state.cloudMode=false; state.user=null; loadDb(); if(!db||!db.users)seed(); render();
+    }
+    return;
+  }
+  // Smoothly restore verified cloud admin session on page reload
+  if(!state.user && window.WS_CLOUD && !window._wsRestoringCloud && !window._wsSigningIn){
+    window._wsRestoringCloud = true;
+    try{
+      const isAdmin = await window.WS_CLOUD.verifyIsAdmin(fbUser);
+      if(isAdmin){
+        const profile = await window.WS_CLOUD.ensureUserProfile(fbUser, "admin", true);
+        if(profile && profile.role === "admin"){
+          window.WS_CLOUD.setProfile(profile);
+          const cloudDb = await window.WS_CLOUD.syncWorkspaceFromCloud(fbUser, profile);
+          if(cloudDb){
+            db = cloudDb;
+            state.cloudMode = true;
+            state.user = db.users.find(x => x.id === profile.id) || {
+              id: profile.id, role: "admin",
+              name: { en: profile.name, bn: profile.name },
+              email: profile.email, phone: profile.phone || "",
+              designation: { en: "Platform Admin", bn: "প্ল্যাটফর্ম প্রশাসক" },
+              orgId: "", siteId: "", active: true,
+              createdAt: nowISO(), lastLogin: nowISO(), cloudBacked: true
+            };
+            if(!location.hash || location.hash === "#/" || location.hash === "#/login"){
+              state.route = "home"; location.hash = "#/home";
+            }
+            render();
+            await startAdminLive(fbUser, profile);
+          }
+        }
+      }
+    }catch(err){
+      console.warn("Cloud admin restore skipped:", err);
+    }finally{
+      window._wsRestoringCloud = false;
+    }
   }
 };
 function fillCred(email){ $("#liEmail").value=email; $("#liPw").value=DEMO_PW; $("#liEmail").focus() }
@@ -6626,7 +6735,8 @@ function pgWorkerWages(){
         <div class="tiny muted">${digitLocal(calc.otHours)}h OT</div></div>
       <div class="card pad-s center" style="border:2px solid var(--brand)"><b style="font-size:19px;color:var(--brand)">${money(calc.total)}</b>
         <div class="tiny muted">${t("total")}</div></div>
-    </div></div>
+    </div>
+    <p class="tiny muted mt-s">${t("wageLawRef")}</p></div>
   <div class="card"><h3>${ic("doc")} ${t("payHistory")}</h3>
     ${pays.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
       <th>${t("period")}</th><th>${t("calcWage")}</th><th>${t("amount")} (${t("paid")})</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
@@ -6806,6 +6916,11 @@ function hazardDetail(id){
 function hazardTake(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
   h.status="in_progress"; h.assigneeId=state.user.id;
   h.timeline.push({at:nowISO(),actorId:state.user.id,action:"in_progress",note:""});
+  if(state.cloudMode&&window.WS_CLOUD){
+    window.WS_CLOUD.updateDocStrict("hazards",id,{status:"in_progress",officerId:window.WS_CLOUD.cleanId(state.user.id)})
+      .then(()=>window.WS_CLOUD.logActivity("hazard_take",id).catch(()=>{}))
+      .catch(err=>toast(err&&err.message?err.message:t("error"),"err"));
+  }
   notify(h.reporterId,t("notifHazardUpdate"),t("in_progress"),"hazards"); saveDb(); closeModal(); render() }
 function hazardResolveForm(id){ window._hrRepairPhoto=null;
   openModal(`<h3>${t("correctiveAction")}</h3>
@@ -6823,7 +6938,9 @@ function hazardResolve(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
   h.status="resolved"; if(dl)h.deadline=dl; if(window._hrRepairPhoto)h.repairPhoto=window._hrRepairPhoto;
   h.timeline.push({at:nowISO(),actorId:state.user.id,action:"resolved",note:{en:note,bn:note}});
   if(state.cloudMode&&window.WS_CLOUD){
-    window.WS_CLOUD.updateDocStrict("hazards",id,{status:"resolved",deadline:dl,correctiveAction:window.WS_CLOUD.clip(note,1000)}).catch(()=>{});
+    window.WS_CLOUD.updateDocStrict("hazards",id,{status:"resolved",deadline:dl,correctiveAction:window.WS_CLOUD.clip(note,1000)})
+      .then(()=>window.WS_CLOUD.logActivity("hazard_resolve",id).catch(()=>{}))
+      .catch(err=>toast(err&&err.message?err.message:t("error"),"err"));
   }
   notify(h.reporterId,t("notifHazardUpdate"),t("resolve")+" ✓","hazards"); logAct(state.user.id,"hazard_resolve",id);
   saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
@@ -6926,7 +7043,9 @@ function complaintRespond(id,alsoResolve){
   if(alsoResolve)c.status="resolved";
   else if(c.status==="submitted")c.status="in_review";
   if(state.cloudMode&&window.WS_CLOUD){
-    window.WS_CLOUD.updateDocStrict("complaints",id,{status:c.status,resolutionNote:window.WS_CLOUD.clip(txt,1500)}).catch(()=>{});
+    window.WS_CLOUD.updateDocStrict("complaints",id,{status:c.status,resolutionNote:window.WS_CLOUD.clip(txt,1500)})
+      .then(()=>window.WS_CLOUD.logActivity("complaint_respond",L(c.subject)).catch(()=>{}))
+      .catch(err=>toast(err&&err.message?err.message:t("error"),"err"));
   }
   notify(c.workerId,alsoResolve?t("notifComplaintResp")+" ✓":t("notifComplaintResp"),L(c.subject),"complaints");
   logAct(state.user.id,"complaint_respond",L(c.subject)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
@@ -6953,7 +7072,7 @@ function pgProfile(){
     <div class="small"><b>${t("email")}:</b> ${esc(u.email)}</div>
     <div class="small mt-s"><b>${t("phone")}:</b> ${esc(u.phone)}</div>
     ${site?`<div class="small mt-s"><b>${t("worksite")}:</b> ${esc(L(site.name))}</div>`:""}
-    ${u.orgId?`<div class="small mt-s"><b>${t("org")}:</b> ${esc(L(findOrg(u.orgId).name))}</div>`:""}
+    ${u.orgId&&findOrg(u.orgId)?`<div class="small mt-s"><b>${t("org")}:</b> ${esc(L(findOrg(u.orgId).name))}</div>`:""}
     <div class="small mt-s"><b>${t("lastLogin")}:</b> ${u.lastLogin?fmtDT(u.lastLogin):t("never")}</div>
     <div class="mt"><button class="btn ghost" onclick="toggleLang()">${ic("lang")} ${t("langToggle")}</button>
     <button class="btn danger" onclick="doLogout()">${ic("logout")} ${t("logout")}</button></div></div>
@@ -6965,7 +7084,12 @@ function pgProfile(){
   </div>`;
 }
 async function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
-  if(state.cloudMode&&window.WS_CLOUD){ await window.WS_CLOUD.signOutGoogle().catch(()=>{}); state.cloudMode=false; loadDb(); if(!db||!db.users)seed() }
+  if(state.cloudMode&&window.WS_CLOUD){
+    window.WS_CLOUD.logActivity("logout","").catch(()=>{});
+    window.WS_CLOUD.stopRealtimeSync();
+    await window.WS_CLOUD.signOutGoogle().catch(()=>{});
+    state.cloudMode=false; loadDb(); if(!db||!db.users)seed();
+  }
   state.user=null; state.view="landing"; localStorage.removeItem(SESSION_KEY); location.hash="#/"; render() }
 </script>
 <script>
@@ -8184,8 +8308,15 @@ function inspToHazard(id){
 }
 
 /* ---------- ADMIN ---------- */
+function isAdminAccessAllowed(){
+  if(!state.user || state.user.role !== "admin") return false;
+  if(state.cloudMode){
+    return !!(window.WS_CLOUD && window.WS_CLOUD.isAdminVerified && window.WS_CLOUD.isAdminVerified());
+  }
+  return true;
+}
 function pgAdminHome(){
-  if(state.user?.role!=="admin") return "";
+  if(!isAdminAccessAllowed()) return "";
   const bn=state.lang==="bn", tr=(b,e)=>bn?b:e, n=x=>digitLocal(String(x));
   const users=db.users||[], logs=db.activity||[];
   const complaints=(db.complaints||[]).filter(c=>["submitted","in_review","reopened"].includes(c.status));
@@ -8269,7 +8400,7 @@ function pgAdminHome(){
   @media(max-width:520px){.ad-home section,.ad-home .ad-stat{padding:14px}.ad-home .ad-stats{gap:9px}.ad-home .ad-bars{gap:3px}.ad-home .ad-col{font-size:11px}}
   </style>
   <div class="ad-head"><div><h2>${tr("প্ল্যাটফর্মের সারসংক্ষেপ","Platform overview")}</h2>
-    <p>${esc(L(state.user.name))} · ${t("role_admin")} · ${state.cloudMode?tr("ক্লাউড থেকে লোড করা তথ্য","Loaded cloud records"):tr("স্থানীয় তথ্য","Local data")}</p></div>
+    <p>${esc(L(state.user.name))} · ${t("role_admin")} · ${state.cloudMode?`<span class="ad-live-dot">${window.WS_CLOUD?.isAdminLive?.()?t("adminLive"):t("adminSyncing")}</span>`:tr("স্থানীয় তথ্য","Local data")}</p></div>
     <div class="ad-links">${["users","orgs","analytics"].map(k=>`<a href="#/${k}">${t(k)} →</a>`).join("")}</div></div>
   <div class="ad-stats">${stats.map(([route,label,value],i)=>`<a class="ad-stat" href="#/${route}" style="--tone:${colors[i]}">${label}<b>${n(value)}</b></a>`).join("")}</div>
   <div class="ad-grid">
@@ -8296,13 +8427,35 @@ function pgAdminHome(){
   </div></div>`;
 }
 function pgAdminUsers(){
+  if(!isAdminAccessAllowed()) return "";
   const f=window._uFilter||"all"; window._uFilter=f;
   let users=db.users.slice().sort((a,b)=>a.role.localeCompare(b.role)||L(a.name).localeCompare(L(b.name)));
   if(f!=="all")users=users.filter(u=>u.role===f);
   const chips=[["all",t("all")],["worker",t("role_worker")],["employer",t("role_employer")],["officer",t("role_officer")],["admin",t("role_admin")]]
     .map(([v,l])=>`<button class="chip ${f===v?"sel":""}" onclick="window._uFilter='${v}';render()">${l}</button>`).join("");
-  return `<div class="card mb"><h3>${ic("users")} ${t("access")} — ${t("users")} (${digitLocal(db.users.length)})</h3>
+  const allowlistHtml = (state.cloudMode && window.WS_CLOUD) ? (() => {
+    const primaryEmails = window.WS_CLOUD.getPrimaryAdminEmails ? window.WS_CLOUD.getPrimaryAdminEmails() : [window.WS_CLOUD.getPrimaryAdminEmail()];
+    const extraAdmins = db.admins || [];
+    return `<div class="card mb">
+      <div class="spread"><h3>${ic("shield")} ${t("adminAllowlist")}</h3><span class="ad-live-dot">${window.WS_CLOUD.isAdminLive()?t("adminLive"):t("adminSyncing")}</span></div>
+      <p class="tiny muted">${t("adminAllowHint")}</p>
+      <div class="tblwrap mt-s"><table class="tbl"><thead><tr><th>UID / ${t("email")}</th><th>${t("note")}</th><th>${t("actions")}</th></tr></thead><tbody>
+        ${primaryEmails.map(em=>`<tr><td><b>${esc(em)}</b></td><td>${badge(t("adminPrimaryBadge"),"ok")}</td><td class="tiny muted">—</td></tr>`).join("")}
+        ${extraAdmins.map(a=>`<tr><td><b>${esc(a.id)}</b>${a.email?`<div class="tiny muted">${esc(a.email)}</div>`:""}</td>
+          <td class="t7">${esc(a.note||"—")}</td>
+          <td>${a.id!==state.user.id?`<button class="btn danger sm" onclick="admRevokeAdmin('${esc(a.id)}')">${t("adminRevoke")}</button>`:badge(t("role_admin"),"dark")}</td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="ad-allow-form">
+        <input class="fl" id="admNewUid" placeholder="Firebase Auth UID" style="margin:0">
+        <input class="fl" id="admNewEmail" placeholder="${t("email")} (${t("optional")})" style="margin:0">
+        <button class="btn primary sm" onclick="admAddAdmin()">${ic("plus")} ${t("adminAddUid")}</button>
+      </div>
+    </div>`;
+  })() : "";
+  return `<div class="card mb"><div class="spread"><h3>${ic("users")} ${t("access")} — ${t("users")} (${digitLocal(db.users.length)})</h3>
+    ${state.cloudMode?`<span class="ad-live-dot">${window.WS_CLOUD?.isAdminLive?.()?t("adminLive"):t("adminSyncing")}</span>`:""}</div>
    <div class="row mt-s">${chips}</div></div>
+  ${allowlistHtml}
   <div class="tblwrap"><table class="tbl"><thead><tr>
    <th>${t("name")}</th><th>${t("role")}</th><th>${t("org")}/${t("worksite")}</th><th>${t("lastLogin")}</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
    <tbody>${users.map(u=>{ const s=userSite(u), o=u.orgId?findOrg(u.orgId):null;
@@ -8312,25 +8465,87 @@ function pgAdminUsers(){
     <td class="t7">${u.lastLogin?fmtDT(u.lastLogin):t("never")}</td>
     <td>${u.active?badge(t("activeU"),"ok"):badge(t("inactiveU"),"danger")}</td>
     <td>${u.id!==state.user.id?`<div class="row" style="gap:6px">
-      ${u.active?`<button class="btn ghost sm" onclick="uToggle('${u.id}',false)">${t("deactivate")}</button>`
-      :`<button class="btn ok sm" onclick="uToggle('${u.id}',true)">${t("activate")}</button>`}
-      <button class="btn ghost sm" onclick="uReset('${u.id}')">${t("resetPwd")}</button></div>`:badge(t("role_admin"),"dark")}</td></tr>`}).join("")}
+      ${u.active?`<button class="btn ghost sm" onclick="uToggle('${esc(u.id)}',false)">${t("deactivate")}</button>`
+      :`<button class="btn ok sm" onclick="uToggle('${esc(u.id)}',true)">${t("activate")}</button>`}
+      ${u.cloudBacked?`<span class="tiny muted">Google</span>`:`<button class="btn ghost sm" onclick="uReset('${esc(u.id)}')">${t("resetPwd")}</button>`}</div>`:badge(t("role_admin"),"dark")}</td></tr>`}).join("")}
    </tbody></table></div>`;
 }
-function uToggle(id,on){ const u=findU(id); if(!u)return;
-  u.active=on; logAct(state.user.id,"user_"+(on?"activate":"deactivate"),L(u.name)); saveDb(); render(); toast(t("savedOk"),"ok") }
-function uReset(id){ const u=findU(id); if(!u)return;
+async function admAddAdmin(){
+  if(!isAdminAccessAllowed() || !state.cloudMode || !window.WS_CLOUD) return;
+  const uidVal = ($("#admNewUid")?.value||"").trim();
+  const emailVal = ($("#admNewEmail")?.value||"").trim();
+  if(!uidVal || !/^[a-zA-Z0-9_-]{6,128}$/.test(uidVal)){
+    toast(state.lang==="bn"?"সঠিক Firebase Auth UID দিন।":"Enter a valid Firebase Auth UID.","err");
+    return;
+  }
+  try{
+    await window.WS_CLOUD.setAdminAllowlist(uidVal, true, emailVal, "Added via Admin Portal");
+    await window.WS_CLOUD.logActivity("admin_grant", uidVal + (emailVal ? " ("+emailVal+")" : "")).catch(()=>{});
+    if($("#admNewUid")) $("#admNewUid").value = "";
+    if($("#admNewEmail")) $("#admNewEmail").value = "";
+    toast(t("savedOk"), "ok");
+  }catch(err){
+    toast(err && err.message ? err.message : t("error"), "err");
+  }
+}
+async function admRevokeAdmin(uidVal){
+  if(!isAdminAccessAllowed() || !state.cloudMode || !window.WS_CLOUD) return;
+  if(uidVal === state.user.id) return;
+  confirmBox(
+    state.lang==="bn"?"এই অ্যাডমিন অ্যাক্সেস প্রত্যাহার করবেন?":"Revoke administrator access for this UID?",
+    t("adminRevoke"),
+    async () => {
+      try{
+        await window.WS_CLOUD.setAdminAllowlist(uidVal, false);
+        await window.WS_CLOUD.logActivity("admin_revoke", uidVal).catch(()=>{});
+        toast(t("savedOk"), "ok");
+      }catch(err){
+        toast(err && err.message ? err.message : t("error"), "err");
+      }
+    }
+  );
+}
+async function uToggle(id,on){
+  if(!isAdminAccessAllowed()) return;
+  const u=findU(id); if(!u) return;
+  const prev=u.active;
+  u.active=on;
+  if(state.cloudMode && window.WS_CLOUD){
+    try{
+      await window.WS_CLOUD.updateDocStrict("users", id, { active: !!on });
+      await window.WS_CLOUD.logActivity("user_"+(on?"activate":"deactivate"), L(u.name)).catch(()=>{});
+      toast(t("savedOk"),"ok");
+      render();
+    }catch(err){
+      u.active=prev;
+      render();
+      toast(err&&err.message?err.message:t("error"),"err");
+    }
+    return;
+  }
+  logAct(state.user.id,"user_"+(on?"activate":"deactivate"),L(u.name)); saveDb(); render(); toast(t("savedOk"),"ok");
+}
+function uReset(id){
+  if(!isAdminAccessAllowed()) return;
+  const u=findU(id); if(!u) return;
+  if(u.cloudBacked){
+    openModal(`<h3>${t("resetPwd")} — ${esc(L(u.name))}</h3><p class="small muted">${t("cloudPwdNote")}</p><div class="mx"><button class="btn ghost" onclick="closeModal()">${t("close")}</button></div>`);
+    return;
+  }
   openModal(`<h3>${t("resetPwd")} — ${esc(L(u.name))}</h3>
    <label class="fl">${t("password")} *</label><input class="fl" id="admNewPw" type="password" placeholder="••••••••">
    <div class="mx"><button class="btn ghost" onclick="closeModal()">${t("cancel")}</button>
-   <button class="btn primary" onclick="uResetSave('${u.id}')">${t("save")}</button></div>`) }
-function uResetSave(id){ const u=findU(id); if(!u)return;
+   <button class="btn primary" onclick="uResetSave('${esc(u.id)}')">${t("save")}</button></div>`) }
+function uResetSave(id){
+  if(!isAdminAccessAllowed()) return;
+  const u=findU(id); if(!u || u.cloudBacked) return;
   const pw=$("#admNewPw").value;
-  if(!pw||pw.length<6){ toast("Password must be at least 6 characters","err"); return }
+  if(!pw||pw.length<6){ toast(t("pwdTooShort"),"err"); return }
   u.salt=uid(); u.passHash=hashPw(pw,u.salt);
   logAct(state.user.id,"user_pwreset",L(u.name)); saveDb(); closeModal(); render();
   toast(t("savedOk"),"ok") }
 function pgAdminOrgs(){
+  if(!isAdminAccessAllowed()) return "";
   return `<div class="grid g2">
    <div class="card"><h3>${ic("site")} ${t("orgs")}</h3>
     <div class="tblwrap"><table class="tbl"><thead><tr><th>${t("orgName")}</th><th>${t("siteCount")}</th><th>${t("workers")}</th></tr></thead>
@@ -8348,10 +8563,13 @@ function pgAdminOrgs(){
   </div>`;
 }
 function pgActivity(){
-  return `<div class="card"><h3>${ic("doc")} ${t("activity")} (${t("monitoring")})</h3>
+  if(!isAdminAccessAllowed()) return "";
+  const sorted=[...(db.activity||[])].sort((a,b)=>(new Date(b.at||0).getTime()||0)-(new Date(a.at||0).getTime()||0)).slice(0,100);
+  return `<div class="card"><div class="spread"><h3>${ic("doc")} ${t("activity")} (${t("monitoring")})</h3>
+    ${state.cloudMode?`<span class="ad-live-dot">${window.WS_CLOUD?.isAdminLive?.()?t("adminLive"):t("adminSyncing")}</span>`:""}</div>
    <div class="tblwrap mt-s"><table class="tbl"><thead><tr>
    <th>${t("time")}</th><th>${t("actor")}</th><th>${t("action")}</th><th>${t("details")}</th></tr></thead>
-   <tbody>${db.activity.slice(0,80).map(a=>{ const u=findU(a.actorId);
+   <tbody>${sorted.map(a=>{ const u=findU(a.actorId);
    return `<tr><td class="t7">${fmtDT(a.at)}</td><td><b>${esc(u?L(u.name):"—")}</b> <span class="tiny muted">${u?t("role_"+u.role):""}</span></td>
    <td><span class="badge gray">${esc(a.key)}</span></td><td class="t7">${esc(a.detail||"")}</td></tr>`}).join("")}
    </tbody></table></div></div>`;
@@ -8380,7 +8598,8 @@ function pgAnalytics(){
   const attRate=sites.map(s=>{ const ws=siteWorkers(s.id);
     const days=[...new Set(db.attendance.filter(a=>a.siteId===s.id&&periodOf(a.date)===ym).map(a=>a.date))].length||1;
     const pres=db.attendance.filter(a=>a.siteId===s.id&&periodOf(a.date)===ym&&a.status==="approved").length;
-    const pct=Math.min(100,Math.round(100*pres/(ws.length*Math.max(1,days))));
+    const denom=ws.length*Math.max(1,days);
+    const pct=denom?Math.min(100,Math.round(100*pres/denom)):0;
     return {label:L(s.name).split(" ")[0],value:pct,color:"#0e7490",disp:digitLocal(pct)+"%"} });
   /* wage totals by site */
   const wageBySite=sites.map(s=>{ let tot=0;
@@ -8420,6 +8639,11 @@ function render(){
     return;
   }
   const role=state.user.role;
+  if(role==="admin" && !isAdminAccessAllowed()){
+    state.user=null; state.cloudMode=false;
+    showAdminLogin(t("adminDenied"));
+    return;
+  }
   const routes=ROUTES[role]||ROUTES.worker;
   const fn=routes[state.route]||routes.home;
   renderShell(fn());

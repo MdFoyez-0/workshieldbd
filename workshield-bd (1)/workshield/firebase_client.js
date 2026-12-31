@@ -14,6 +14,8 @@ import {
   getDocs,
   setDoc,
   updateDoc,
+  deleteDoc,
+  onSnapshot,
   collection,
   query,
   where,
@@ -30,7 +32,8 @@ const OperationType = {
   WRITE: 'write',
 };
 
-const ADMIN_EMAIL = 'md.foyez.03f@gmail.com';
+const ADMIN_EMAILS = ['md.foyez.03f@gmail.com', 'fahimislamrahat1@gmail.com'];
+const ADMIN_EMAIL = ADMIN_EMAILS[0];
 const VALID_ID = (id) => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id);
 const cleanId = (id) => {
   const s = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 128);
@@ -41,8 +44,10 @@ const isoOf = (ts) => {
   if (!ts) return new Date().toISOString();
   if (typeof ts === 'string') return ts;
   if (typeof ts.toDate === 'function') return ts.toDate().toISOString();
+  if (typeof ts.seconds === 'number') return new Date(ts.seconds * 1000).toISOString();
   return new Date().toISOString();
 };
+const toBi = (v) => (v && typeof v === 'object' ? v : { en: String(v || ''), bn: String(v || '') });
 
 let app = null;
 let auth = null;
@@ -51,7 +56,12 @@ let googleProvider = null;
 let ready = false;
 let currentFbUser = null;
 let currentProfile = null;
+let currentAdminVerified = false;
 let initError = null;
+let activeUnsubs = [];
+let adminLiveActive = false;
+let lastSyncAt = null;
+const privateInfoCache = new Map();
 
 function handleFirestoreError(error, operationType, path) {
   const errInfo = {
@@ -74,6 +84,23 @@ function handleFirestoreError(error, operationType, path) {
   throw new Error(JSON.stringify(errInfo));
 }
 
+function isBootstrapAdminUser(fbUser) {
+  const email = String(fbUser?.email || '').trim().toLowerCase();
+  return !!(fbUser && fbUser.emailVerified === true && ADMIN_EMAILS.includes(email));
+}
+
+async function verifyIsAdmin(fbUser) {
+  if (!fbUser || !db || fbUser.emailVerified !== true) return false;
+  if (isBootstrapAdminUser(fbUser)) return true;
+  const uid = cleanId(fbUser.uid);
+  try {
+    const aSnap = await getDoc(doc(db, 'admins', uid));
+    return aSnap.exists();
+  } catch {
+    return false;
+  }
+}
+
 async function testConnection() {
   if (!db) return;
   try {
@@ -85,9 +112,9 @@ async function testConnection() {
   }
 }
 
-async function safeGetDocs(colName, constraints) {
+async function safeGetDocs(colName, constraints, maxDocs = 50) {
   try {
-    const q = query(collection(db, colName), ...constraints, limit(50));
+    const q = query(collection(db, colName), ...constraints, limit(maxDocs));
     const snap = await getDocs(q);
     return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
   } catch (error) {
@@ -95,132 +122,52 @@ async function safeGetDocs(colName, constraints) {
   }
 }
 
-async function ensureUserProfile(fbUser, preferredRole) {
-  if (!fbUser || !db) return null;
-  const uid = cleanId(fbUser.uid);
-  const userRef = doc(db, 'users', uid);
-  const privRef = doc(db, 'users', uid, 'private', 'info');
-  const isBootAdmin = fbUser.emailVerified && String(fbUser.email || '').toLowerCase() === ADMIN_EMAIL;
-
-  let snap;
-  try {
-    snap = await getDoc(userRef);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, `users/${uid}`);
+function stopRealtimeSync() {
+  for (const unsub of activeUnsubs) {
+    try { unsub(); } catch { /* ignore */ }
   }
-
-  if (snap.exists()) {
-    const data = snap.data();
-    let priv = { email: fbUser.email || '', phone: '' };
-    try {
-      const pSnap = await getDoc(privRef);
-      if (pSnap.exists()) priv = pSnap.data();
-    } catch {
-      // Non-fatal fallback to auth email
-    }
-    return { id: uid, ...data, email: priv.email || fbUser.email || '', phone: priv.phone || '' };
-  }
-
-  const allowedRole = ['worker', 'employer', 'officer'].includes(preferredRole) ? preferredRole : 'worker';
-  const role = isBootAdmin ? 'admin' : allowedRole;
-  const displayName = clip(fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'User'), 120);
-
-  const pubPayload = {
-    uid,
-    role,
-    name: displayName,
-    designation: role === 'admin' ? 'Platform Admin' : role === 'employer' ? 'Employer' : role === 'officer' ? 'Safety Officer' : 'Worker',
-    orgId: '',
-    siteId: '',
-    active: true,
-    ownerId: uid,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
-
-  try {
-    await setDoc(userRef, pubPayload);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, `users/${uid}`);
-  }
-
-  try {
-    await setDoc(privRef, {
-      ownerId: uid,
-      email: clip(fbUser.email || 'unknown@workshield.bd', 180),
-      phone: '',
-      updatedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, `users/${uid}/private/info`);
-  }
-
-  return {
-    id: uid,
-    uid,
-    role,
-    name: displayName,
-    designation: pubPayload.designation,
-    orgId: '',
-    siteId: '',
-    active: true,
-    ownerId: uid,
-    email: fbUser.email || '',
-    phone: '',
-    createdAt: new Date().toISOString(),
-  };
+  activeUnsubs = [];
+  adminLiveActive = false;
 }
 
-async function syncWorkspaceFromCloud(fbUser, profile) {
-  if (!fbUser || !profile || !db) return null;
-  const uid = cleanId(fbUser.uid);
-  const isAdmin = profile.role === 'admin' || (fbUser.emailVerified && String(fbUser.email || '').toLowerCase() === ADMIN_EMAIL);
+async function hydrateUserPrivateInfo(usersRaw) {
+  if (!db || !Array.isArray(usersRaw)) return usersRaw;
+  const missing = usersRaw
+    .map((u) => cleanId(u.id))
+    .filter((id) => VALID_ID(id) && !privateInfoCache.has(id));
+  if (missing.length) {
+    await Promise.all(
+      missing.slice(0, 50).map(async (uid) => {
+        try {
+          const pSnap = await getDoc(doc(db, 'users', uid, 'private', 'info'));
+          privateInfoCache.set(uid, pSnap.exists() ? pSnap.data() : {});
+        } catch {
+          privateInfoCache.set(uid, {});
+        }
+      })
+    );
+  }
+  return usersRaw.map((u) => {
+    const priv = privateInfoCache.get(cleanId(u.id)) || {};
+    return { ...u, email: u.email || priv.email || '', phone: u.phone || priv.phone || '' };
+  });
+}
 
-  const byOwner = isAdmin ? [] : [where('ownerId', '==', uid)];
-  const byOfficerOrOwner = isAdmin ? [] : [where('ownerId', '==', uid)];
-  const byWorkerOrEmp = (field) => (isAdmin ? [] : [where(field, '==', uid)]);
+function mapRawToDb(raw, uid, profile) {
+  const usersRaw = raw.users || [];
+  const orgsRaw = raw.orgs || [];
+  const sitesRaw = raw.sites || [];
+  const agsRaw = raw.agreements || [];
+  const attRaw = raw.attendance || [];
+  const otRaw = raw.overtime || [];
+  const paysRaw = raw.payments || [];
+  const hazRaw = raw.hazards || [];
+  const compRaw = raw.complaints || [];
+  const inspRaw = raw.inspections || [];
+  const notifRaw = raw.notifications || [];
+  const actRaw = raw.activity || [];
+  const adminsRaw = raw.admins || [];
 
-  const [
-    orgsRaw,
-    sitesRaw,
-    agsRaw,
-    attRaw,
-    otRaw,
-    paysRaw,
-    hazRaw,
-    compRaw,
-    inspRaw,
-    notifRaw,
-    actRaw,
-    usersRaw,
-  ] = await Promise.all([
-    safeGetDocs('orgs', byOwner),
-    profile.role === 'officer' && !isAdmin
-      ? safeGetDocs('sites', [where('officerId', '==', uid)])
-      : safeGetDocs('sites', byOfficerOrOwner),
-    profile.role === 'employer' && !isAdmin
-      ? safeGetDocs('agreements', byWorkerOrEmp('employerId'))
-      : safeGetDocs('agreements', byWorkerOrEmp('workerId')),
-    profile.role === 'employer' && !isAdmin
-      ? safeGetDocs('attendance', byWorkerOrEmp('employerId'))
-      : safeGetDocs('attendance', byWorkerOrEmp('workerId')),
-    profile.role === 'employer' && !isAdmin
-      ? safeGetDocs('overtime', byWorkerOrEmp('employerId'))
-      : safeGetDocs('overtime', byWorkerOrEmp('workerId')),
-    profile.role === 'employer' && !isAdmin
-      ? safeGetDocs('payments', byWorkerOrEmp('employerId'))
-      : safeGetDocs('payments', byWorkerOrEmp('workerId')),
-    profile.role === 'officer' && !isAdmin
-      ? safeGetDocs('hazards', [where('officerId', '==', uid)])
-      : safeGetDocs('hazards', byWorkerOrEmp('reporterId')),
-    safeGetDocs('complaints', byWorkerOrEmp('workerId')),
-    safeGetDocs('inspections', byWorkerOrEmp('officerId')),
-    safeGetDocs('notifications', isAdmin ? [] : [where('userId', '==', uid)]),
-    safeGetDocs('activity', isAdmin ? [] : [where('actorId', '==', uid)]),
-    isAdmin ? safeGetDocs('users', []) : Promise.resolve([profile]),
-  ]);
-
-  const toBi = (v) => (v && typeof v === 'object' ? v : { en: String(v || ''), bn: String(v || '') });
   return {
     users: usersRaw.map((u) => ({
       id: u.id,
@@ -388,14 +335,269 @@ async function syncWorkspaceFromCloud(fbUser, profile) {
       read: !!n.read,
       createdAt: isoOf(n.createdAt),
     })),
-    activity: actRaw.map((a) => ({
+    activity: actRaw
+      .map((a) => ({
+        id: a.id,
+        at: isoOf(a.createdAt),
+        actorId: a.actorId,
+        key: a.key,
+        detail: a.detail || '',
+      }))
+      .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()),
+    admins: adminsRaw.map((a) => ({
       id: a.id,
-      at: isoOf(a.createdAt),
-      actorId: a.actorId,
-      key: a.key,
-      detail: a.detail || '',
+      email: a.email || '',
+      note: a.note || '',
+      addedBy: a.addedBy || '',
+      createdAt: isoOf(a.createdAt),
     })),
   };
+}
+
+async function ensureUserProfile(fbUser, preferredRole, forceAdminCheck = false) {
+  if (!fbUser || !db) return null;
+  const uid = cleanId(fbUser.uid);
+  const userRef = doc(db, 'users', uid);
+  const privRef = doc(db, 'users', uid, 'private', 'info');
+  const isVerifiedAdmin = forceAdminCheck ? await verifyIsAdmin(fbUser) : isBootstrapAdminUser(fbUser);
+
+  let snap;
+  try {
+    snap = await getDoc(userRef);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, `users/${uid}`);
+  }
+
+  if (snap.exists()) {
+    const data = snap.data();
+    // Ensure verified admin allowlist/bootstrap user reflects admin role cleanly
+    if (isVerifiedAdmin && data.role !== 'admin') {
+      try {
+        await updateDoc(userRef, { role: 'admin', active: true, updatedAt: serverTimestamp() });
+        data.role = 'admin';
+        data.active = true;
+      } catch {
+        // Non-fatal if rules deny update
+      }
+    }
+    let priv = { email: fbUser.email || '', phone: '' };
+    try {
+      const pSnap = await getDoc(privRef);
+      if (pSnap.exists()) priv = pSnap.data();
+    } catch {
+      // Non-fatal fallback to auth email
+    }
+    return { id: uid, ...data, email: priv.email || fbUser.email || '', phone: priv.phone || '' };
+  }
+
+  const allowedRole = ['worker', 'employer', 'officer'].includes(preferredRole) ? preferredRole : 'worker';
+  const role = isVerifiedAdmin ? 'admin' : allowedRole;
+  const displayName = clip(fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'User'), 120);
+
+  const pubPayload = {
+    uid,
+    role,
+    name: displayName,
+    designation: role === 'admin' ? 'Platform Admin' : role === 'employer' ? 'Employer' : role === 'officer' ? 'Safety Officer' : 'Worker',
+    orgId: '',
+    siteId: '',
+    active: true,
+    ownerId: uid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    await setDoc(userRef, pubPayload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `users/${uid}`);
+  }
+
+  try {
+    await setDoc(privRef, {
+      ownerId: uid,
+      email: clip(fbUser.email || 'unknown@workshield.bd', 180),
+      phone: '',
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `users/${uid}/private/info`);
+  }
+
+  return {
+    id: uid,
+    uid,
+    role,
+    name: displayName,
+    designation: pubPayload.designation,
+    orgId: '',
+    siteId: '',
+    active: true,
+    ownerId: uid,
+    email: fbUser.email || '',
+    phone: '',
+    createdAt: new Date().toISOString(),
+  };
+}
+
+async function syncWorkspaceFromCloud(fbUser, profile) {
+  if (!fbUser || !profile || !db) return null;
+  const uid = cleanId(fbUser.uid);
+  const isAdmin = (await verifyIsAdmin(fbUser)) && profile.role === 'admin';
+  currentAdminVerified = isAdmin;
+
+  const byOwner = isAdmin ? [] : [where('ownerId', '==', uid)];
+  const byWorkerOrEmp = (field) => (isAdmin ? [] : [where(field, '==', uid)]);
+
+  const [
+    orgsRaw,
+    sitesRaw,
+    agsRaw,
+    attRaw,
+    otRaw,
+    paysRaw,
+    hazRaw,
+    compRaw,
+    inspRaw,
+    notifRaw,
+    actRaw,
+    usersRaw,
+    adminsRaw,
+  ] = await Promise.all([
+    safeGetDocs('orgs', byOwner),
+    profile.role === 'officer' && !isAdmin
+      ? safeGetDocs('sites', [where('officerId', '==', uid)])
+      : safeGetDocs('sites', byOwner),
+    profile.role === 'employer' && !isAdmin
+      ? safeGetDocs('agreements', byWorkerOrEmp('employerId'))
+      : safeGetDocs('agreements', byWorkerOrEmp('workerId')),
+    profile.role === 'employer' && !isAdmin
+      ? safeGetDocs('attendance', byWorkerOrEmp('employerId'))
+      : safeGetDocs('attendance', byWorkerOrEmp('workerId')),
+    profile.role === 'employer' && !isAdmin
+      ? safeGetDocs('overtime', byWorkerOrEmp('employerId'))
+      : safeGetDocs('overtime', byWorkerOrEmp('workerId')),
+    profile.role === 'employer' && !isAdmin
+      ? safeGetDocs('payments', byWorkerOrEmp('employerId'))
+      : safeGetDocs('payments', byWorkerOrEmp('workerId')),
+    profile.role === 'officer' && !isAdmin
+      ? safeGetDocs('hazards', [where('officerId', '==', uid)])
+      : safeGetDocs('hazards', byWorkerOrEmp('reporterId')),
+    safeGetDocs('complaints', byWorkerOrEmp('workerId')),
+    safeGetDocs('inspections', byWorkerOrEmp('officerId')),
+    safeGetDocs('notifications', isAdmin ? [] : [where('userId', '==', uid)]),
+    safeGetDocs('activity', isAdmin ? [] : [where('actorId', '==', uid)], isAdmin ? 100 : 50),
+    isAdmin ? safeGetDocs('users', [], 100) : Promise.resolve([profile]),
+    isAdmin ? safeGetDocs('admins', [], 50) : Promise.resolve([]),
+  ]);
+
+  const enrichedUsers = isAdmin ? await hydrateUserPrivateInfo(usersRaw) : usersRaw;
+  lastSyncAt = new Date().toISOString();
+
+  return mapRawToDb(
+    {
+      users: enrichedUsers,
+      orgs: orgsRaw,
+      sites: sitesRaw,
+      agreements: agsRaw,
+      attendance: attRaw,
+      overtime: otRaw,
+      payments: paysRaw,
+      hazards: hazRaw,
+      complaints: compRaw,
+      inspections: inspRaw,
+      notifications: notifRaw,
+      activity: actRaw,
+      admins: adminsRaw,
+    },
+    uid,
+    profile
+  );
+}
+
+async function startAdminRealtimeSync(fbUser, profile, onUpdate, onError) {
+  stopRealtimeSync();
+  if (!fbUser || !profile || !db) return false;
+  const okAdmin = await verifyIsAdmin(fbUser);
+  if (!okAdmin) {
+    currentAdminVerified = false;
+    const err = new Error('Unauthorized administrator account.');
+    err.code = 'ws/admin-unauthorized';
+    if (typeof onError === 'function') onError(err);
+    return false;
+  }
+
+  currentAdminVerified = true;
+  adminLiveActive = true;
+  const uid = cleanId(fbUser.uid);
+
+  const rawState = {
+    users: [],
+    orgs: [],
+    sites: [],
+    agreements: [],
+    attendance: [],
+    overtime: [],
+    payments: [],
+    hazards: [],
+    complaints: [],
+    inspections: [],
+    notifications: [],
+    activity: [],
+    admins: [],
+  };
+
+  let emitTimer = null;
+  const scheduleEmit = () => {
+    lastSyncAt = new Date().toISOString();
+    if (emitTimer) clearTimeout(emitTimer);
+    emitTimer = setTimeout(() => {
+      emitTimer = null;
+      if (!adminLiveActive) return;
+      if (typeof onUpdate === 'function') {
+        onUpdate(mapRawToDb(rawState, uid, profile), lastSyncAt);
+      }
+    }, 120);
+  };
+
+  const specs = [
+    ['users', 100],
+    ['orgs', 50],
+    ['sites', 50],
+    ['agreements', 50],
+    ['attendance', 50],
+    ['overtime', 50],
+    ['payments', 50],
+    ['hazards', 50],
+    ['complaints', 50],
+    ['inspections', 50],
+    ['notifications', 50],
+    ['activity', 100],
+    ['admins', 50],
+  ];
+
+  for (const [colName, maxDocs] of specs) {
+    const q = query(collection(db, colName), limit(maxDocs));
+    const unsub = onSnapshot(
+      q,
+      async (snap) => {
+        const docs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (colName === 'users') {
+          rawState.users = await hydrateUserPrivateInfo(docs);
+        } else {
+          rawState[colName] = docs;
+        }
+        scheduleEmit();
+      },
+      (error) => {
+        console.error(`Realtime listener error (${colName}):`, error);
+        if (typeof onError === 'function') onError(error, colName);
+      }
+    );
+    activeUnsubs.push(unsub);
+  }
+
+  return true;
 }
 
 async function saveDocStrict(colName, id, payload) {
@@ -422,6 +624,41 @@ async function updateDocStrict(colName, id, patch) {
   }
 }
 
+async function deleteDocStrict(colName, id) {
+  if (!db || !auth?.currentUser) return false;
+  const docId = cleanId(id);
+  if (!VALID_ID(docId)) throw new Error('Invalid document ID');
+  try {
+    await deleteDoc(doc(db, colName, docId));
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `${colName}/${docId}`);
+  }
+}
+
+async function setAdminAllowlist(targetUid, enabled, email, note) {
+  if (!db || !auth?.currentUser) return false;
+  const okAdmin = await verifyIsAdmin(auth.currentUser);
+  if (!okAdmin) {
+    const err = new Error('Only authorized administrators can manage the admin list.');
+    err.code = 'ws/admin-unauthorized';
+    throw err;
+  }
+  const docId = cleanId(targetUid);
+  if (!VALID_ID(docId)) throw new Error('Invalid UID format');
+  if (enabled) {
+    await saveDocStrict('admins', docId, {
+      email: clip(email || '', 180),
+      note: clip(note || '', 200),
+      addedBy: cleanId(auth.currentUser.uid),
+      createdAt: serverTimestamp(),
+    });
+  } else {
+    await deleteDocStrict('admins', docId);
+  }
+  return true;
+}
+
 async function init() {
   try {
     const res = await fetch('/firebase-applet-config.json');
@@ -438,6 +675,11 @@ async function init() {
     testConnection();
     onAuthStateChanged(auth, async (fbUser) => {
       currentFbUser = fbUser;
+      if (!fbUser) {
+        currentProfile = null;
+        currentAdminVerified = false;
+        stopRealtimeSync();
+      }
       ready = true;
       if (typeof window.onWsCloudAuth === 'function') {
         window.onWsCloudAuth(fbUser);
@@ -457,6 +699,12 @@ window.WS_CLOUD = {
   getFbUser: () => currentFbUser,
   getProfile: () => currentProfile,
   setProfile: (p) => { currentProfile = p; },
+  isAdminVerified: () => currentAdminVerified,
+  isAdminLive: () => adminLiveActive,
+  getLastSyncAt: () => lastSyncAt,
+  getPrimaryAdminEmail: () => ADMIN_EMAIL,
+  getPrimaryAdminEmails: () => [...ADMIN_EMAILS],
+  verifyIsAdmin,
   clip,
   cleanId,
   serverTimestamp: () => serverTimestamp(),
@@ -464,18 +712,47 @@ window.WS_CLOUD = {
     if (!auth || !googleProvider) throw new Error('Cloud Auth is not ready yet.');
     const cred = await signInWithPopup(auth, googleProvider);
     currentFbUser = cred.user;
-    const profile = await ensureUserProfile(cred.user, preferredRole);
+    const isAdmin = await verifyIsAdmin(cred.user);
+    currentAdminVerified = isAdmin;
+    const profile = await ensureUserProfile(cred.user, preferredRole, isAdmin);
     currentProfile = profile;
-    return { fbUser: cred.user, profile };
+    return { fbUser: cred.user, profile, isAdmin };
+  },
+  signInAdminWithGoogle: async () => {
+    if (!auth || !googleProvider) throw new Error('Cloud Auth is not ready yet.');
+    const cred = await signInWithPopup(auth, googleProvider);
+    const isAdmin = await verifyIsAdmin(cred.user);
+    if (!isAdmin) {
+      currentFbUser = null;
+      currentProfile = null;
+      currentAdminVerified = false;
+      stopRealtimeSync();
+      await signOut(auth).catch(() => {});
+      const err = new Error('This Google account is not authorized for administrator access.');
+      err.code = 'ws/admin-unauthorized';
+      throw err;
+    }
+    currentFbUser = cred.user;
+    currentAdminVerified = true;
+    const profile = await ensureUserProfile(cred.user, 'admin', true);
+    currentProfile = { ...profile, role: 'admin' };
+    return { fbUser: cred.user, profile: currentProfile };
   },
   signOutGoogle: async () => {
+    stopRealtimeSync();
     currentProfile = null;
+    currentAdminVerified = false;
+    privateInfoCache.clear();
     if (auth) await signOut(auth);
   },
   ensureUserProfile,
   syncWorkspaceFromCloud,
+  startAdminRealtimeSync,
+  stopRealtimeSync,
   saveDocStrict,
   updateDocStrict,
+  deleteDocStrict,
+  setAdminAllowlist,
   logActivity: async (key, detail) => {
     if (!auth?.currentUser || !db) return;
     const id = cleanId('act_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));

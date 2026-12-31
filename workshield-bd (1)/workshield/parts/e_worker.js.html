@@ -576,7 +576,8 @@ function pgWorkerWages(){
         <div class="tiny muted">${digitLocal(calc.otHours)}h OT</div></div>
       <div class="card pad-s center" style="border:2px solid var(--brand)"><b style="font-size:19px;color:var(--brand)">${money(calc.total)}</b>
         <div class="tiny muted">${t("total")}</div></div>
-    </div></div>
+    </div>
+    <p class="tiny muted mt-s">${t("wageLawRef")}</p></div>
   <div class="card"><h3>${ic("doc")} ${t("payHistory")}</h3>
     ${pays.length?`<div class="tblwrap"><table class="tbl"><thead><tr>
       <th>${t("period")}</th><th>${t("calcWage")}</th><th>${t("amount")} (${t("paid")})</th><th>${t("status")}</th><th>${t("actions")}</th></tr></thead>
@@ -756,6 +757,11 @@ function hazardDetail(id){
 function hazardTake(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
   h.status="in_progress"; h.assigneeId=state.user.id;
   h.timeline.push({at:nowISO(),actorId:state.user.id,action:"in_progress",note:""});
+  if(state.cloudMode&&window.WS_CLOUD){
+    window.WS_CLOUD.updateDocStrict("hazards",id,{status:"in_progress",officerId:window.WS_CLOUD.cleanId(state.user.id)})
+      .then(()=>window.WS_CLOUD.logActivity("hazard_take",id).catch(()=>{}))
+      .catch(err=>toast(err&&err.message?err.message:t("error"),"err"));
+  }
   notify(h.reporterId,t("notifHazardUpdate"),t("in_progress"),"hazards"); saveDb(); closeModal(); render() }
 function hazardResolveForm(id){ window._hrRepairPhoto=null;
   openModal(`<h3>${t("correctiveAction")}</h3>
@@ -773,7 +779,9 @@ function hazardResolve(id){ const h=db.hazards.find(x=>x.id===id); if(!h)return;
   h.status="resolved"; if(dl)h.deadline=dl; if(window._hrRepairPhoto)h.repairPhoto=window._hrRepairPhoto;
   h.timeline.push({at:nowISO(),actorId:state.user.id,action:"resolved",note:{en:note,bn:note}});
   if(state.cloudMode&&window.WS_CLOUD){
-    window.WS_CLOUD.updateDocStrict("hazards",id,{status:"resolved",deadline:dl,correctiveAction:window.WS_CLOUD.clip(note,1000)}).catch(()=>{});
+    window.WS_CLOUD.updateDocStrict("hazards",id,{status:"resolved",deadline:dl,correctiveAction:window.WS_CLOUD.clip(note,1000)})
+      .then(()=>window.WS_CLOUD.logActivity("hazard_resolve",id).catch(()=>{}))
+      .catch(err=>toast(err&&err.message?err.message:t("error"),"err"));
   }
   notify(h.reporterId,t("notifHazardUpdate"),t("resolve")+" ✓","hazards"); logAct(state.user.id,"hazard_resolve",id);
   saveDb(); closeModal(); render(); toast(t("savedOk"),"ok") }
@@ -876,7 +884,9 @@ function complaintRespond(id,alsoResolve){
   if(alsoResolve)c.status="resolved";
   else if(c.status==="submitted")c.status="in_review";
   if(state.cloudMode&&window.WS_CLOUD){
-    window.WS_CLOUD.updateDocStrict("complaints",id,{status:c.status,resolutionNote:window.WS_CLOUD.clip(txt,1500)}).catch(()=>{});
+    window.WS_CLOUD.updateDocStrict("complaints",id,{status:c.status,resolutionNote:window.WS_CLOUD.clip(txt,1500)})
+      .then(()=>window.WS_CLOUD.logActivity("complaint_respond",L(c.subject)).catch(()=>{}))
+      .catch(err=>toast(err&&err.message?err.message:t("error"),"err"));
   }
   notify(c.workerId,alsoResolve?t("notifComplaintResp")+" ✓":t("notifComplaintResp"),L(c.subject),"complaints");
   logAct(state.user.id,"complaint_respond",L(c.subject)); saveDb(); closeModal(); render(); toast(t("savedOk"),"ok");
@@ -903,7 +913,7 @@ function pgProfile(){
     <div class="small"><b>${t("email")}:</b> ${esc(u.email)}</div>
     <div class="small mt-s"><b>${t("phone")}:</b> ${esc(u.phone)}</div>
     ${site?`<div class="small mt-s"><b>${t("worksite")}:</b> ${esc(L(site.name))}</div>`:""}
-    ${u.orgId?`<div class="small mt-s"><b>${t("org")}:</b> ${esc(L(findOrg(u.orgId).name))}</div>`:""}
+    ${u.orgId&&findOrg(u.orgId)?`<div class="small mt-s"><b>${t("org")}:</b> ${esc(L(findOrg(u.orgId).name))}</div>`:""}
     <div class="small mt-s"><b>${t("lastLogin")}:</b> ${u.lastLogin?fmtDT(u.lastLogin):t("never")}</div>
     <div class="mt"><button class="btn ghost" onclick="toggleLang()">${ic("lang")} ${t("langToggle")}</button>
     <button class="btn danger" onclick="doLogout()">${ic("logout")} ${t("logout")}</button></div></div>
@@ -915,6 +925,11 @@ function pgProfile(){
   </div>`;
 }
 async function doLogout(){ logAct(state.user.id,"logout",""); saveDb();
-  if(state.cloudMode&&window.WS_CLOUD){ await window.WS_CLOUD.signOutGoogle().catch(()=>{}); state.cloudMode=false; loadDb(); if(!db||!db.users)seed() }
+  if(state.cloudMode&&window.WS_CLOUD){
+    window.WS_CLOUD.logActivity("logout","").catch(()=>{});
+    window.WS_CLOUD.stopRealtimeSync();
+    await window.WS_CLOUD.signOutGoogle().catch(()=>{});
+    state.cloudMode=false; loadDb(); if(!db||!db.users)seed();
+  }
   state.user=null; state.view="landing"; localStorage.removeItem(SESSION_KEY); location.hash="#/"; render() }
 </script>
