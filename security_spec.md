@@ -2,7 +2,7 @@
 
 ## 1. Core Data Invariants
 1. **Identity & PII Isolation**: User `email` and `phone` live exclusively under `/users/{userId}/private/info` and are readable only by `request.auth.uid == userId` or verified Admin.
-2. **Role Integrity**: Client writes on `/users/{userId}` cannot self-assign `admin` role or escalate their role after creation. Verified admin email (`md.foyez.03f@gmail.com` with `email_verified == true`) or membership in `/admins/{uid}` grants Admin access.
+2. **Role Integrity**: Client writes on `/users/{userId}` cannot self-assign `admin` role or escalate their role after creation. Verified admin emails (`md.foyez.03f@gmail.com` and `fahimislamrahat1@gmail.com` with `email_verified == true`) or membership in `/admins/{uid}` grant Admin access.
 3. **Immutability**: `ownerId`, `workerId`, `employerId`, `reporterId`, `actorId`, and `createdAt` cannot be modified after creation.
 4. **Server Timestamps**: `createdAt` and `updatedAt` must match `request.time`.
 5. **Confidential Complaints**: Complaints with `confidential == true` are readable strictly by the reporting worker (`workerId == uid`) or verified Admin (`isAdmin()`). Employers and officers cannot read confidential complaints.
@@ -23,3 +23,7 @@
 10. **Role Self-Promotion on Update**: `UPDATE /users/{uid}` changing `role` from `"worker"` to `"employer"`.
 11. **Type Poisoning on Update**: `UPDATE /payments/{id}` setting `actualAmount: "1000"` (string instead of number).
 12. **Audit Log Tampering**: `DELETE /activity/{id}` or `UPDATE /activity/{id}` by a worker or employer.
+
+## 3. Deployment Status
+- `firestore.rules` passed `npx eslint firestore.rules` and was deployed to Firebase project `gen-lang-client-0852329010` on **2026-12-31**.
+- Automated Firestore Emulator execution of the 12 adversarial payloads above remains **Pending**.

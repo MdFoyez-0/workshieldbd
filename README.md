@@ -250,6 +250,15 @@ Portions of this project were built with AI assistance (Google AI Studio / Gemin
 - **AI-assisted:** Initial app scaffolding and HTML/CSS/JS generation across `parts/`, `firebase_client.js` real-time sync and admin authorization logic, `firestore.rules` drafting and linting, Vercel serverless config routes (`vercel.json`, `api/firebase-config.js`), the server-side RAG Help Assistant (`rag_engine.js`, `api/chat.js`, `assistant_widget.js`, `rag_knowledge.json`), landing-page illustrations in `assets/images/`, and documentation edits including legal/statistic research lookup.
 - **Human team:** Problem selection and domain framing (informal-sector wage transparency and workplace safety under UN SDG 8.8), user-role workflow design, bilingual UX review, dashboard redesign pull requests and feature merges on GitHub, manual testing, authorized admin account configuration, API key/Firebase/Vercel deployment setup, and final editorial approval.
 
+## Documentation & references · ডকুমেন্টেশন
+
+- **In-app Documentation page (bilingual BN/EN):** [workshieldbd.vercel.app/docs.html](https://workshieldbd.vercel.app/docs.html) (`workshield-bd (1)/workshield/docs.html`, also linked from the landing footer and Profile page)
+- **Security specification & adversarial test cases:** [`security_spec.md`](security_spec.md)
+- **Deployed Firestore security rules:** [`firestore.rules`](firestore.rules)
+- **Database schema blueprint:** [`firebase-blueprint.json`](firebase-blueprint.json)
+- **RAG Help Assistant knowledge base:** [`workshield-bd (1)/workshield/rag_knowledge.json`](workshield-bd%20(1)/workshield/rag_knowledge.json)
+- **Subfolder submission notes:** [`workshield-bd (1)/workshield/README.md`](workshield-bd%20(1)/workshield/README.md)
+
 ## Roadmap · পরবর্তী কাজ
 
 - Automate the 12 adversarial Firestore Emulator tests described in `security_spec.md`.

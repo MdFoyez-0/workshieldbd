@@ -916,6 +916,7 @@ function pgProfile(){
     ${u.orgId&&findOrg(u.orgId)?`<div class="small mt-s"><b>${t("org")}:</b> ${esc(L(findOrg(u.orgId).name))}</div>`:""}
     <div class="small mt-s"><b>${t("lastLogin")}:</b> ${u.lastLogin?fmtDT(u.lastLogin):t("never")}</div>
     <div class="mt"><button class="btn ghost" onclick="toggleLang()">${ic("lang")} ${t("langToggle")}</button>
+    <a class="btn ghost" href="docs.html">${ic("doc")} ${t("docs")}</a>
     <button class="btn danger" onclick="doLogout()">${ic("logout")} ${t("logout")}</button></div></div>
   ${u.role==="worker"?`<div class="card"><h3>${ic("doc")} ${t("agreements")}</h3>
     ${ag?`<p class="small">${t("activeAgreement")} · ${t("wagesetup")}: ${money(ag.rate)} ${ag.wageType==="daily"?"/ "+t("date"):"/"+t("hours")} · OT ${digitLocal(ag.otMultiplier)}x</p>
