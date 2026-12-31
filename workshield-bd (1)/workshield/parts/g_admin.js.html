@@ -222,38 +222,115 @@ function inspToHazard(id){
 
 /* ---------- ADMIN ---------- */
 function pgAdminHome(){
-  const roleCnt=r=>db.users.filter(u=>u.role===r).length;
-  const openComp=db.complaints.filter(c=>["submitted","in_review","reopened"].includes(c.status));
-  const esc1=db.complaints.filter(c=>c.escalated).length;
-  const openHaz=db.hazards.filter(h=>["open","in_progress","reopened"].includes(h.status)).length;
-  return `<div class="grid g4 mb">
-    ${kpi("brand","users",digitLocal(db.users.length),t("users"))}
-    ${kpi("info","site",digitLocal(db.sites.length)+" / "+digitLocal(db.orgs.length),t("sites")+" / "+t("orgs"))}
-    ${kpi("danger","chat",digitLocal(openComp.length),t("complaintsOpen"))}
-    ${kpi("warn","flag",digitLocal(esc1),t("escalated"))}</div>
-  <div class="grid g2 mb">
-    <div class="card"><h3>${ic("users")} ${t("usersByRole")}</h3>
-      ${chDonut([{label:t("role_worker"),value:roleCnt("worker"),color:"#0e7490"},
-      {label:t("role_employer"),value:roleCnt("employer"),color:"#f59e0b"},
-      {label:t("role_officer"),value:roleCnt("officer"),color:"#7c3aed"},
-      {label:t("role_admin"),value:roleCnt("admin"),color:"#64748b"}],t("users"))}</div>
-    <div class="card">
-  <ws-insight role-key="admin"></ws-insight>
-</div>
-  <div class="grid g2">
-    <div class="card"><h3>${ic("doc")} ${t("activity")}</h3>
-      ${db.activity.slice(0,6).map(a=>{ const u=findU(a.actorId);
-        return `<div class="row small" style="padding:7px 0;border-bottom:1px solid var(--line)">
-        <span class="badge brand">${esc(u?L(u.name):"—")}</span><span class="muted">${esc(a.key)}</span>
-        <span class="tiny muted" style="margin-left:auto">${ago(a.at)}</span></div>`}).join("")}
-      <div class="row mt-s" style="justify-content:flex-end"><a class="btn ghost sm" href="#/activity">${t("viewAll")}</a></div></div>
-    <div class="card"><h3>${ic("shield")} ${t("sysHealth")}</h3>
-      <div class="small" style="line-height:2.1">
-      ${t("openHazards")}: <b>${digitLocal(openHaz)}</b> · ${t("escalated")}: <b style="color:var(--danger)">${digitLocal(esc1)}</b><br>
-      ${t("payments")}: <b>${digitLocal(db.payments.length)}</b> · ${t("inspections")}: <b>${digitLocal(db.inspections.length)}</b><br>
-      ${t("storageUse")}: <b>${state.cloudMode?"Firebase Firestore (Cloud Sync)":digitLocal(Math.round((JSON.stringify(db).length)/1024))+" KB (localStorage)"}</b><br>
-      ${t("records")}: ${digitLocal(db.attendance.length)} ${t("attendance")} · ${digitLocal(db.ot.length)} OT</div></div>
-  </div>`;
+  if(state.user?.role!=="admin") return "";
+  const bn=state.lang==="bn", tr=(b,e)=>bn?b:e, n=x=>digitLocal(String(x));
+  const users=db.users||[], logs=db.activity||[];
+  const complaints=(db.complaints||[]).filter(c=>["submitted","in_review","reopened"].includes(c.status));
+  const escalated=complaints.filter(c=>c.escalated).length;
+  const hazards=(db.hazards||[]).filter(h=>["open","reopened","in_progress"].includes(h.status));
+  const colors=["#0e7490","#08966e","#d99214","#51459a","#8293aa"];
+  const total=k=>(db[k]||[]).length;
+  const now=new Date();
+  function timestamp(v){
+    if(v==null||v==="")return NaN;
+    if(typeof v.toMillis==="function")return v.toMillis();
+    if(typeof v.seconds==="number")return v.seconds*1000;
+    return new Date(v).getTime();
+  }
+  const months=Array.from({length:6},(_,i)=>{
+    const date=new Date(now.getFullYear(),now.getMonth()-5+i,1);
+    return {date,count:0,label:date.toLocaleDateString(bn?"bn-BD":"en-GB",{month:"short"})};
+  });
+  let missing=0;
+  for(const u of users){
+    const ms=timestamp(u.createdAt);
+    if(!Number.isFinite(ms)||ms>now){missing++;continue}
+    const d=new Date(ms);
+    const m=months.find(v=>v.date.getMonth()===d.getMonth()&&v.date.getFullYear()===d.getFullYear());
+    if(m)m.count++;
+  }
+  const peak=Math.max(1,...months.map(m=>m.count));
+  const roles=["worker","employer","officer","admin"].map((key,i)=>({
+    label:t("role_"+key),count:users.filter(u=>u.role===key).length,color:colors[i]
+  }));
+  const other=users.length-roles.reduce((s,r)=>s+r.count,0);
+  if(other)roles.push({label:tr("অন্যান্য","Other"),count:other,color:colors[4]});
+  let angle=0;
+  const fill=roles.map(r=>{
+    const start=angle;
+    angle+=360*r.count/(users.length||1);
+    return r.color+" "+start+"deg "+angle+"deg";
+  }).join(",");
+  const stats=[
+    ["users",t("users"),users.length],["orgs",t("orgs"),total("orgs")],
+    ["complaints",t("complaintsOpen"),complaints.length],["hazards",t("openHazards"),hazards.length]
+  ];
+  const recent=[...logs].sort((a,b)=>(timestamp(b.at)||0)-(timestamp(a.at)||0)).slice(0,6);
+  const link=route=>`<a href="#/${route}">${t("viewAll")} →</a>`;
+  const row=(label,value)=>`<div class="ad-row"><span>${label}</span><b>${n(value)}</b></div>`;
+  return `<div class="ad-home">
+  <style>
+  .page:has(.ad-home){width:100%;max-width:1480px}
+  .ad-home{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);color:#102338;line-height:1.5}
+  .ad-home h2,.ad-home h3,.ad-home p{margin:0}
+  .ad-home h2{font-size:clamp(21px,2vw,28px)}
+  .ad-home h3{font-size:17px}
+  .ad-home a{color:#07687d;font-size:14px;text-decoration:none;font-weight:650}
+  .ad-home a:hover{text-decoration:underline}
+  .ad-home small,.ad-home p{font-size:13px;color:#52667b}
+  .ad-home .ad-head,.ad-home .ad-row,.ad-home .ad-links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  .ad-home .ad-links a{background:white;border:1px solid #d6e2ea;border-radius:10px;padding:9px 14px}
+  .ad-home .ad-links a:first-child{color:white;background:#0e7490}
+  .ad-home .ad-grid,.ad-home .ad-stats{display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .ad-home .ad-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ad-home section,.ad-home .ad-stat{padding:21px;border:1px solid #dde6ee;border-radius:16px;background:white;min-width:0;box-shadow:0 3px 10px #19384706}
+  .ad-home .ad-stat{border-top:4px solid var(--tone);color:#3b5167}
+  .ad-home .ad-stat b{display:block;font-size:28px;color:#102338}
+  .ad-home section>.ad-head{margin-bottom:14px}
+  .ad-home .ad-row{padding:10px 0;border-bottom:1px solid #edf2f6;font-size:14px;overflow-wrap:anywhere}
+  .ad-home .ad-row:last-child{border:0}
+  .ad-home .ad-bars{display:flex;gap:8px;align-items:end;margin:22px 0 12px}
+  .ad-home .ad-col{flex:1;text-align:center;font-size:13px;min-width:0}
+  .ad-home .ad-track{background:#f0f5f9;height:139px;display:flex;align-items:end;width:65%;max-width:48px;margin:7px auto;border-radius:8px;overflow:hidden}
+  .ad-home .ad-track i{background:#0e7490;width:100%;border-radius:7px}
+  .ad-home .ad-col:last-child i{background:#059669}
+  .ad-home .ad-split{display:flex;align-items:center;gap:24px;flex-wrap:wrap;justify-content:center}
+  .ad-home .ad-ring{width:164px;height:164px;border-radius:50%;display:grid;place-items:center}
+  .ad-home .ad-ring b{width:110px;height:110px;background:white;display:grid;place-items:center;border-radius:50%;font-size:26px}
+  .ad-home .ad-key{flex:1;min-width:145px}
+  .ad-home .ad-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+  .ad-home .ad-alert{background:#fff4e6;color:#91400a;border-radius:10px;padding:0 12px;margin-bottom:14px}
+  .ad-home .ad-log{flex:1;min-width:125px}
+  .ad-home .ad-log small{display:block}
+  @media(max-width:1050px){.ad-home .ad-grid{grid-template-columns:minmax(0,1fr)}.ad-home .ad-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.ad-home section,.ad-home .ad-stat{padding:14px}.ad-home .ad-stats{gap:9px}.ad-home .ad-bars{gap:3px}.ad-home .ad-col{font-size:11px}}
+  </style>
+  <div class="ad-head"><div><h2>${tr("প্ল্যাটফর্মের সারসংক্ষেপ","Platform overview")}</h2>
+    <p>${esc(L(state.user.name))} · ${t("role_admin")} · ${state.cloudMode?tr("ক্লাউড থেকে লোড করা তথ্য","Loaded cloud records"):tr("স্থানীয় তথ্য","Local data")}</p></div>
+    <div class="ad-links">${["users","orgs","analytics"].map(k=>`<a href="#/${k}">${t(k)} →</a>`).join("")}</div></div>
+  <div class="ad-stats">${stats.map(([route,label,value],i)=>`<a class="ad-stat" href="#/${route}" style="--tone:${colors[i]}">${label}<b>${n(value)}</b></a>`).join("")}</div>
+  <div class="ad-grid">
+    <section><div class="ad-head"><h3>${tr("মাসভিত্তিক নিবন্ধন","Registrations by month")}</h3><small>${tr("শেষ ৬ মাস","Last 6 months")}</small></div>
+    <div class="ad-bars">${months.map(m=>`<div class="ad-col"><b>${n(m.count)}</b><div class="ad-track"><i style="height:${100*m.count/peak}%"></i></div>${m.label}</div>`).join("")}</div>
+    <p>${tr("চলতি মাসের তথ্য আজ পর্যন্ত।","Current month through today.")} ${missing?tr("তারিখ অনুপস্থিত বা ভুল","Missing or invalid date")+" · "+n(missing):""}</p></section>
+    <section><div class="ad-head"><h3>${t("usersByRole")}</h3>${link("users")}</div>
+    <div class="ad-split"><div class="ad-ring" aria-hidden="true" style="background:${users.length?"conic-gradient("+fill+")":"#e6edf4"}"><b>${n(users.length)}</b></div>
+    <div class="ad-key">${roles.map(r=>row(`<i style="background:${r.color}"></i>${r.label}`,r.count)).join("")}</div></div></section>
+    <section><div class="ad-head"><h3>${t("complaintsOpen")}</h3>${link("complaints")}</div>
+    <div class="ad-alert">${row(t("escalated"),escalated)}</div>
+    ${["submitted","in_review","reopened"].map(k=>row(t(k),complaints.filter(c=>c.status===k).length)).join("")}</section>
+    <section><div class="ad-head"><h3>${t("openHazards")}</h3>${link("hazards")}</div>
+    ${["critical","high","medium","low"].map(p=>row(t("prio_"+p),hazards.filter(h=>h.priority===p).length)).join("")}
+    ${hazards.some(h=>!["critical","high","medium","low"].includes(h.priority))?row(tr("অশ্রেণিভুক্ত","Unclassified"),hazards.filter(h=>!["critical","high","medium","low"].includes(h.priority)).length):""}</section>
+    <section><div class="ad-head"><h3>${t("activity")}</h3>${link("activity")}</div>
+    ${recent.map(a=>{
+      const actor=users.find(u=>u.id===a.actorId);
+      const ms=timestamp(a.at);
+      return `<div class="ad-row"><div class="ad-log"><b>${actor?esc(L(actor.name)):"—"}</b><small>${esc(String(a.key||"—").replaceAll("_"," "))}</small></div><small>${Number.isFinite(ms)?esc(ago(new Date(ms).toISOString())):"—"}</small></div>`;
+    }).join("")||`<p>${t("noRecords")}</p>`}</section>
+    <section><div class="ad-head"><h3>${t("records")}</h3>${link("analytics")}</div>
+    ${[["sites","sites"],["inspections","inspections"],["payments","payments"],["attendance","attendance"],["ot","overtime"]].map(([k,label])=>row(t(label),total(k))).join("")}</section>
+  </div></div>`;
 }
 function pgAdminUsers(){
   const f=window._uFilter||"all"; window._uFilter=f;
