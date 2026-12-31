@@ -1,118 +1,215 @@
-# WorkShield BD (ওয়ার্কশিল্ড বিডি)
+# WorkShield BD · ওয়ার্কশিল্ড বিডি
 
-**SEU CS Spark 2026 — Preliminary Round Submission**
-**Domain:** Domain A — UN SDG 8 (Decent Work and Economic Growth)
-**Target:** SDG 8.8 — Protect labour rights and promote safe and secure working environments for all workers.
+**প্রতিটি পেশায় সম্মান, প্রতিটি কর্মস্থলে নিরাপত্তা।**  
+*Dignity in Every Profession. Safety in Every Workplace.*
 
----
+[Live app](https://workshieldbd.vercel.app/) · [Documentation](https://workshieldbd.vercel.app/docs) · [GitHub](https://github.com/MdFoyez-0/workshieldbd) · [বাংলা ডেমো](#demo-bn) · [English demo](#demo-en) · [Run locally](#local-setup)
 
-## Overview
+**SEU CS Spark 2026** · Preliminary Round · Domain A  
+**UN SDG 8** · Decent Work and Economic Growth · **Target 8.8** · Labour rights and safe working environments for all workers
 
-Workers in Bangladesh's informal and construction sectors often face unclear employment terms, inaccurate attendance records, unpaid overtime, delayed or short wages, and unsafe working conditions. **WorkShield BD** is a Bangla-first, role-based workforce safety and rights platform connecting **Workers, Employers, Safety Officers, and Admins** around transparent employment agreements, attendance & overtime verification, automated wage calculation with discrepancy detection, photo-backed hazard reporting with corrective-action tracking, and accountable complaint escalation.
+## এক নজরে · Overview
 
-The platform runs in **dual mode**:
-- **Firebase Cloud Sync (Live):** Real multi-device persistence powered by **Google Sign-In + Cloud Firestore** with deployed role-scoped security rules (`firestore.rules`).
-- **Instant Demo Sandbox (Offline/Local):** Pre-created `demo1234` accounts running in browser `localStorage` so evaluators can test every role immediately without registration or email verification.
+মাস শেষে হিসাবের চেয়ে ৫০০ টাকা কম পেলে একজন শ্রমিক কীভাবে বুঝবেন কোথায় গরমিল হয়েছে? WorkShield BD-তে তিনি কাজের চুক্তি, হাজিরা, অনুমোদিত ওভারটাইম এবং পরিশোধের রেকর্ড মিলিয়ে দেখতে পারেন। গরমিল থাকলে সেখান থেকেই আপত্তি জানাতে পারেন। কর্মস্থলে ঝুঁকি দেখলে ছবি দিয়ে রিপোর্ট করা যায় এবং সমাধানের অগ্রগতিও দেখা যায়।
 
----
+WorkShield BD is a Bangla-first platform for workers across professions in Bangladesh, including those in informal employment. Workers and employers can compare agreed terms with recorded hours and payments. Safety officers can follow a hazard from the first report through inspection and corrective action. Administrators can review escalated complaints and platform activity.
 
-## Links & Documentation
+> **Try the ৳500 case first.** The demo includes a short payment. Sign in as a worker to see the discrepancy, then switch to the employer account in the same browser to review the payroll record.
 
-- **Live App (Vercel):** _Replace with your deployed `https://<your-project>.vercel.app` URL_
-- **Documentation Page:** `/docs` (or `docs.html` / `docs/index.html`)
-- **Demo Video (≤ 3 min):** _Replace with your public YouTube / Google Drive link_
-- **GitHub Repository:** `https://github.com/MdFoyez-0/workshieldbd`
+## Demo accounts · ডেমো অ্যাকাউন্ট
 
----
+Use the **regular email and password form**. All accounts below use the demo password **`demo1234`**. No signup is required. The separate **Administrator Login** form is disabled pending cloud authorization.
 
-## Demo Credentials (No Signup Required)
+সাধারণ লগইন ফর্মে নিচের ইমেইল ও ডেমো পাসওয়ার্ড ব্যবহার করুন। অ্যাডমিন ডেমো দেখতেও একই ফর্ম ব্যবহার করুন। বাংলা ও ইংরেজি বদলাতে ভাষার বাটনে চাপুন।
 
-Password for every seeded Demo Sandbox account: **`demo1234`** (one-click fill buttons are available on the login screen).
+| Role · ভূমিকা | Demo email | Start here · প্রথমে দেখুন |
+|---|---|---|
+| Worker · শ্রমিক | `worker@workshield.bd` | Wages & Salary · মজুরির গরমিল |
+| Employer · নিয়োগকর্তা | `employer@workshield.bd` | Payroll · বেতন পরিশোধের হিসাব |
+| Safety Officer · নিরাপত্তা কর্মকর্তা | `safety@workshield.bd` | Safety Hazards · ঝুঁকির অগ্রাধিকার |
+| Admin · প্রশাসক | `admin@workshield.bd` | Platform overview · অভিযোগ ও কার্যক্রম |
 
-| Role | Email | Key Workflows to Test |
-| :--- | :--- | :--- |
-| **Worker** | `worker@workshield.bd` | Daily site-code check-in/out with break deduction, attendance & OT disputes, wage view & printable slip, **seeded open salary discrepancy (`৳500` short)**, photo hazard report, routed complaints with accept/close & reopen |
-| **Employer** | `employer@workshield.bd` | Worksites & worker management, employment agreements with revision/versioning, approval queue (pending OT, disputed records, agreement change requests), payroll with allowances/deductions/due date/partial & overdue tracking, discrepancy resolution |
-| **Safety Officer** | `safety@workshield.bd` | Priority hazard queue (incl. critical hazard with emergency banner), corrective-action deadline & optional repair photo, 10-item bilingual inspection checklist (create hazard directly from failed items), site analytics |
-| **Admin** | `admin@workshield.bd` | Platform monitoring, user & role access management, confidential complaints, 48h SLA escalations, activity log, aggregate analytics, Cloud/Demo runtime health |
+<a id="demo-bn"></a>
 
-**Additional seeded accounts** (same password `demo1234`, spanning two synthetic organizations):
-`employer2@workshield.bd`, `safety2@workshield.bd`, `rahima@workshield.bd`, `jamal@workshield.bd`, `sabina@workshield.bd`, `mostafa@workshield.bd`, `anwara@workshield.bd`.
+### ৩ মিনিটে ডেমো
 
-**Cloud Starter Data:** When signed in with Google (Cloud Mode), click **Seed Starter Data** in the top bar to populate a sample synthetic organization, worksite, hazard, and complaint in Firestore.
-**Demo Reset:** Open the **Profile** page and click **Reset demo data** to restore the pristine local sandbox dataset.
+1. **শ্রমিক** হিসেবে **Wages & Salary** খুলুন। প্রাপ্য ও পরিশোধিত টাকার পার্থক্য দেখুন। এরপর হাজিরার ক্যালেন্ডারে একটি দিন বেছে নিয়ে কাজের সময় দেখুন।
+2. **নিয়োগকর্তা** হিসেবে **Payroll** খুলে সংশ্লিষ্ট পেমেন্ট দেখুন। **Approvals** থেকে বকেয়া ওভারটাইমের আবেদন দেখুন।
+3. **নিরাপত্তা কর্মকর্তা** হিসেবে ড্যাশবোর্ডে ৪৮ ঘণ্টার বেশি সময় ধরে অমীমাংসিত ঝুঁকিগুলো বেছে নিন। **Inspections** থেকে একটি প্রতিবেদন খুলে দেখুন কোন কোন বিষয়ে সমস্যা পাওয়া গেছে।
+4. **প্রশাসক** হিসেবে **Complaints** ও **Activity Log** খুলুন। কোন অভিযোগগুলো ঊর্ধ্বতন পর্যায়ে পাঠানো হয়েছে এবং সম্প্রতি কী কাজ হয়েছে দেখুন।
 
----
+প্রতিবার লগআউট করে একই ব্রাউজারে পরের অ্যাকাউন্টে ঢুকুন। আবার শুরু করতে **Profile → Reset demo data** বেছে নিন। এতে ওই ব্রাউজারের ডেমোতে করা পরিবর্তনগুলো মুছে যাবে।
 
-## Feature Coverage
+<a id="demo-en"></a>
 
-### Phase 1 — Core Requirements (15/15 Complete)
-- Authentication and role-based access control (4 roles with distinct navigation & routes)
-- Worker, Employer, Safety Officer, and Admin dashboards with KPIs
-- Worksite management (CRUD + assigned safety officers + org→site map)
-- Basic employment agreements (wage type, rate, hours/day, OT multiplier, worker acceptance)
-- Attendance and working hours tracking (daily site-code check-in/out, late flags, CSV export)
-- Overtime request and employer approval flow
-- Automatic wage calculation (`base = approved attendance × rate`, `OT = approved OT × (rate/8) × multiplier`, monthly prorated on 26 days)
-- Payment recording and worker acknowledgement
-- Automatic salary discrepancy detection (flags any `≥ ৳1` gap with difference & percentage)
-- Hazard reporting with photographs (camera/gallery attach, client-side downscale to 640px)
-- Transparent rule-based hazard priority classification (3×8 severity × category matrix)
-- Complaint submission and status tracking timeline
-- Hazard resolution, verification, and reopening with full audit timeline
-- Pure-SVG dashboard charts (14-day hours, attendance rate, payroll by site, hazard priorities & 6-week trend, complaint breakdowns)
-- Complete Bangla-first bilingual interface (`bn`/`en`, Bangla numerals, lakh-grouped `৳` currency)
+### Three-minute walkthrough
 
-### Phase 2 — Advanced Features (8/8 Included)
-- Independent worker mode (self-registration without an existing workplace invitation)
-- Simulated QR attendance (deterministic daily 4-digit site code, clearly labelled)
-- Printable PDF salary slips (print-styled per payment)
-- 10-item bilingual safety inspection checklist with one-click hazard creation from failed items
-- Automatic 48-hour complaint escalation SLA
-- Role-aware in-app notifications with unread badge & click-through routing
-- Confidential complaint reporting (restricted to admin-only queues)
-- Advanced role analytics views
+1. **Worker** — Open **Wages & Salary** and compare the amount due with the payment received. Select a day in the attendance calendar to inspect the recorded hours.
+2. **Employer** — Find the payment in **Payroll**. Open **Approvals** to review a pending overtime request.
+3. **Safety Officer** — Filter unresolved hazards older than 48 hours. Open an inspection under **Inspections** to review failed checklist items.
+4. **Admin** — Review escalated cases under **Complaints** and recent actions in **Activity Log**.
 
-### Stage 1–7 Platform Upgrades (Added)
-- **Stage 1 — Public landing page & registration:** Bilingual landing page (hero, problems solved, core features, how it works, worker & employer benefits, SDG 8.8 alignment) and tabbed registration for both **Workers** (independent or joining a site) and **Employers** (creates organization + first worksite).
-- **Stage 2–3 — Agreement revision & versioning:** Workers can request modifications to proposed terms; employers issue updated versions with revision history.
-- **Stage 4 — Attendance breaks & disputes:** Break-minutes deduction on check-out and worker dispute submission for rejected attendance/OT records.
-- **Stage 5 — Allowances, deductions, due dates & partial payments:** Net payroll calculations incorporate allowances and deductions, track due dates and overdue alerts, support partial payment status, and let workers dispute payment records.
-- **Stage 6 — Critical hazard emergency & repair evidence:** Emergency alert banner on critical hazards, corrective-action deadlines, and optional repair evidence photo upload on resolution.
-- **Stage 7 — Complaint routing queues & closure:** 8 complaint categories routed to Payroll, Attendance, Safety, or Confidential Review queues, with worker accept/close and reopen controls.
-- **Cloud Sync:** Firebase Google Sign-In and Cloud Firestore persistence with bounded role-scoped queries (`limit(50)`), separate private contact subcollection (`/users/{uid}/private/info`), and verified-email rules enforcement.
+Sign out between roles and stay in the same browser profile. **Profile → Reset demo data** restores the original sample records and discards local demo edits.
 
-### Phase 3 — Future Roadmap (Not Built)
-Bangla voice recognition · full offline sync queue · digital worker passport · anonymous reporting safeguards · multi-organization management UI · government/labour-welfare integration · ML risk prediction.
+<details>
+<summary>More demo accounts · আরও ডেমো অ্যাকাউন্ট</summary>
 
----
+The sandbox contains 11 synthetic accounts across two organizations. These seven additional accounts use the same demo password.
 
-## Project Structure
+- Employer — `employer2@workshield.bd`
+- Safety Officer — `safety2@workshield.bd`
+- Workers — `rahima@workshield.bd`, `jamal@workshield.bd`, `sabina@workshield.bd`, `mostafa@workshield.bd`, `anwara@workshield.bd`
 
-```text
-.
-├── server.js                          # Express 5 server (port 3000) serving SPA, /docs & public Firebase config
-├── package.json                       # Scripts & dependencies (express, eslint, rules linter)
-├── firebase-applet-config.json        # Public Firebase client config (no private secrets)
-├── firebase-blueprint.json            # Firestore collections & schema reference
-├── firestore.rules                    # Deployed Firestore security rules
-├── security_spec.md                   # Security design specification
-├── eslint.config.mjs                  # ESLint config for Firestore security rules
-└── workshield-bd (1)/workshield/
-    ├── index.html                     # Assembled app (built from parts/ by scripts/build.py)
-    ├── firebase_client.js             # Zero-build ES module for Google Auth + Cloud Firestore
-    ├── docs.html                      # Live documentation page (/docs)
-    ├── docs/index.html                # Mirror of docs.html generated by build.py
-    ├── vercel.json                    # Static Vercel routing (/docs -> /docs.html)
-    ├── parts/
-    │   ├── a_head.html                # HTML head & CSS (incl. landing page & responsive styles)
-    │   ├── b_core.js.html             # Parallel BN/EN i18n dictionary (410 keys each) & utilities
-    │   ├── c_data.js.html             # Domain logic, wage engine, hazard matrix, SLA & synthetic seed
-    │   ├── d_shell.js.html            # Landing page, topbar, login/Google Sign-In & tabbed registration
-    │   ├── e_worker.js.html           # Worker views, hazards, routed complaints & profile
-    │   ├── f_employer.js.html         # Employer sites, agreements, approvals & payroll
-    │   └── g_admin.js.html            # Safety officer, inspections, admin, analytics & hash router
-    └── scripts/
-        ├── build.py                   # Concatenates parts/ -> index.html, mirrors docs, runs checks
-        ├── audit_i18n.py              # Verifies EN/BN key symmetry & zero missing keys
-        └── test_core.mjs              # Node unit tests for core domain logic
+</details>
+
+## Dashboards · ড্যাশবোর্ড
+
+### Worker · শ্রমিক
+
+**আজকের কাজ ও মাসের আয়।** শিফট চলাকালে কতক্ষণ কেটেছে এবং চেকআউটের পর বিরতি বাদে কতক্ষণ কাজ হয়েছে দেখা যায়।
+
+- **Today’s Attendance** shows a live timer before checkout and recorded net hours afterward.
+- **Action Center** links to pending agreements, overtime requests, payment acknowledgements and wage discrepancies.
+- **Monthly view** combines a wage breakdown, interactive attendance calendar and weekly comparison of regular and overtime hours.
+- **Profile → Change Profile Picture** accepts JPG, PNG or WebP up to 5 MB. The resized photo stays in the current browser.
+
+### Employer · নিয়োগকর্তা
+
+**এক নজরে কর্মীদের হাজিরা, বেতনের হিসাব ও অনুমোদনের অনুরোধ।** এখান থেকেই কর্মী ব্যবস্থাপনা, অনুমোদন ও বেতনের পাতায় যাওয়া যায়।
+
+- Review daily check-ins over seven days, the daily average and worksite count.
+- Compare estimated base wages with overtime pay and open the payroll records for details.
+- Review attendance, overtime and agreement requests alongside hazard priorities and non-confidential open complaints.
+
+### Safety Officer · নিরাপত্তা কর্মকর্তা
+
+**কোন কর্মস্থলে কোন ঝুঁকির আগে সমাধান দরকার তা দেখুন।** একই তালিকা থেকে জরুরি, দীর্ঘদিন অমীমাংসিত বা আবার খোলা রিপোর্ট বেছে নিন।
+
+- Compare unresolved hazards across assigned worksites using stacked bars and a priority chart. Critical and high priorities are counted separately.
+- Compare new reports with recorded resolution events over seven days. Average resolution time uses completed records with valid resolution timestamps.
+- Review inspection results, open the bilingual ten-item checklist and create a hazard report from a failed item.
+
+### Admin · প্রশাসক
+
+**ব্যবহারকারী, প্রতিষ্ঠান, অভিযোগ ও ঝুঁকির সারসংক্ষেপ।** ড্যাশবোর্ডে তথ্যের উৎস হিসেবে স্থানীয় বা ক্লাউড মোড দেখানো হয়।
+
+- Review role distribution and six months of registrations, including the current month to date.
+- See open complaints by status, the escalated subset and unresolved hazards by priority.
+- Open user management, organizations, analytics and recent activity. Counts reflect the records loaded in the current session.
+
+## How records connect · তথ্যের ধারাবাহিকতা
+
+| Workflow | What the platform records |
+|---|---|
+| Agreements · চুক্তি | Wage type, rate, daily hours, overtime multiplier, worker acceptance, requested revisions and version history |
+| Attendance · হাজিরা | Daily site code, check-in, checkout, break minutes, late flags, approvals, disputes and CSV export |
+| Pay · মজুরি | Approved work, overtime, allowances, deductions, due dates, partial payments, acknowledgements and printable salary slips |
+| Safety · নিরাপত্তা | Photo evidence, priority based on severity and category, corrective deadlines, repairs, verification and reopening |
+| Complaints · অভিযোগ | Eight categories, routing to the appropriate review queue, confidential cases, escalation after 48 hours, closure and reopening |
+
+**Wage calculation.** The demo uses approved attendance and the agreement rate for base pay. Monthly pay is prorated over 26 days. The overtime formula is `approved OT hours × (rate / 8) × multiplier`. A payment difference of at least ৳1 triggers a discrepancy flag. These are application rules for the demo.
+
+**Chart interpretation.** The worker chart estimates regular hours by subtracting approved overtime from approved attendance for each day, with a minimum of zero. Separate overtime shifts can make this estimate too low. The payroll record is the place to review the underlying amounts.
+
+## Data modes · ডেটা কোথায় থাকে
+
+| | Demo Sandbox | Firebase Cloud Sync |
+|---|---|---|
+| Sign-in | Seeded email and demo password | Google Sign-In |
+| Storage | Browser `localStorage` | Cloud Firestore |
+| Scope | Sample records in one browser profile | Records loaded for the authenticated user and role |
+| Admin | Local demo account available | Dedicated administrator sign-in and authorization pending |
+
+ডেমোর ১১টি অ্যাকাউন্ট ব্রাউজারে তৈরি হয়। এগুলো Firebase Authentication-এর ব্যবহারকারী তালিকায় যোগ হয় না। বাস্তব ব্যবহারকারীর তথ্য বা পাসওয়ার্ড ডেমোতে ব্যবহার করবেন না।
+
+Cloud profiles use `users/{uid}`, with private contact information under `users/{uid}/private/info`. Some cloud queries use `limit(50)`, so dashboard counts can represent a loaded subset. Review the deployed Firestore rules before relying on access restrictions for real data. A role displayed in the browser does not establish cloud permissions.
+
+> **Current limits** — The four-digit site code simulates QR attendance. Profile photos remain browser-local. Cloud administrator authorization, full cross-device workflow verification and mobile testing are pending. The live deployment may differ from the latest feature branches.
+
+<a id="local-setup"></a>
+
+## Run locally · লোকাল সেটআপ
+
+Start with Git, Python 3 and Node.js installed. The static demo uses Python to assemble and serve the app, and Node.js to run the core tests.
+
+### 1. Clone and enter the app directory
+
+~~~bash
+git clone https://github.com/MdFoyez-0/workshieldbd.git
+cd "workshieldbd/workshield-bd (1)/workshield"
+~~~
+
+আগে থেকেই repository clone করা থাকলে আবার clone করতে হবে না। যে ফোল্ডারে `parts/` ও `scripts/` আছে, সেখানে টার্মিনাল খুলুন।
+
+### 2. Build and serve
+
+~~~bash
+python3 scripts/build.py
+python3 -m http.server 8000 --bind 127.0.0.1
+~~~
+
+Open [WorkShield BD locally](http://localhost:8000/) or the [login page](http://localhost:8000/#/login). Stop the server with **Ctrl+C**. Use the same host and port between sessions to keep the same browser storage.
+
+### 3. Edit and verify
+
+Edit the source files under `parts/`. The build regenerates `index.html`, so direct edits to that file will be overwritten. Keep the server running and use a second terminal in the app directory.
+
+~~~bash
+python3 scripts/build.py
+git diff --stat
+~~~
+
+The build checks translation keys and runs the core tests. Look for these lines in the output.
+
+~~~text
+MISSING bn: NONE
+MISSING en: NONE
+bn/en asymmetry: NONE
+ALL 8 CORE TESTS PASSED
+~~~
+
+Refresh with **Ctrl+Shift+R**. Test both languages, a narrow screen and each affected role. The core tests do not verify browser layout or deployed Firebase permissions.
+
+<details>
+<summary>Cloud development · Firebase সেটআপ</summary>
+
+- Check the client configuration loaded by `firebase_client.js` and confirm the project ID and named Firestore database match the intended environment.
+- When serving the nested app directory directly, check whether the client requests `/firebase-applet-config.json`. The static server cannot serve a file outside its root. If needed, use the team's public web configuration in the served directory.
+- For local Google Sign-In, use a hostname authorized for the Firebase project. Keep `localhost` and `127.0.0.1` distinct when testing.
+- Keep service account keys, private credentials and session tokens out of the client and repository. Use a trusted server environment for privileged role assignments.
+- **Seed Starter Data**, when available, writes sample records to Firestore. Use it only in a designated test environment.
+
+</details>
+
+## Source map · কোন ফাইলে কী আছে
+
+Paths in the first table are relative to `workshield-bd (1)/workshield/`.
+
+| File | Responsibility |
+|---|---|
+| `parts/a_head.html` | HTML head, shared styles and responsive rules |
+| `parts/b_core.js.html` | Bangla and English dictionaries, icons, dates, currency and shared utilities |
+| `parts/c_data.js.html` | Demo seed, wage calculations, hazard priorities and escalation logic |
+| `parts/d_shell.js.html` | Landing page, login, registration, admin login interface, navigation and profile photo controls |
+| `parts/e_worker.js.html` | Worker dashboard, attendance, wages, hazard reports, complaints and profile |
+| `worker-insights.js` | Worker calendar, monthly pay visualization and hours charts |
+| `parts/f_employer.js.html` | Employer dashboard, worksites, workers, agreements, approvals and payroll |
+| `parts/g_admin.js.html` | Safety Officer and Admin dashboards, inspections, analytics and routing |
+| `firebase_client.js` | Firebase Authentication and Firestore integration |
+| `scripts/build.py` | Assembles `index.html` and runs checks |
+| `scripts/audit_i18n.py` · `scripts/test_core.mjs` | Translation audit and core domain tests |
+| `docs.html` · `docs/index.html` · `vercel.json` | Documentation and deployment routing |
+
+| Repository root | Responsibility |
+|---|---|
+| `server.js` · `package.json` | Express server and project dependencies |
+| `firebase-applet-config.json` · `firebase-blueprint.json` | Public client configuration and schema reference |
+| `firestore.rules` · `security_spec.md` · `eslint.config.mjs` | Firestore rules, security design and lint configuration |
+
+## Roadmap · পরবর্তী কাজ
+
+- Complete Firebase administrator sign-in and verify authorization across roles.
+- Verify cloud data coverage, dashboard totals, mobile layouts and profile photo synchronization.
+- Explore risk prediction, Bangla voice input, an offline sync queue, a digital worker passport, anonymous reporting safeguards, multi-organization management and labour-welfare integrations.
+
+<!-- Add the public demo video URL alongside the live app link once available. -->
